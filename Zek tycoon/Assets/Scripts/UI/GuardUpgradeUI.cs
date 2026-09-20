@@ -72,8 +72,6 @@ public class GuardUpgradeUI : MonoBehaviour
         if (currentGuard == null) return;
 
         double cost = currentGuard.NextLevel.upgradeCost;
-
-        // Перевірка грошей та зняття через EconomyManager
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(cost))
         {
             if (currentGuard.Upgrade())
