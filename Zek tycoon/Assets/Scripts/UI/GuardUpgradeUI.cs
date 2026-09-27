@@ -47,21 +47,21 @@ public class GuardUpgradeUI : MonoBehaviour
         var current = currentGuard.CurrentLevel;
 
         nameText.text = currentGuard.Data.guardName;
-        levelText.text = $"Рівень {current.levelNumber}";
+        levelText.text = $"Level {current.levelNumber}";
         guardIcon.sprite = current.uiIcon;
 
         if (currentGuard.CanUpgrade)
         {
             var next = currentGuard.NextLevel;
             statsText.text = $"Втеча: {current.escapeChance * 100}% ➔ <color=green>{next.escapeChance * 100}%</color>\n" +
-                             $"Швидкість: x{current.inmateSpeedMultiplier} ➔ <color=green>x{next.inmateSpeedMultiplier}</color>";
+                             $"Швидкість: x{current.prisonerSpeedMultiplier} ➔ <color=green>x{next.prisonerSpeedMultiplier}</color>";
 
             upgradeCostText.text = $"${FormatNumber(next.upgradeCost)}";
             upgradeButton.interactable = true;
         }
         else
         {
-            statsText.text = $"MAX РІВЕНЬ\nВтеча: {current.escapeChance * 100}%\nШвидкість: x{current.inmateSpeedMultiplier}";
+            statsText.text = $"MAX РІВЕНЬ\nВтеча: {current.escapeChance * 100}%\nШвидкість: x{current.prisonerSpeedMultiplier}";
             upgradeCostText.text = "MAX";
             upgradeButton.interactable = false;
         }
