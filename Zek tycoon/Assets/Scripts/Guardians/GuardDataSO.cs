@@ -13,7 +13,7 @@ public struct GuardLevelData
     [Header("Economics & Stats")]
     public double upgradeCost;
     public float escapeChance;
-    public float inmateSpeedMultiplier;
+    public float prisonerSpeedMultiplier;
 }
 
 [CreateAssetMenu(fileName = "NewGuardData", menuName = "Prison/Guard Data")]
