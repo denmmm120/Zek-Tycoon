@@ -18,10 +18,13 @@ EditorUserSettings:
       value: 5b520d0503545b0d0c0c0a2715770748154f4d2c7d7d7e627a7d4a35b4e1646a
       flags: 0
     RecentlyUsedSceneGuid-1:
-      value: 02000d5f54030d5d0f5d5971407a5944464e4d737e7a22607d794c61e6e46769
+      value: 50550c5703010c020f56557141210844464f4c7d2f2b74657e7c1937e1e6326b
       flags: 0
     RecentlyUsedSceneGuid-2:
-      value: 50550c5703010c020f56557141210844464f4c7d2f2b74657e7c1937e1e6326b
+      value: 02000d5f54030d5d0f5d5971407a5944464e4d737e7a22607d794c61e6e46769
+      flags: 0
+    lightmappingBakingProfile:
+      value: 51
       flags: 0
     vcSharedLogLevel:
       value: 0d5e400f0650
