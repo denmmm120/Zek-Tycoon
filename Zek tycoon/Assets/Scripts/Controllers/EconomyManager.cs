@@ -7,7 +7,7 @@ public class EconomyManager : MonoBehaviour
     public static EconomyManager Instance { get; private set; }
 
     [Header("Starting Values")]
-    [SerializeField] private double startingMoney = 500100555.0;
+    [SerializeField] private double startingMoney = 5;
     [SerializeField] private int startingGems = 10;
     [SerializeField] private int startingPrisoners = 1;
     [SerializeField] public TextMeshProUGUI tMoney;
