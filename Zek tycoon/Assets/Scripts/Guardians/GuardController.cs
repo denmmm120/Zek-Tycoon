@@ -19,8 +19,10 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
     }
     public void OnPointerClick(PointerEventData eventData)
     {
+        Debug.Log("OnPointerClick 1");
         if (GuardUpgradeUI.Instance != null)
         {
+            Debug.Log("OnPointerClick 2");
             GuardUpgradeUI.Instance.ShowPanel(this);
         }
     }
