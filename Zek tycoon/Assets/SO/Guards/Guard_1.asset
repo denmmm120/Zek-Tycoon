@@ -12,23 +12,35 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27d4b641e046e9047b3454a11188fa6d, type: 3}
   m_Name: Guard_1
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
-  guardName: 1
+  guardName: Siebastian
   levels:
   - levelNumber: 1
-    uiIcon: {fileID: 0}
-    worldSprite: {fileID: 0}
+    uiIcon: {fileID: 5278781536924358705, guid: 6fa6673c15e05410da95cebffbeba0a5, type: 3}
+    worldSprite: {fileID: 5278781536924358705, guid: 6fa6673c15e05410da95cebffbeba0a5, type: 3}
     upgradeCost: 100
     escapeChance: 18
-    inmateSpeedMultiplier: 1.1
+    prisonerSpeedMultiplier: 0
   - levelNumber: 2
-    uiIcon: {fileID: 0}
-    worldSprite: {fileID: 0}
+    uiIcon: {fileID: -8332318481874391541, guid: 6fa6673c15e05410da95cebffbeba0a5, type: 3}
+    worldSprite: {fileID: -8332318481874391541, guid: 6fa6673c15e05410da95cebffbeba0a5, type: 3}
     upgradeCost: 200
     escapeChance: 15
-    inmateSpeedMultiplier: 1.25
+    prisonerSpeedMultiplier: 0
   - levelNumber: 3
-    uiIcon: {fileID: 0}
-    worldSprite: {fileID: 0}
+    uiIcon: {fileID: 3055677903064701146, guid: 0e5f56414d5c14e669bbafd38a45ad7a, type: 3}
+    worldSprite: {fileID: 3055677903064701146, guid: 0e5f56414d5c14e669bbafd38a45ad7a, type: 3}
     upgradeCost: 500
     escapeChance: 10
-    inmateSpeedMultiplier: 1.5
+    prisonerSpeedMultiplier: 0
+  - levelNumber: 4
+    uiIcon: {fileID: 3055677903064701146, guid: 0e5f56414d5c14e669bbafd38a45ad7a, type: 3}
+    worldSprite: {fileID: 3055677903064701146, guid: 0e5f56414d5c14e669bbafd38a45ad7a, type: 3}
+    upgradeCost: 500
+    escapeChance: 10
+    prisonerSpeedMultiplier: 0
+  - levelNumber: 5
+    uiIcon: {fileID: 6472238078532837170, guid: 6fa6673c15e05410da95cebffbeba0a5, type: 3}
+    worldSprite: {fileID: 6472238078532837170, guid: 6fa6673c15e05410da95cebffbeba0a5, type: 3}
+    upgradeCost: 1000
+    escapeChance: 10
+    prisonerSpeedMultiplier: 0

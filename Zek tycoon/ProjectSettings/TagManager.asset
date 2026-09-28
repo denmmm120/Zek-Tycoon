@@ -40,8 +40,23 @@ TagManager:
   - 
   - 
   m_SortingLayers:
+  - name: Background
+    uniqueID: 3311835347
+    locked: 0
+  - name: Structures
+    uniqueID: 300112283
+    locked: 0
   - name: Default
     uniqueID: 0
+    locked: 0
+  - name: Sprites
+    uniqueID: 238491843
+    locked: 0
+  - name: WorldUI
+    uniqueID: 4167423251
+    locked: 0
+  - name: ScreenUI
+    uniqueID: 3878299483
     locked: 0
   m_RenderingLayers:
   - Default
