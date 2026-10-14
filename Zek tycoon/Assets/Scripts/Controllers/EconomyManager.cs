@@ -13,9 +13,13 @@ public class EconomyManager : MonoBehaviour
     [SerializeField] public TextMeshProUGUI tMoney;
     [SerializeField] public TextMeshProUGUI tGems;
     [SerializeField] public TextMeshProUGUI tPrisoners;
+
     public double money { get; private set; }
     public int gems { get; private set; }
     public int totalPrisoners { get; private set; }
+
+    public double TotalIncomePerSecond { get; private set; } = 0;
+
     public event Action OnBalanceChanged;
 
     private void Awake()
@@ -23,6 +27,7 @@ public class EconomyManager : MonoBehaviour
         if (Instance == null)
         {
             Instance = this;
+            DontDestroyOnLoad(gameObject);
             InitializeEconomy();
         }
         else
@@ -30,11 +35,22 @@ public class EconomyManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+
     private void Update()
     {
-        tMoney.text = FormatNumber(money);
-        tGems.text = FormatNumber(gems);
-        tPrisoners.text = FormatNumber(totalPrisoners);
+        if (TotalIncomePerSecond > 0)
+        {
+            AddMoney(TotalIncomePerSecond * Time.deltaTime);
+        }
+
+        if (tMoney != null) tMoney.text = FormatNumber(money);
+        if (tGems != null) tGems.text = FormatNumber(gems);
+        if (tPrisoners != null) tPrisoners.text = FormatNumber(totalPrisoners);
+    }
+
+    public void RecalculateTotalIncome(double newTotalIncomePerSecond)
+    {
+        TotalIncomePerSecond = newTotalIncomePerSecond;
     }
 
     private void InitializeEconomy()
@@ -43,6 +59,7 @@ public class EconomyManager : MonoBehaviour
         gems = startingGems;
         totalPrisoners = startingPrisoners;
     }
+
     public void AddMoney(double amount)
     {
         if (amount <= 0) return;
@@ -50,6 +67,7 @@ public class EconomyManager : MonoBehaviour
         money += amount;
         OnBalanceChanged?.Invoke();
     }
+
     public bool TrySpendMoney(double amount)
     {
         if (amount <= 0) return true;
@@ -63,6 +81,7 @@ public class EconomyManager : MonoBehaviour
 
         return false;
     }
+
     public void AddGems(int amount)
     {
         if (amount <= 0) return;
@@ -70,6 +89,7 @@ public class EconomyManager : MonoBehaviour
         gems += amount;
         OnBalanceChanged?.Invoke();
     }
+
     public bool TrySpendGems(int amount)
     {
         if (amount <= 0) return true;
@@ -83,11 +103,13 @@ public class EconomyManager : MonoBehaviour
 
         return false;
     }
+
     public void AddInmates(int count = 1)
     {
         totalPrisoners += count;
         OnBalanceChanged?.Invoke();
     }
+
     public void RemoveInmates(int count = 1)
     {
         totalPrisoners = Mathf.Max(0, totalPrisoners - count);
@@ -101,5 +123,4 @@ public class EconomyManager : MonoBehaviour
         if (number >= 1_000) return (number / 1_000D).ToString("0.##") + "K";
         return number.ToString("0");
     }
-
 }
