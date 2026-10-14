@@ -21,6 +21,9 @@ public class GuardDataSO : ScriptableObject
 {
     [Header("General Info")]
     public string guardName;
+    
+    [Header("Animation")]
+    public RuntimeAnimatorController animatorController;
 
     [Header("Progression Levels")]
     public List<GuardLevelData> levels = new List<GuardLevelData>();

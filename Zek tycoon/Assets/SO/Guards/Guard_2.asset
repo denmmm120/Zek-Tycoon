@@ -12,23 +12,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 27d4b641e046e9047b3454a11188fa6d, type: 3}
   m_Name: Guard_2
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
-  guardName: 2
+  guardName: Pit
+  animatorController: {fileID: 22100000, guid: 373ad361fe3413243ac2c7bc0d2cfca7, type: 2}
   levels:
   - levelNumber: 1
-    uiIcon: {fileID: 0}
-    worldSprite: {fileID: 0}
+    uiIcon: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
+    worldSprite: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
     upgradeCost: 100
     escapeChance: 18
-    inmateSpeedMultiplier: 1
+    prisonerSpeedMultiplier: 0
   - levelNumber: 2
-    uiIcon: {fileID: 0}
-    worldSprite: {fileID: 0}
+    uiIcon: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
+    worldSprite: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
     upgradeCost: 200
     escapeChance: 15
-    inmateSpeedMultiplier: 3
+    prisonerSpeedMultiplier: 0
   - levelNumber: 3
-    uiIcon: {fileID: 0}
-    worldSprite: {fileID: 0}
+    uiIcon: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
+    worldSprite: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
     upgradeCost: 500
     escapeChance: 10
-    inmateSpeedMultiplier: 7
+    prisonerSpeedMultiplier: 0

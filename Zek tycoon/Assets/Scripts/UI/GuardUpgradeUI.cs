@@ -14,6 +14,7 @@ public class GuardUpgradeUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI upgradeCostText;
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Button closeButton;
+    [SerializeField] private GameObject[] arrows;
     private GuardController currentGuard;
 
     private void Awake()
@@ -31,12 +32,26 @@ public class GuardUpgradeUI : MonoBehaviour
     {
         currentGuard = guard;
         panelObject.SetActive(true);
+        if (arrows != null)
+        {
+            for (int i = 0; i < arrows.Length; i++)
+            {
+                arrows[i].gameObject.SetActive(false);
+            }
+        }
         RefreshUI();
     }
 
     public void HidePanel()
     {
         panelObject.SetActive(false);
+        if (arrows != null)
+        {
+            for (int i = 0; i < arrows.Length; i++)
+            {
+                arrows[i].gameObject.SetActive(true);
+            }
+        }
         currentGuard = null;
     }
 
@@ -53,15 +68,15 @@ public class GuardUpgradeUI : MonoBehaviour
         if (currentGuard.CanUpgrade)
         {
             var next = currentGuard.NextLevel;
-            statsText.text = $"Втеча: {current.escapeChance * 100}% ➔ <color=green>{next.escapeChance * 100}%</color>\n" +
-                             $"Швидкість: x{current.prisonerSpeedMultiplier} ➔ <color=green>x{next.prisonerSpeedMultiplier}</color>";
+            statsText.text = $"Escape chance: {current.escapeChance * 100}% ➔ <color=green>{next.escapeChance * 100}%</color>\n" +
+                             $"Speed: x{current.prisonerSpeedMultiplier} ➔ <color=green>x{next.prisonerSpeedMultiplier}</color>";
 
             upgradeCostText.text = $"${FormatNumber(next.upgradeCost)}";
             upgradeButton.interactable = true;
         }
         else
         {
-            statsText.text = $"MAX РІВЕНЬ\nВтеча: {current.escapeChance * 100}%\nШвидкість: x{current.prisonerSpeedMultiplier}";
+            statsText.text = $"MAX LEVEL\nEscape: {current.escapeChance * 100}%\nSpeed: x{current.prisonerSpeedMultiplier}";
             upgradeCostText.text = "MAX";
             upgradeButton.interactable = false;
         }

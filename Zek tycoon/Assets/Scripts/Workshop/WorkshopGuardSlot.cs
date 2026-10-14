@@ -6,11 +6,10 @@ public class WorkshopGuardSlot : MonoBehaviour
 {
     [Header("Links")]
     [SerializeField] private Workshop workshop;
-    [SerializeField] private GuardDataSO guardConfig;
     [SerializeField] private Transform guardSpawnPoint;
 
     [Header("UI Canvas")]
-    [SerializeField] private GameObject hireCanvasObject;
+    [SerializeField] private GameObject hirePanel;
     [SerializeField] private Button hireButton;
 
     private void Start()
@@ -27,7 +26,7 @@ public class WorkshopGuardSlot : MonoBehaviour
     {
         if (GuardHire.Instance != null)
         {
-            bool success = GuardHire.Instance.TryHireGuard(workshop, guardConfig, guardSpawnPoint);
+            bool success = GuardHire.Instance.TryHireGuard(workshop, guardSpawnPoint);
 
             if (success)
             {
@@ -42,7 +41,7 @@ public class WorkshopGuardSlot : MonoBehaviour
 
         bool hasGuard = workshop.HasGuard;
 
-        if (hireCanvasObject != null)
-            hireCanvasObject.SetActive(!hasGuard);
+        if (hirePanel != null)
+            hirePanel.SetActive(!hasGuard);
     }
 }
