@@ -7,7 +7,7 @@ public class Workshop : MonoBehaviour
     [SerializeField] private string workshopName;
 
     public GuardController AssignedGuard { get; private set; }
-   // public List<Conveyor> conveyors = new List<Conveyor>(); // 5 конвеєрів у цеху
+    public List<Conveyor> conveyors = new List<Conveyor>(); // 5 конвеєрів у цеху
 
     public bool HasGuard => AssignedGuard != null;
 
