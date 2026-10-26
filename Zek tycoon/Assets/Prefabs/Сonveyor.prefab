@@ -36,7 +36,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: -6.07, y: 2.75}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 1080, y: 2256}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!223 &1887272129712555612
@@ -223,8 +223,8 @@ Transform:
   m_GameObject: {fileID: 2871576503279841577}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.24, y: -0.1, z: 0}
-  m_LocalScale: {x: 1.0737888, y: 0.7721436, z: 1}
+  m_LocalPosition: {x: 2.24, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6210693550659143970}
@@ -278,8 +278,8 @@ SpriteRenderer:
   m_SortingLayer: -1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
-  m_Color: {r: 0, g: 0.33962262, b: 0.1839258, a: 1}
+  m_Sprite: {fileID: -6783900630120892731, guid: dfe762df24595b14e928f118e8160cc0, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -447,10 +447,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ZekWorker
   treePoint: {fileID: 5986672441093575185}
   storagePoint: {fileID: 5510135618257651679}
+  level: 1
   moveSpeed: 2.5
   chopDuration: 2
   woodCapacity: 1
-  level: 1
   hasGuard: 0
   currentState: 0
   currentWoodCarried: 0
@@ -654,7 +654,7 @@ Transform:
   m_GameObject: {fileID: 5354957850112205022}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.68868, y: -5.60096, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -823,7 +823,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 37.654, y: -23.238}
+  m_AnchoredPosition: {x: -18.346, y: 4.762001}
   m_SizeDelta: {x: 16.693, y: 8.255}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &4612531579115133349
