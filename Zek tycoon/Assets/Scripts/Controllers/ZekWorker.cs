@@ -5,7 +5,7 @@ public class ZekWorker : MonoBehaviour
 {
     public enum WorkerState
     {
-        Waiting,         // <--- НОВИЙ СТАН: Чекає команди
+        Waiting,         // Новий стан очікування
         MovingToTree,
         Chopping,
         MovingToStorage,
@@ -16,17 +16,15 @@ public class ZekWorker : MonoBehaviour
     public Transform treePoint;       
     public Transform storagePoint;    
 
-    [Header("Характеристики зека")]
+    [Header("Характеристики")]
+    public int level = 1;
     public float moveSpeed = 2.5f;    
     public float chopDuration = 2.0f; 
-    public int woodCapacity = 5;      
-    public int level = 1;
-
     [Header("Наглядач (Автоматизація)")]
-    public bool hasGuard = false;     // Чи куплений наглядач для цієї доріжки
+    public int woodCapacity = 5;   
+    public bool hasGuard = false;   
 
-    [Header("Поточний стан")]
-    public WorkerState currentState = WorkerState.Waiting; // За замовчуванням стоїть і чекає
+    public WorkerState currentState = WorkerState.Waiting;
     public int currentWoodCarried = 0;
 
     private SpriteRenderer spriteRenderer;
@@ -34,9 +32,7 @@ public class ZekWorker : MonoBehaviour
     void Start()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        
-        // Якщо наглядача немає - чекаємо. Якщо є - одразу йдемо працювати
-        currentState = hasGuard ? WorkerState.MovingToTree : WorkerState.Waiting;
+        currentState = WorkerState.Waiting;
     }
 
     void Update()
@@ -44,32 +40,24 @@ public class ZekWorker : MonoBehaviour
         switch (currentState)
         {
             case WorkerState.Waiting:
-                // Зек просто стоїть на складі і чекає натискання кнопки
+                // Нічого не робить, стоїть на складі
                 break;
-
             case WorkerState.MovingToTree:
-                MoveTowards(treePoint.position, () =>
-                {
-                    StartCoroutine(ChopRoutine());
-                });
+                MoveTowards(treePoint.position, () => { StartCoroutine(ChopRoutine()); });
                 break;
-
             case WorkerState.MovingToStorage:
-                MoveTowards(storagePoint.position, () =>
-                {
-                    StartCoroutine(UnloadRoutine());
-                });
+                MoveTowards(storagePoint.position, () => { StartCoroutine(UnloadRoutine()); });
                 break;
-
             case WorkerState.Chopping:
             case WorkerState.Unloading:
                 break;
         }
     }
 
-    // Цей метод ми викличемо при натисканні на кнопку "Працювати!"
+    // Метод для виклику з кнопки або наглядача
     public void SendToWork()
     {
+        // Зек піде працювати ТІЛЬКИ якщо він зараз стоїть і чекає
         if (currentState == WorkerState.Waiting)
         {
             currentState = WorkerState.MovingToTree;
@@ -87,9 +75,7 @@ public class ZekWorker : MonoBehaviour
         transform.position = Vector2.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
 
         if (Vector2.Distance(transform.position, targetPosition) <= 0.1f)
-        {
             onReached?.Invoke();
-        }
     }
 
     private IEnumerator ChopRoutine()
@@ -105,31 +91,14 @@ public class ZekWorker : MonoBehaviour
         currentState = WorkerState.Unloading;
         yield return new WaitForSeconds(0.5f);
 
+        // Нараховуємо гроші через ваш ConveyorStorage
         ConveyorStorage storage = storagePoint.GetComponent<ConveyorStorage>();
-        if (storage != null)
-        {
-            storage.ReceiveResources(currentWoodCarried);
-        }
+        if (storage != null) storage.ReceiveResources(currentWoodCarried);
 
         currentWoodCarried = 0;
-
-        // ГОЛОВНА ЛОГІКА АВТОМАТИЗАЦІЇ:
-        // Якщо є наглядач - йдемо назад до дерева. Якщо немає - переходимо в режим очікування
-        if (hasGuard)
-        {
-            currentState = WorkerState.MovingToTree;
-        }
-        else
-        {
-            currentState = WorkerState.Waiting;
-        }
-    }
-
-    private void OnMouseDown()
-    {
-        if (ZekUpgradeUI.Instance != null)
-        {
-            ZekUpgradeUI.Instance.OpenPanel(this);
-        }
+        
+        // Зек зробив коло і зупиняється. 
+        // Якщо є наглядач, він миттєво відправить його назад у наступному кадрі!
+        currentState = WorkerState.Waiting;
     }
 }
