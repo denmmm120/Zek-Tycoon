@@ -5,6 +5,7 @@ public class ZekWorker : MonoBehaviour
 {
     public enum WorkerState
     {
+        Waiting,         // <--- НОВИЙ СТАН: Чекає команди
         MovingToTree,
         Chopping,
         MovingToStorage,
@@ -12,16 +13,20 @@ public class ZekWorker : MonoBehaviour
     }
 
     [Header("Точки взаємодії")]
-    public Transform treePoint;       // Об'єкт дерева
-    public Transform storagePoint;    // Об'єкт складу/конвеєра
+    public Transform treePoint;       
+    public Transform storagePoint;    
 
     [Header("Характеристики зека")]
-    public float moveSpeed = 2.5f;    // Швидкість пересування
-    public float chopDuration = 2.0f; // Скільки секунд рубає дерево
-    public int woodCapacity = 5;      // Скільки деревини може нести за раз
+    public float moveSpeed = 2.5f;    
+    public float chopDuration = 2.0f; 
+    public int woodCapacity = 5;      
+    public int level = 1;
+
+    [Header("Наглядач (Автоматизація)")]
+    public bool hasGuard = false;     // Чи куплений наглядач для цієї доріжки
 
     [Header("Поточний стан")]
-    public WorkerState currentState = WorkerState.MovingToTree;
+    public WorkerState currentState = WorkerState.Waiting; // За замовчуванням стоїть і чекає
     public int currentWoodCarried = 0;
 
     private SpriteRenderer spriteRenderer;
@@ -29,13 +34,19 @@ public class ZekWorker : MonoBehaviour
     void Start()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
-        currentState = WorkerState.MovingToTree;
+        
+        // Якщо наглядача немає - чекаємо. Якщо є - одразу йдемо працювати
+        currentState = hasGuard ? WorkerState.MovingToTree : WorkerState.Waiting;
     }
 
     void Update()
     {
         switch (currentState)
         {
+            case WorkerState.Waiting:
+                // Зек просто стоїть на складі і чекає натискання кнопки
+                break;
+
             case WorkerState.MovingToTree:
                 MoveTowards(treePoint.position, () =>
                 {
@@ -56,14 +67,21 @@ public class ZekWorker : MonoBehaviour
         }
     }
 
+    // Цей метод ми викличемо при натисканні на кнопку "Працювати!"
+    public void SendToWork()
+    {
+        if (currentState == WorkerState.Waiting)
+        {
+            currentState = WorkerState.MovingToTree;
+        }
+    }
+
     private void MoveTowards(Vector3 targetPosition, System.Action onReached)
     {
         if (spriteRenderer != null)
         {
-            if (targetPosition.x > transform.position.x)
-                spriteRenderer.flipX = false;
-            else if (targetPosition.x < transform.position.x)
-                spriteRenderer.flipX = true;
+            if (targetPosition.x > transform.position.x) spriteRenderer.flipX = false;
+            else if (targetPosition.x < transform.position.x) spriteRenderer.flipX = true;
         }
 
         transform.position = Vector2.MoveTowards(transform.position, targetPosition, moveSpeed * Time.deltaTime);
@@ -77,18 +95,14 @@ public class ZekWorker : MonoBehaviour
     private IEnumerator ChopRoutine()
     {
         currentState = WorkerState.Chopping;
-
         yield return new WaitForSeconds(chopDuration);
-
         currentWoodCarried = woodCapacity;
-
         currentState = WorkerState.MovingToStorage;
     }
 
     private IEnumerator UnloadRoutine()
     {
         currentState = WorkerState.Unloading;
-
         yield return new WaitForSeconds(0.5f);
 
         ConveyorStorage storage = storagePoint.GetComponent<ConveyorStorage>();
@@ -99,6 +113,23 @@ public class ZekWorker : MonoBehaviour
 
         currentWoodCarried = 0;
 
-        currentState = WorkerState.MovingToTree;
+        // ГОЛОВНА ЛОГІКА АВТОМАТИЗАЦІЇ:
+        // Якщо є наглядач - йдемо назад до дерева. Якщо немає - переходимо в режим очікування
+        if (hasGuard)
+        {
+            currentState = WorkerState.MovingToTree;
+        }
+        else
+        {
+            currentState = WorkerState.Waiting;
+        }
+    }
+
+    private void OnMouseDown()
+    {
+        if (ZekUpgradeUI.Instance != null)
+        {
+            ZekUpgradeUI.Instance.OpenPanel(this);
+        }
     }
 }

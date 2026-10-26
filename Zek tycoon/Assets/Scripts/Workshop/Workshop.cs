@@ -24,10 +24,10 @@ public class Workshop : MonoBehaviour
     {
         if (HasGuard)
         {
-            //foreach (var conveyor in conveyors)
-            //{
-              //  conveyor.AutoDispatchInmates();
-            //}
+            foreach (var conveyor in conveyors)
+            {
+              conveyor.AutoDispatchInmates();
+            }
         }
     }
 }
