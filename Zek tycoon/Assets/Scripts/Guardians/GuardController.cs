@@ -13,7 +13,7 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
 
     [Header("Shooting Settings")]
     [SerializeField] private float shootInterval = 10f;
-    [SerializeField] private float shootDuration = 2f;
+    [SerializeField] private float shootDuration = 0.9f;
     public event Action OnGuardShouted;
 
     public GuardDataSO Data { get; private set; }
@@ -45,25 +45,16 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
         while (true)
         {
             yield return new WaitForSeconds(shootInterval);
-
-            if (animator != null)
-            {
-                animator.SetBool("IsShooting", true);
-            }
-            OnGuardShouted?.Invoke();
-            yield return new WaitForSeconds(shootDuration);
-            if (animator != null)
-            {
-                animator.SetBool("IsShooting", false);
+            if (animator != null) {
+                animator.SetTrigger("Shoot");
+                //OnGuardShouted?.Invoke();
             }
         }
     }
     public void OnPointerClick(PointerEventData eventData)
     {
-        Debug.Log("OnPointerClick 1");
         if (GuardUpgradeUI.Instance != null)
         {
-            Debug.Log("OnPointerClick 2");
             GuardUpgradeUI.Instance.ShowPanel(this);
         }
     }

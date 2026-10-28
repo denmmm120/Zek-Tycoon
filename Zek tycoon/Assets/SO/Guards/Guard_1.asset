@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: Guard_1
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
   guardName: Angella
-  animatorController: {fileID: 22100000, guid: 7642c0fbdf1b84a4fa6a7fc6121ace3b, type: 2}
+  animatorController: {fileID: 22100000, guid: 11de0f2a0e3d12548b54663eb83d7476, type: 2}
   levels:
   - levelNumber: 1
     uiIcon: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}

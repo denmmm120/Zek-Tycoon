@@ -42,10 +42,7 @@ public class WorkshopManager : MonoBehaviour
         if (leftArrowButton != null) leftArrowButton.onClick.AddListener(ShowPreviousWorkshop);
         if (rightArrowButton != null) rightArrowButton.onClick.AddListener(ShowNextWorkshop);
 
-        if (spawnPoints.Length > 0)
-        {
-            SpawnWorkshop(0);
-        }
+        LoadOrInitWorkshops();
 
         UpdateTargetCameraPosition(true);
         RefreshUI();
@@ -179,5 +176,119 @@ public class WorkshopManager : MonoBehaviour
         if (number >= 1_000_000) return (number / 1_000_000D).ToString("0.##") + "M";
         if (number >= 1_000) return (number / 1_000D).ToString("0.##") + "K";
         return number.ToString("0");
+    }
+
+    public List<WorkshopSaveData> GetWorkshopsSaveData()
+    {
+        List<WorkshopSaveData> saveDataList = new List<WorkshopSaveData>();
+
+        for (int i = 0; i < activeWorkshops.Count; i++)
+        {
+            Workshop workshop = activeWorkshops[i];
+            WorkshopSaveData wData = new WorkshopSaveData
+            {
+                workshopIndex = i,
+                hasGuard = workshop.HasGuard,
+                guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0
+            };
+
+            // Якщо у цеху є конвеєри, збираємо дані про них і зеків
+            // (припускаємо, що у вас у класі Workshop є список conveyors)
+            /*
+            foreach (var conveyor in workshop.conveyors)
+            {
+                wData.conveyors.Add(new ConveyorSaveData {
+                    conveyorIndex = conveyor.Index,
+                    inmateCount = conveyor.InmateCount
+                });
+            }
+            */
+
+            saveDataList.Add(wData);
+        }
+
+        return saveDataList;
+    }
+    public void RestoreWorkshopsFromSave(SaveData saveData)
+    {
+        foreach (var workshop in activeWorkshops)
+        {
+            if (workshop != null) Destroy(workshop.gameObject);
+        }
+        activeWorkshops.Clear();
+
+        if (saveData == null || saveData.workshops == null || saveData.workshops.Count == 0)
+        {
+            if (spawnPoints.Length > 0)
+            {
+                SpawnWorkshop(0);
+            }
+        }
+        else
+        {
+            foreach (var wData in saveData.workshops)
+            {
+                if (wData.workshopIndex < spawnPoints.Length)
+                {
+                    SpawnWorkshop(wData.workshopIndex);
+
+                    // Тут за потреби можна відновити охоронця та зеків для цього цеху
+                    // Workshop restoredWorkshop = activeWorkshops[activeWorkshops.Count - 1];
+                    // ... відновлення зеків на конвеєрах ...
+                }
+            }
+        }
+
+        currentIndex = 0;
+        UpdateTargetCameraPosition(true);
+        RefreshUI();
+    }
+
+    private void LoadOrInitWorkshops()
+    {
+        if (SaveSystem.Instance != null)
+        {
+            SaveData data = SaveSystem.Instance.LoadGame();
+            if (data != null && data.workshops != null && data.workshops.Count > 0)
+            {
+                if (EconomyManager.Instance != null)
+                {
+                    // Якщо у вашому EconomyManager є метод встановлення грошей (або додайте його), викликайте його тут
+                    // Наприклад: EconomyManager.Instance.SetMoney(data.money);
+                }
+
+                // Відновлюємо цехи з файлу збереження
+                foreach (var wData in data.workshops)
+                {
+                    if (wData.workshopIndex < spawnPoints.Length)
+                    {
+                        SpawnWorkshopFromSave(wData);
+                    }
+                }
+                return;
+            }
+        }
+
+        // Якщо збережень немає — створюємо стандартний перший цех
+        if (spawnPoints.Length > 0)
+        {
+            SpawnWorkshop(0);
+        }
+    }
+
+    private void SpawnWorkshopFromSave(WorkshopSaveData wData)
+    {
+        int index = wData.workshopIndex;
+        if (index < 0 || index >= spawnPoints.Length) return;
+
+        Transform parentPoint = spawnPoints[index];
+        ClearChildren(parentPoint);
+        Workshop newWorkshop = Instantiate(workshopPrefab, parentPoint);
+        newWorkshop.name = $"Workshop_{index + 1}";
+
+        // Тут за потреби можна відновити охоронця чи зеків на основі wData
+        // Наприклад: if (wData.hasGuard) { newWorkshop.RestoreGuard(wData.guardLevel); }
+
+        activeWorkshops.Add(newWorkshop);
     }
 }

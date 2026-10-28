@@ -6,10 +6,10 @@ AnimatorOverrideController:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Guardian_2
+  m_Name: Guardian 1
   m_Controller: {fileID: 9100000, guid: 71d9dd1e3de7f334c8d6c1cd2347a5be, type: 2}
   m_Clips:
   - m_OriginalClip: {fileID: 7400000, guid: 49e2a3729cecf6b46a3c499b8d4e3af3, type: 2}
-    m_OverrideClip: {fileID: 7400000, guid: 8b3ba1a38f721c74197662a5fad86744, type: 2}
-  - m_OriginalClip: {fileID: 7400000, guid: fb0d855e1e12e3e42818c51f3d2a3fb5, type: 2}
     m_OverrideClip: {fileID: 7400000, guid: 49e2a3729cecf6b46a3c499b8d4e3af3, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: fb0d855e1e12e3e42818c51f3d2a3fb5, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: fb0d855e1e12e3e42818c51f3d2a3fb5, type: 2}
