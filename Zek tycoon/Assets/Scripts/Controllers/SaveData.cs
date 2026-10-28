@@ -1,0 +1,28 @@
+using System;
+using System.Collections.Generic;
+
+[Serializable]
+public class ConveyorSaveData
+{
+    public int conveyorIndex;
+    public int inmateCount;
+}
+
+[Serializable]
+public class WorkshopSaveData
+{
+    public int workshopIndex;
+    public int activeConveyorsCount;
+    public List<ConveyorSaveData> conveyors = new List<ConveyorSaveData>();
+
+    public bool hasGuard;
+    public int guardLevel;
+}
+
+[Serializable]
+public class SaveData
+{
+    public double money;
+    public string lastExitTime;
+    public List<WorkshopSaveData> workshops = new List<WorkshopSaveData>();
+}
