@@ -18,6 +18,8 @@ public class ZekUpgradeUI : MonoBehaviour
     [Header("База даних")]
     public ZekLevelsData database;
 
+    [SerializeField] private GameObject[] arrows;
+
     private ZekWorker selectedZek;
     private int maxLevel;
 

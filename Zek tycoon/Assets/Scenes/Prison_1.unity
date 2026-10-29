@@ -201,7 +201,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 30548719}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 470579605}
+        m_TargetAssemblyTypeName: ZekUpgradeUI, Assembly-CSharp
+        m_MethodName: ClosePanel
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &30548719
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1726,6 +1738,7 @@ GameObject:
   m_Component:
   - component: {fileID: 470579603}
   - component: {fileID: 470579604}
+  - component: {fileID: 470579605}
   m_Layer: 0
   m_Name: UIMannager
   m_TagString: Untagged
@@ -1771,6 +1784,25 @@ MonoBehaviour:
   arrows:
   - {fileID: 1814027413}
   - {fileID: 1775576294}
+--- !u!114 &470579605
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 470579602}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f0e8c6c13df348ae95f1af69975b065, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZekUpgradeUI
+  panelUpgradePrisoners: {fileID: 1682247087}
+  textLevel: {fileID: 1050377510}
+  textName: {fileID: 346205720}
+  textInfo: {fileID: 1879230650}
+  textCost: {fileID: 987677010}
+  database: {fileID: 11400000, guid: bf6d14c165ca4470180ab5463b7c7021, type: 2}
+  arrows: []
 --- !u!1 &514911335
 GameObject:
   m_ObjectHideFlags: 0
@@ -4855,7 +4887,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 1105117581}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 470579605}
+        m_TargetAssemblyTypeName: ZekUpgradeUI, Assembly-CSharp
+        m_MethodName: BuyUpgrade
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &1105117581
 MonoBehaviour:
   m_ObjectHideFlags: 0

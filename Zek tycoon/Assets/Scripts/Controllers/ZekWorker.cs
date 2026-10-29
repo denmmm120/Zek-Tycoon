@@ -29,6 +29,7 @@ public class ZekWorker : MonoBehaviour
 
     private SpriteRenderer spriteRenderer;
 
+
     void Start()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
@@ -100,5 +101,14 @@ public class ZekWorker : MonoBehaviour
         // Зек зробив коло і зупиняється. 
         // Якщо є наглядач, він миттєво відправить його назад у наступному кадрі!
         currentState = WorkerState.Waiting;
+    }
+
+    private void OnMouseDown()
+    {
+        // Передаємо цього конкретного зека в глобальне меню прокачки
+        if (ZekUpgradeUI.Instance != null)
+        {
+            ZekUpgradeUI.Instance.OpenPanel(this);
+        }
     }
 }
