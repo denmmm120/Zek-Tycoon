@@ -12,6 +12,7 @@ public class ConveyorSaveData
 public class WorkshopSaveData
 {
     public int workshopIndex;
+    public bool isUnlocked;
     public int activeConveyorsCount;
     public List<ConveyorSaveData> conveyors = new List<ConveyorSaveData>();
 

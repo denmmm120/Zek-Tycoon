@@ -3,18 +3,35 @@ using UnityEngine;
 
 public class Workshop : MonoBehaviour
 {
+    [Header("Workshop Settings")]
     [SerializeField] private int workshopIndex;
     [SerializeField] private string workshopName;
+    [SerializeField] private double workshopCost = 500.0;
+    [SerializeField] public Transform guardSP;
+
+    public bool IsUnlocked { get; private set; } = false;
+    public double WorkshopCost => workshopCost;
 
     public GuardController AssignedGuard { get; private set; }
-    public List<Conveyor> conveyors = new List<Conveyor>(); // 5 конвеєрів у цеху
+    public List<Conveyor> conveyors = new List<Conveyor>();
 
     public bool HasGuard => AssignedGuard != null;
+
+    public void UnlockWorkshop()
+    {
+        IsUnlocked = true;
+    }
+
+    public void LockWorkshop()
+    {
+        IsUnlocked = false;
+    }
 
     public void SetGuard(GuardController guard)
     {
         AssignedGuard = guard;
     }
+
     public float GetCurrentEscapeChance()
     {
         return HasGuard ? AssignedGuard.CurrentLevel.escapeChance : 0.20f;
@@ -22,11 +39,11 @@ public class Workshop : MonoBehaviour
 
     private void Update()
     {
-        if (HasGuard)
+        if (IsUnlocked && HasGuard)
         {
             foreach (var conveyor in conveyors)
             {
-              conveyor.AutoDispatchInmates();
+                conveyor.AutoDispatchInmates();
             }
         }
     }
