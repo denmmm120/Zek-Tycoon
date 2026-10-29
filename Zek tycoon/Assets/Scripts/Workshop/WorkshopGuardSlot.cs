@@ -5,12 +5,20 @@ using TMPro;
 public class WorkshopGuardSlot : MonoBehaviour
 {
     [Header("Links")]
-    [SerializeField] private Workshop workshop;
+    private Workshop workshop;
     [SerializeField] private Transform guardSpawnPoint;
 
     [Header("UI Canvas")]
     [SerializeField] private GameObject hirePanel;
     [SerializeField] private Button hireButton;
+
+    private void Awake()
+    {
+        if (workshop == null)
+        {
+            workshop = GetComponentInParent<Workshop>();
+        }
+    }
 
     private void Start()
     {
@@ -24,9 +32,11 @@ public class WorkshopGuardSlot : MonoBehaviour
 
     private void OnHireButtonClicked()
     {
-        if (GuardHire.Instance != null)
+        if (GuardHire.Instance != null && workshop != null)
         {
-            bool success = GuardHire.Instance.TryHireGuard(workshop, guardSpawnPoint);
+            Transform spawnPoint = guardSpawnPoint != null ? guardSpawnPoint : workshop.transform;
+
+            bool success = GuardHire.Instance.TryHireGuard(workshop, spawnPoint);
 
             if (success)
             {

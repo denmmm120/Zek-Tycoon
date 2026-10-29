@@ -68,6 +68,11 @@ public class EconomyManager : MonoBehaviour
         OnBalanceChanged?.Invoke();
     }
 
+    public void SetMoney(double newMoney)
+    {
+        money = newMoney;
+    }
+
     public bool TrySpendMoney(double amount)
     {
         if (amount <= 0) return true;

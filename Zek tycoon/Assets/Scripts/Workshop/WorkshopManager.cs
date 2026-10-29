@@ -7,26 +7,24 @@ public class WorkshopManager : MonoBehaviour
 {
     public static WorkshopManager Instance { get; private set; }
 
-    [Header("Workshop Settings")]
-    [SerializeField] private Workshop workshopPrefab;
-    [SerializeField] private Transform[] spawnPoints;
-    [SerializeField] private double[] workshopCosts = { 0, 500, 2500, 10000, 50000 };
+    [Header("Workshops on Scene")]
+    [SerializeField] private Workshop[] workshops;
 
-    [Header("Camera Control")]
-    [SerializeField] private Camera mainCamera;
-    [SerializeField] private float cameraMoveSpeed = 5f;
-    [SerializeField] private float cameraOffsetY = 0f;
-
-    [Header("UI Controls")]
+    [Header("UI Controls (Single Global Panel)")]
+    [SerializeField] private GameObject globalBuyPanel;
     [SerializeField] private Button buyWorkshopButton;
     [SerializeField] private TextMeshProUGUI buyCostText;
     [SerializeField] private Button leftArrowButton;
     [SerializeField] private Button rightArrowButton;
     [SerializeField] private TextMeshProUGUI workshopTitleText;
 
-    private List<Workshop> activeWorkshops = new List<Workshop>();
+    [Header("Camera Reference")]
+    [SerializeField] private CameraController cameraController;
+
+    [Header("Guard Restoration Settings")]
+    [SerializeField] private GuardController guardPrefab;
+    [SerializeField] private GuardDataSO defaultGuardConfig;
     private int currentIndex = 0;
-    private Vector3 targetCameraPos;
 
     private void Awake()
     {
@@ -36,139 +34,196 @@ public class WorkshopManager : MonoBehaviour
 
     private void Start()
     {
-        if (mainCamera == null) mainCamera = Camera.main;
+        if (cameraController == null) cameraController = FindAnyObjectByType<CameraController>();
 
-        if (buyWorkshopButton != null) buyWorkshopButton.onClick.AddListener(BuyNextWorkshop);
-        if (leftArrowButton != null) leftArrowButton.onClick.AddListener(ShowPreviousWorkshop);
-        if (rightArrowButton != null) rightArrowButton.onClick.AddListener(ShowNextWorkshop);
+        if (buyWorkshopButton != null) buyWorkshopButton.onClick.AddListener(TryBuyCurrentWorkshop);
+
+        if (leftArrowButton != null) leftArrowButton.onClick.AddListener(() => {
+            if (currentIndex > 0)
+            {
+                currentIndex--;
+                MoveCameraToCurrentWorkshop(false);
+                RefreshUI();
+            }
+        });
+
+        if (rightArrowButton != null) rightArrowButton.onClick.AddListener(() => {
+            if (currentIndex < workshops.Length - 1)
+            {
+                currentIndex++;
+                MoveCameraToCurrentWorkshop(false);
+                RefreshUI();
+            }
+        });
 
         LoadOrInitWorkshops();
-
-        UpdateTargetCameraPosition(true);
+        MoveCameraToCurrentWorkshop(true);
         RefreshUI();
     }
 
-    private void Update()
+    private void MoveCameraToCurrentWorkshop(bool immediate)
     {
-        if (mainCamera != null)
+        if (workshops == null || workshops.Length == 0 || currentIndex >= workshops.Length) return;
+
+        if (cameraController != null)
         {
-            mainCamera.transform.position = Vector3.Lerp(
-                mainCamera.transform.position,
-                targetCameraPos,
-                Time.deltaTime * cameraMoveSpeed
-            );
+            Vector3 targetPos = workshops[currentIndex].transform.position;
+            cameraController.MoveToPosition(targetPos, immediate);
         }
     }
-    public void BuyNextWorkshop()
+
+    public void TryBuyCurrentWorkshop()
     {
-        int nextIndex = activeWorkshops.Count;
+        if (workshops == null || currentIndex < 0 || currentIndex >= workshops.Length) return;
 
-        if (nextIndex >= spawnPoints.Length)
-        {
-            Debug.Log("[WorkshopManager] Досягнуто максимуму цехів!");
-            return;
-        }
+        Workshop currentWorkshop = workshops[currentIndex];
+        if (currentWorkshop.IsUnlocked) return;
 
-        double cost = (nextIndex < workshopCosts.Length) ? workshopCosts[nextIndex] : 100000;
+        double cost = currentWorkshop.WorkshopCost;
 
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(cost))
         {
-            SpawnWorkshop(nextIndex);
-
-            currentIndex = nextIndex;
-            UpdateTargetCameraPosition(false);
+            currentWorkshop.UnlockWorkshop();
             RefreshUI();
-        }
-    }
-
-    public void ShowNextWorkshop()
-    {
-        Debug.Log("ShowNextWorkshop 1");
-        if (currentIndex < activeWorkshops.Count - 1)
-        {
-            Debug.Log("ShowNextWorkshop 1");
-            currentIndex++;
-            UpdateTargetCameraPosition(false);
-            RefreshUI();
-        }
-    }
-
-    public void ShowPreviousWorkshop()
-    {
-        if (currentIndex > 0)
-        {
-            currentIndex--;
-            UpdateTargetCameraPosition(false);
-            RefreshUI();
-        }
-    }
-
-    private void SpawnWorkshop(int index)
-    {
-        if (index < 0 || index >= spawnPoints.Length) return;
-
-        Transform parentPoint = spawnPoints[index];
-        ClearChildren(parentPoint);
-        Workshop newWorkshop = Instantiate(workshopPrefab, parentPoint);
-        newWorkshop.name = $"Workshop_{index + 1}";
-
-        //newWorkshop.transform.localPosition = Vector3.zero;
-        //newWorkshop.transform.localRotation = Quaternion.identity;
-
-        activeWorkshops.Add(newWorkshop);
-    }
-    private void ClearChildren(Transform parent)
-    {
-        if (parent == null) return;
-
-        foreach (Transform child in parent)
-        {
-            Destroy(child.gameObject);
-        }
-    }
-
-    private void UpdateTargetCameraPosition(bool immediate)
-    {
-        if (activeWorkshops.Count == 0 || currentIndex >= activeWorkshops.Count) return;
-
-        Vector3 workshopPos = activeWorkshops[currentIndex].transform.position;
-        targetCameraPos = new Vector3(workshopPos.x, workshopPos.y + cameraOffsetY, mainCamera.transform.position.z);
-
-        if (immediate && mainCamera != null)
-        {
-            mainCamera.transform.position = targetCameraPos;
+            if (SaveSystem.Instance != null)
+            {
+                SaveSystem.Instance.SaveGame();
+            }
         }
     }
 
     public void RefreshUI()
     {
         if (leftArrowButton != null) leftArrowButton.interactable = (currentIndex > 0);
-        if (rightArrowButton != null) rightArrowButton.interactable = (currentIndex < activeWorkshops.Count - 1);
+        if (rightArrowButton != null) rightArrowButton.interactable = (currentIndex < workshops.Length - 1);
 
         if (workshopTitleText != null)
         {
-            workshopTitleText.text = $"Цех {currentIndex + 1} / {activeWorkshops.Count}";
+            workshopTitleText.text = $"Workshop {currentIndex + 1} / {workshops.Length}";
         }
 
-        int nextIndex = activeWorkshops.Count;
-        if (buyWorkshopButton != null)
+        Workshop currentWorkshop = workshops[currentIndex];
+
+        if (globalBuyPanel != null)
         {
-            if (nextIndex >= spawnPoints.Length)
+            if (currentWorkshop.IsUnlocked)
             {
-                buyWorkshopButton.gameObject.SetActive(false);
+                globalBuyPanel.SetActive(false);
             }
             else
             {
-                buyWorkshopButton.gameObject.SetActive(true);
-                double nextCost = (nextIndex < workshopCosts.Length) ? workshopCosts[nextIndex] : 100000;
-
+                globalBuyPanel.SetActive(true);
                 if (buyCostText != null)
                 {
-                    buyCostText.text = $"Купити цех: ${FormatNumber(nextCost)}";
+                    buyCostText.text = $"Buy Workshop: ${FormatNumber(currentWorkshop.WorkshopCost)}";
                 }
             }
         }
     }
+
+    private void LoadOrInitWorkshops()
+    {
+        bool loadedFromSave = false;
+
+        if (SaveSystem.Instance != null)
+        {
+            SaveData data = SaveSystem.Instance.LoadGame();
+            if (data != null && data.workshops != null && data.workshops.Count > 0)
+            {
+                print("LoadOrInitWorkshops");
+
+                RestoreWorkshopsFromSave(data);
+                loadedFromSave = true;
+            }
+        }
+
+        if (!loadedFromSave)
+        {
+            if (workshops != null && workshops.Length > 0)
+            {
+                workshops[0].UnlockWorkshop();
+
+                for (int i = 1; i < workshops.Length; i++)
+                {
+                    workshops[i].LockWorkshop();
+                }
+            }
+        }
+    }
+
+    public void RestoreWorkshopsFromSave(SaveData saveData)
+    {
+
+        if (saveData == null || saveData.workshops == null) return;
+
+        foreach (var wData in saveData.workshops)
+        {
+            if (wData.workshopIndex >= 0 && wData.workshopIndex < workshops.Length)
+            {
+                Workshop workshop = workshops[wData.workshopIndex];
+                if (workshop != null)
+                {
+                    if (wData.isUnlocked)
+                    {
+                        workshop.UnlockWorkshop();
+                    }
+                    else
+                    {
+                        workshop.LockWorkshop();
+                    }
+
+                    if (wData.hasGuard && !workshop.HasGuard && guardPrefab != null)
+                    {
+                        Transform spawnPoint = workshop.guardSP;
+
+                        GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, workshop.transform);
+
+                        if (defaultGuardConfig != null)
+                        {
+                            newGuard.Initialize(defaultGuardConfig);
+
+                            for (int i = 0; i < wData.guardLevel; i++)
+                            {
+                                newGuard.Upgrade();
+                            }
+                        }
+
+                        workshop.SetGuard(newGuard);
+                    }
+                }
+            }
+        }
+        WorkshopGuardSlot[] allSlots = FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude);
+        foreach (var slot in allSlots)
+        {
+            slot.RefreshSlotState();
+        }
+    }
+
+    public List<WorkshopSaveData> GetWorkshopsSaveData()
+    {
+        List<WorkshopSaveData> saveDataList = new List<WorkshopSaveData>();
+
+        for (int i = 0; i < workshops.Length; i++)
+        {
+            Workshop workshop = workshops[i];
+            if (workshop == null) continue;
+
+            WorkshopSaveData wData = new WorkshopSaveData
+            {
+                workshopIndex = i,
+                isUnlocked = workshop.IsUnlocked,
+                hasGuard = workshop.HasGuard,
+                guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0
+            };
+
+            saveDataList.Add(wData);
+        }
+
+        return saveDataList;
+    }
+
+    private string FormatName(double number) => FormatNumber(number);
 
     private string FormatNumber(double number)
     {
@@ -176,119 +231,5 @@ public class WorkshopManager : MonoBehaviour
         if (number >= 1_000_000) return (number / 1_000_000D).ToString("0.##") + "M";
         if (number >= 1_000) return (number / 1_000D).ToString("0.##") + "K";
         return number.ToString("0");
-    }
-
-    public List<WorkshopSaveData> GetWorkshopsSaveData()
-    {
-        List<WorkshopSaveData> saveDataList = new List<WorkshopSaveData>();
-
-        for (int i = 0; i < activeWorkshops.Count; i++)
-        {
-            Workshop workshop = activeWorkshops[i];
-            WorkshopSaveData wData = new WorkshopSaveData
-            {
-                workshopIndex = i,
-                hasGuard = workshop.HasGuard,
-                guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0
-            };
-
-            // Якщо у цеху є конвеєри, збираємо дані про них і зеків
-            // (припускаємо, що у вас у класі Workshop є список conveyors)
-            /*
-            foreach (var conveyor in workshop.conveyors)
-            {
-                wData.conveyors.Add(new ConveyorSaveData {
-                    conveyorIndex = conveyor.Index,
-                    inmateCount = conveyor.InmateCount
-                });
-            }
-            */
-
-            saveDataList.Add(wData);
-        }
-
-        return saveDataList;
-    }
-    public void RestoreWorkshopsFromSave(SaveData saveData)
-    {
-        foreach (var workshop in activeWorkshops)
-        {
-            if (workshop != null) Destroy(workshop.gameObject);
-        }
-        activeWorkshops.Clear();
-
-        if (saveData == null || saveData.workshops == null || saveData.workshops.Count == 0)
-        {
-            if (spawnPoints.Length > 0)
-            {
-                SpawnWorkshop(0);
-            }
-        }
-        else
-        {
-            foreach (var wData in saveData.workshops)
-            {
-                if (wData.workshopIndex < spawnPoints.Length)
-                {
-                    SpawnWorkshop(wData.workshopIndex);
-
-                    // Тут за потреби можна відновити охоронця та зеків для цього цеху
-                    // Workshop restoredWorkshop = activeWorkshops[activeWorkshops.Count - 1];
-                    // ... відновлення зеків на конвеєрах ...
-                }
-            }
-        }
-
-        currentIndex = 0;
-        UpdateTargetCameraPosition(true);
-        RefreshUI();
-    }
-
-    private void LoadOrInitWorkshops()
-    {
-        if (SaveSystem.Instance != null)
-        {
-            SaveData data = SaveSystem.Instance.LoadGame();
-            if (data != null && data.workshops != null && data.workshops.Count > 0)
-            {
-                if (EconomyManager.Instance != null)
-                {
-                    // Якщо у вашому EconomyManager є метод встановлення грошей (або додайте його), викликайте його тут
-                    // Наприклад: EconomyManager.Instance.SetMoney(data.money);
-                }
-
-                // Відновлюємо цехи з файлу збереження
-                foreach (var wData in data.workshops)
-                {
-                    if (wData.workshopIndex < spawnPoints.Length)
-                    {
-                        SpawnWorkshopFromSave(wData);
-                    }
-                }
-                return;
-            }
-        }
-
-        // Якщо збережень немає — створюємо стандартний перший цех
-        if (spawnPoints.Length > 0)
-        {
-            SpawnWorkshop(0);
-        }
-    }
-
-    private void SpawnWorkshopFromSave(WorkshopSaveData wData)
-    {
-        int index = wData.workshopIndex;
-        if (index < 0 || index >= spawnPoints.Length) return;
-
-        Transform parentPoint = spawnPoints[index];
-        ClearChildren(parentPoint);
-        Workshop newWorkshop = Instantiate(workshopPrefab, parentPoint);
-        newWorkshop.name = $"Workshop_{index + 1}";
-
-        // Тут за потреби можна відновити охоронця чи зеків на основі wData
-        // Наприклад: if (wData.hasGuard) { newWorkshop.RestoreGuard(wData.guardLevel); }
-
-        activeWorkshops.Add(newWorkshop);
     }
 }

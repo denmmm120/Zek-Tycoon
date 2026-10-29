@@ -20,13 +20,11 @@ public class GuardHire : MonoBehaviour
 
         if (workshop.HasGuard)
         {
-            Debug.LogWarning($"[GuardHire] Workshop already has Guard {workshop.name}!");
             return false;
         }
 
         if (availableGuardDatas == null || availableGuardDatas.Length == 0)
         {
-            Debug.LogError("[GuardHire] List availableGuardDatas is empty!");
             return false;
         }
 
@@ -39,6 +37,10 @@ public class GuardHire : MonoBehaviour
             GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, spawnPoint);
             newGuard.Initialize(randomGuardData);
             workshop.SetGuard(newGuard);
+            if (SaveSystem.Instance != null)
+            {
+                SaveSystem.Instance.SaveGame();
+            }
             return true;
         }
 

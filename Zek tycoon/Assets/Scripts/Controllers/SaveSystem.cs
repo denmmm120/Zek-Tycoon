@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 
@@ -25,7 +26,7 @@ public class SaveSystem : MonoBehaviour
 
     public void SaveGame()
     {
-        SaveData data = new SaveData();
+        SaveData data = LoadGame() ?? new SaveData();
 
         if (EconomyManager.Instance != null)
         {
@@ -36,9 +37,12 @@ public class SaveSystem : MonoBehaviour
 
         if (WorkshopManager.Instance != null)
         {
-            data.workshops = WorkshopManager.Instance.GetWorkshopsSaveData();
+            List<WorkshopSaveData> currentWorkshops = WorkshopManager.Instance.GetWorkshopsSaveData();
+            if (currentWorkshops != null && currentWorkshops.Count > 0)
+            {
+                data.workshops = currentWorkshops;
+            }
         }
-
         string json = JsonUtility.ToJson(data, true);
         File.WriteAllText(savePath, json);
         Debug.Log("[SaveSystem] Гру успішно збережено!");
@@ -51,6 +55,7 @@ public class SaveSystem : MonoBehaviour
         try
         {
             string json = File.ReadAllText(savePath);
+            Debug.Log("[SaveSystem] читання збереження");
             return JsonUtility.FromJson<SaveData>(json);
         }
         catch (Exception e)
