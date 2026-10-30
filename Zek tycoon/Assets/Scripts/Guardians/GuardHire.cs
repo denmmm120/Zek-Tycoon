@@ -46,4 +46,17 @@ public class GuardHire : MonoBehaviour
 
         return false;
     }
+    public GuardDataSO GetGuardDataByName(string guardName)
+    {
+        if (availableGuardDatas == null || string.IsNullOrEmpty(guardName)) return null;
+
+        foreach (var guardData in availableGuardDatas)
+        {
+            if (guardData != null && guardData.name == guardName)
+            {
+                return guardData;
+            }
+        }
+        return null;
+    }
 }

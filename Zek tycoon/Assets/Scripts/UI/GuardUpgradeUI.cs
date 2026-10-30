@@ -15,6 +15,7 @@ public class GuardUpgradeUI : MonoBehaviour
     [SerializeField] private Button upgradeButton;
     [SerializeField] private Button closeButton;
     [SerializeField] private GameObject[] arrows;
+    [SerializeField] private Button fireButton;
     private GuardController currentGuard;
 
     private void Awake()
@@ -26,6 +27,7 @@ public class GuardUpgradeUI : MonoBehaviour
 
         upgradeButton.onClick.AddListener(OnUpgradeClicked);
         closeButton.onClick.AddListener(HidePanel);
+        if (fireButton != null) fireButton.onClick.AddListener(OnFireClicked);
     }
 
     public void ShowPanel(GuardController guard)
@@ -92,6 +94,32 @@ public class GuardUpgradeUI : MonoBehaviour
             if (currentGuard.Upgrade())
             {
                 RefreshUI();
+                if (SaveSystem.Instance != null)
+                {
+                    SaveSystem.Instance.SaveGame();
+                }
+            }
+        }
+    }
+    private void OnFireClicked()
+    {
+        if (currentGuard == null) return;
+
+        Workshop workshop = currentGuard.GetComponentInParent<Workshop>();
+        if (workshop != null)
+        {
+            workshop.RemoveGuard();
+            HidePanel();
+
+            if (SaveSystem.Instance != null)
+            {
+                SaveSystem.Instance.SaveGame();
+            }
+
+            WorkshopGuardSlot[] allSlots = FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude);
+            foreach (var slot in allSlots)
+            {
+                slot.RefreshSlotState();
             }
         }
     }

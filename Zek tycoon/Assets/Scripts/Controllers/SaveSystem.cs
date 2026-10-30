@@ -31,6 +31,8 @@ public class SaveSystem : MonoBehaviour
         if (EconomyManager.Instance != null)
         {
             data.money = EconomyManager.Instance.money;
+            data.gems = EconomyManager.Instance.gems;
+            data.totalPrisoners = EconomyManager.Instance.totalPrisoners;
         }
 
         data.lastExitTime = DateTime.UtcNow.ToString("o");
@@ -45,7 +47,6 @@ public class SaveSystem : MonoBehaviour
         }
         string json = JsonUtility.ToJson(data, true);
         File.WriteAllText(savePath, json);
-        Debug.Log("[SaveSystem] Гру успішно збережено!");
     }
 
     public SaveData LoadGame()
@@ -55,12 +56,10 @@ public class SaveSystem : MonoBehaviour
         try
         {
             string json = File.ReadAllText(savePath);
-            Debug.Log("[SaveSystem] читання збереження");
             return JsonUtility.FromJson<SaveData>(json);
         }
         catch (Exception e)
         {
-            Debug.LogError($"[SaveSystem] Помилка читання збереження: {e.Message}");
             return null;
         }
     }

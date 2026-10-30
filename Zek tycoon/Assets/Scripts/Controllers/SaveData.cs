@@ -18,12 +18,15 @@ public class WorkshopSaveData
 
     public bool hasGuard;
     public int guardLevel;
+    public string guardId;
 }
 
 [Serializable]
 public class SaveData
 {
     public double money;
-    public string lastExitTime;
+    public int gems;
+    public int totalPrisoners;
+    public string lastExitTime; 
     public List<WorkshopSaveData> workshops = new List<WorkshopSaveData>();
 }
