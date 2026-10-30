@@ -31,6 +31,14 @@ public class Workshop : MonoBehaviour
     {
         AssignedGuard = guard;
     }
+    public void RemoveGuard()
+    {
+        if (AssignedGuard != null)
+        {
+            Destroy(AssignedGuard.gameObject);
+            AssignedGuard = null;
+        }
+    }
 
     public float GetCurrentEscapeChance()
     {

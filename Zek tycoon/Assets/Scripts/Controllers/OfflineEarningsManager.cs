@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
@@ -21,6 +22,7 @@ public class OfflineEarningsManager : MonoBehaviour
     [SerializeField] private Button collectButton;
     [SerializeField] private Button doubleGemsButton;
     private double calculatedEarnings;
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
@@ -33,20 +35,39 @@ public class OfflineEarningsManager : MonoBehaviour
         if (doubleGemsButton != null) doubleGemsButton.onClick.AddListener(OnDoubleWithGems);
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
-        Invoke(nameof(CalculateOfflineEarnings), 0.2f);
+        yield return new WaitForSeconds(0.6f);
+
+        CalculateOfflineEarnings();
     }
 
     private void CalculateOfflineEarnings()
     {
-        if (!PlayerPrefs.HasKey(LAST_EXIT_KEY)) return;
-
-        string savedTimeString = PlayerPrefs.GetString(LAST_EXIT_KEY);
-        if (DateTime.TryParse(savedTimeString, out DateTime lastExitTime))
+        if (!PlayerPrefs.HasKey(LAST_EXIT_KEY))
         {
+            Debug.Log("[OfflineEarnings] Ключ LastExitTime відсутній.");
+            return;
+        }
+
+        string savedTicksString = PlayerPrefs.GetString(LAST_EXIT_KEY);
+        
+        if (long.TryParse(savedTicksString, out long savedTicks))
+        {
+            DateTime lastExitTime = new DateTime(savedTicks, DateTimeKind.Utc);
+            
             TimeSpan timePassed = DateTime.UtcNow - lastExitTime;
             double totalSecondsPassed = timePassed.TotalSeconds;
+
+            Debug.Log($"[OfflineEarnings] Пройшло секунд: {totalSecondsPassed} | Дохід за сек: {EconomyManager.Instance.TotalIncomePerSecond}");
+
+            // Захист від від'ємного часу (якщо щось пішло не так)
+            if (totalSecondsPassed < 0)
+            {
+                Debug.LogWarning("[OfflineEarnings] Час у майбутньому, скидаємо.");
+                ClearExitTime();
+                return;
+            }
 
             double maxSeconds = maxOfflineHours * 3600;
             if (totalSecondsPassed > maxSeconds)
@@ -54,7 +75,8 @@ public class OfflineEarningsManager : MonoBehaviour
                 totalSecondsPassed = maxSeconds;
             }
 
-            if (totalSecondsPassed >= 10)
+            // Зменшіть поки до 2-5 секунд для зручності тестування
+            if (totalSecondsPassed >= 2)
             {
                 if (EconomyManager.Instance != null && EconomyManager.Instance.TotalIncomePerSecond > 0)
                 {
@@ -62,12 +84,35 @@ public class OfflineEarningsManager : MonoBehaviour
 
                     if (earnedMoney > 0)
                     {
+                        Debug.Log($"[OfflineEarnings] УСПІХ! Нараховуємо офлайн гроші: {earnedMoney}");
                         Show(earnedMoney, timePassed);
                     }
                 }
+                else
+                {
+                    Debug.Log("[OfflineEarnings] TotalIncomePerSecond <= 0");
+                }
+            }
+            else
+            {
+                Debug.Log("[OfflineEarnings] Пройшло занадто мало часу (< 2 секунд).");
             }
         }
-    }
+        else
+        {
+            Debug.Log("[OfflineEarnings] Помилка зчитування тіків, очищаємо ключ.");
+            ClearExitTime();
+        }
+}
+
+private void SaveExitTime()
+{
+    // Зберігаємо поточний UTC час у вигляді числа (Ticks) як рядок
+    string currentTicks = DateTime.UtcNow.Ticks.ToString();
+    PlayerPrefs.SetString(LAST_EXIT_KEY, currentTicks);
+    PlayerPrefs.Save();
+    Debug.Log("[OfflineEarnings] Час виходу (Ticks) збережено: " + currentTicks);
+}
 
     private void OnApplicationPause(bool pauseStatus)
     {
@@ -79,11 +124,6 @@ public class OfflineEarningsManager : MonoBehaviour
         SaveExitTime();
     }
 
-    private void SaveExitTime()
-    {
-        PlayerPrefs.SetString(LAST_EXIT_KEY, DateTime.UtcNow.ToString("o"));
-        PlayerPrefs.Save();
-    }
     public void Show(double earnings, TimeSpan timeAway)
     {
         calculatedEarnings = earnings;
@@ -96,6 +136,7 @@ public class OfflineEarningsManager : MonoBehaviour
     private void OnCollectNormal()
     {
         EconomyManager.Instance.AddMoney(calculatedEarnings);
+        ClearExitTime();
         ClosePanel();
     }
 
@@ -104,6 +145,7 @@ public class OfflineEarningsManager : MonoBehaviour
         ShowRewardedAd(() =>
         {
             EconomyManager.Instance.AddMoney(calculatedEarnings * 2);
+            ClearExitTime();
             ClosePanel();
         });
     }
@@ -113,12 +155,19 @@ public class OfflineEarningsManager : MonoBehaviour
         if (EconomyManager.Instance.TrySpendGems(doubleWithGemsCost))
         {
             EconomyManager.Instance.AddMoney(calculatedEarnings * 2);
+            ClearExitTime();
             ClosePanel();
         }
         else
         {
-            Debug.Log("Not Enough!");
+            Debug.Log("Not Enough Gems!");
         }
+    }
+
+    private void ClearExitTime()
+    {
+        PlayerPrefs.DeleteKey(LAST_EXIT_KEY);
+        PlayerPrefs.Save();
     }
 
     private void ClosePanel()
@@ -128,7 +177,7 @@ public class OfflineEarningsManager : MonoBehaviour
 
     private void ShowRewardedAd(Action onSuccess)
     {
-
+        onSuccess?.Invoke();
     }
 
     private string FormatNumber(double number)

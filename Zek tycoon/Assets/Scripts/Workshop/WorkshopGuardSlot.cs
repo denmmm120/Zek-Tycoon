@@ -52,6 +52,8 @@ public class WorkshopGuardSlot : MonoBehaviour
         bool hasGuard = workshop.HasGuard;
 
         if (hirePanel != null)
+        {
             hirePanel.SetActive(!hasGuard);
+        }
     }
 }

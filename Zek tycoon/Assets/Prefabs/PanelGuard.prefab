@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 3516728338791852721}
   - component: {fileID: 5597458541148700353}
   - component: {fileID: 2979410920754376842}
-  - component: {fileID: 6862992413623648493}
   m_Layer: 5
   m_Name: PanelGuard
   m_TagString: Untagged
@@ -77,22 +76,6 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &6862992413623648493
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 363876585198464234}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 39c967404af7e9c469b031e419ee5fa4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::WorkshopGuardSlot
-  workshop: {fileID: 0}
-  guardSpawnPoint: {fileID: 0}
-  hirePanel: {fileID: 363876585198464234}
-  hireButton: {fileID: 827277864541207407}
 --- !u!1 &6280892128538080006
 GameObject:
   m_ObjectHideFlags: 0

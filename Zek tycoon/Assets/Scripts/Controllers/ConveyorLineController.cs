@@ -16,7 +16,7 @@ public class ConveyorLineController : MonoBehaviour
         }
     }
 
-    // Прив'язуємо до кнопки купівлі наглядача (у майбутньому меню)
+    // УБРАТЬ
     public void HireGuard()
     {
         if (worker != null)

@@ -178,9 +178,20 @@ public class WorkshopManager : MonoBehaviour
 
                         GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, workshop.transform);
 
-                        if (defaultGuardConfig != null)
+                        GuardDataSO guardToUse = null;
+                        if (GuardHire.Instance != null)
                         {
-                            newGuard.Initialize(defaultGuardConfig);
+                            guardToUse = GuardHire.Instance.GetGuardDataByName(wData.guardId);
+                        }
+
+                        if (guardToUse == null)
+                        {
+                            guardToUse = defaultGuardConfig;
+                        }
+
+                        if (guardToUse != null)
+                        {
+                            newGuard.Initialize(guardToUse);
 
                             for (int i = 0; i < wData.guardLevel; i++)
                             {
@@ -189,7 +200,7 @@ public class WorkshopManager : MonoBehaviour
                         }
 
                         workshop.SetGuard(newGuard);
-                    }
+                    }   
                 }
             }
         }
@@ -201,27 +212,29 @@ public class WorkshopManager : MonoBehaviour
     }
 
     public List<WorkshopSaveData> GetWorkshopsSaveData()
+{
+    List<WorkshopSaveData> saveDataList = new List<WorkshopSaveData>();
+
+    for (int i = 0; i < workshops.Length; i++)
     {
-        List<WorkshopSaveData> saveDataList = new List<WorkshopSaveData>();
+        Workshop workshop = workshops[i];
+        if (workshop == null) continue;
 
-        for (int i = 0; i < workshops.Length; i++)
+        WorkshopSaveData wData = new WorkshopSaveData
         {
-            Workshop workshop = workshops[i];
-            if (workshop == null) continue;
+            workshopIndex = i,
+            isUnlocked = workshop.IsUnlocked,
+            hasGuard = workshop.HasGuard,
+            guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0,
+            
+            guardId = (workshop.HasGuard && workshop.AssignedGuard.Data != null) ? workshop.AssignedGuard.Data.name : string.Empty
+        };
 
-            WorkshopSaveData wData = new WorkshopSaveData
-            {
-                workshopIndex = i,
-                isUnlocked = workshop.IsUnlocked,
-                hasGuard = workshop.HasGuard,
-                guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0
-            };
-
-            saveDataList.Add(wData);
-        }
-
-        return saveDataList;
+        saveDataList.Add(wData);
     }
+
+    return saveDataList;
+}
 
     private string FormatName(double number) => FormatNumber(number);
 

@@ -18,7 +18,7 @@ public class EconomyManager : MonoBehaviour
     public int gems { get; private set; }
     public int totalPrisoners { get; private set; }
 
-    public double TotalIncomePerSecond { get; private set; } = 0;
+    public double TotalIncomePerSecond { get; private set; } = 2;
 
     public event Action OnBalanceChanged;
 
@@ -28,13 +28,17 @@ public class EconomyManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            InitializeEconomy();
         }
         else
         {
             Destroy(gameObject);
         }
     }
+
+    private void Start(){
+        InitializeEconomy();
+    } 
+
 
     private void Update()
     {
@@ -55,9 +59,21 @@ public class EconomyManager : MonoBehaviour
 
     private void InitializeEconomy()
     {
+        
         money = startingMoney;
         gems = startingGems;
         totalPrisoners = startingPrisoners;
+
+        if (SaveSystem.Instance != null)
+        {
+            SaveData data = SaveSystem.Instance.LoadGame();
+            if (data != null)
+            {
+                money = data.money;
+                gems = data.gems;
+                totalPrisoners = data.totalPrisoners;
+            }
+        }
     }
 
     public void AddMoney(double amount)
@@ -66,11 +82,13 @@ public class EconomyManager : MonoBehaviour
 
         money += amount;
         OnBalanceChanged?.Invoke();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
     public void SetMoney(double newMoney)
     {
         money = newMoney;
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
     public bool TrySpendMoney(double amount)
@@ -81,6 +99,7 @@ public class EconomyManager : MonoBehaviour
         {
             money -= amount;
             OnBalanceChanged?.Invoke();
+            if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
             return true;
         }
 
@@ -93,6 +112,7 @@ public class EconomyManager : MonoBehaviour
 
         gems += amount;
         OnBalanceChanged?.Invoke();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
     public bool TrySpendGems(int amount)
@@ -103,6 +123,7 @@ public class EconomyManager : MonoBehaviour
         {
             gems -= amount;
             OnBalanceChanged?.Invoke();
+            if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
             return true;
         }
 
@@ -113,12 +134,14 @@ public class EconomyManager : MonoBehaviour
     {
         totalPrisoners += count;
         OnBalanceChanged?.Invoke();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
     public void RemoveInmates(int count = 1)
     {
         totalPrisoners = Mathf.Max(0, totalPrisoners - count);
         OnBalanceChanged?.Invoke();
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame(); 
     }
 
     private string FormatNumber(double number)
