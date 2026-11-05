@@ -2,19 +2,15 @@ using UnityEngine;
 
 public class ConveyorStorage : MonoBehaviour
 {
-    public int totalMoney = 0; 
-    public int pricePerWood = 5; 
+    [SerializeField] private int pricePerWood = 5; 
 
-    public void ReceiveResources(int woodAmount)
+    public void ReceiveResources(int amount)
     {
-    int earnedMoney = woodAmount * pricePerWood;
-
-    // Передаємо зароблені монети в EconomyManager
-    if (EconomyManager.Instance != null)
-    {
-        EconomyManager.Instance.AddMoney(earnedMoney);
+        int earnedMoney = amount * pricePerWood;
+        
+        if (EconomyManager.Instance != null)
+        {
+            EconomyManager.Instance.AddMoney(earnedMoney);
+        }
     }
-    }
-
-    
 }

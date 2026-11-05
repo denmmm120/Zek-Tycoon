@@ -3,26 +3,32 @@ using TMPro;
 
 public class ConveyorManager : MonoBehaviour
 {
-    public static ConveyorManager Instance; // Singleton для легкого доступу (за бажанням)
+    public static ConveyorManager Instance; 
 
     [Header("Економіка")]
     public double currentPrice = 50.0;
     public TextMeshProUGUI priceText;
     
     [Header("Кнопка розблокування")]
-    public GameObject buyButton;        // Сам об'єкт кнопки, щоб опускати її нижче
+    public GameObject buyButton;        
 
     [Header("Налаштування Спавну")]
     public GameObject conveyorPrefab;   
-    public Transform lastConveyor;      // Спочатку сюди перетягнемо 1-й конвеєр. Потім скрипт сам його оновлюватиме!
-    public float verticalOffset = 3.5f; 
+    public Transform lastConveyor;      
+    public float verticalOffset = 1.8f; 
     
-    [Header("Батьківський об'єкт")]
+    [Header("Батьківський об'єкт (Папка)")]
     public Transform parentWorkshop; 
+
+    [Header("Run prisoner")]
+    public ZekWorker worker;
+    public GameObject workButton; 
 
     private void Awake()
     {
-        Instance = this;
+        // Робимо скрипт глобально доступним
+        if (Instance == null)
+            Instance = this;
     }
 
     private void Start()
@@ -30,26 +36,27 @@ public class ConveyorManager : MonoBehaviour
         UpdateUI();
     }
 
-    // Цю функцію ми повісимо на кнопку в інспекторі
     public void BuyNextConveyor()
     {
+        // Перевіряємо баланс через існуючий EconomyManager
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(currentPrice))
         {
-            // 1. Рахуємо позицію відносно ОСТАННЬОГО конвеєра
+            // Рахуємо позицію під останнім конвеєром
             Vector3 newPos = new Vector3(0, lastConveyor.position.y - verticalOffset, 0);
 
-            // 2. Створюємо новий конвеєр
+            // Спавнимо новий конвеєр у папку parentWorkshop
             GameObject newConveyor = Instantiate(conveyorPrefab, newPos, Quaternion.identity, parentWorkshop);
-            //ScaleToFitScreenWidth(newConveyor);
+            
+            // Якщо потрібно підганяти ширину конвеєра під екран — розкоментуйте рядок нижче
+            // ScaleToFitScreenWidth(newConveyor);
 
-            // 3. НАЙГОЛОВНІШЕ: Оновлюємо посилання! Тепер створений конвеєр стає останнім.
-            // Наступний поверх буде рахувати координати вже від нього.
+            // Оновлюємо посилання, щоб наступний поверх рахувався від поточного
             lastConveyor = newConveyor.transform;
 
-            // 4. Підвищуємо ціну
+            // Збільшуємо ціну
             currentPrice *= 1.5; 
             
-            // 5. Опускаємо кнопку покупки ще нижче
+            // Опускаємо кнопку покупки нижче
             if (buyButton != null)
             {
                 buyButton.transform.position = new Vector3(buyButton.transform.position.x, buyButton.transform.position.y - verticalOffset, buyButton.transform.position.z);
@@ -59,7 +66,7 @@ public class ConveyorManager : MonoBehaviour
         }
         else
         {
-            Debug.Log("Недостатньо грошей!");
+            Debug.Log("Недостатньо грошей для покупки!");
         }
     }
 
@@ -72,7 +79,6 @@ public class ConveyorManager : MonoBehaviour
         if (sr != null)
         {
             float spriteWidth = sr.sprite.bounds.size.x / conveyor.transform.localScale.x;
-            // Додав * 0.8f, як ми обговорювали раніше, щоб він був трохи меншим по краях (за бажанням)
             float targetScale = (screenWorldWidth / spriteWidth) * 0.8f; 
             conveyor.transform.localScale = new Vector3(targetScale, targetScale, 1f);
         }
@@ -83,6 +89,27 @@ public class ConveyorManager : MonoBehaviour
         if (priceText != null)
         {
             priceText.text = "Unlock " + currentPrice.ToString("0") + "$";
+        }
+    }
+
+    public void OnWorkButtonClicked()
+    {
+        if (worker != null)
+        {
+            worker.SendToWork();
+        }
+    }
+
+    public void AutoDispatchInmates()
+    {
+        if (workButton != null && workButton.activeSelf)
+        {
+            workButton.SetActive(false);
+        }
+
+        if (worker != null)
+        {
+            worker.SendToWork();
         }
     }
 }
