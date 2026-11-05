@@ -10,9 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 241329450928782630}
   - component: {fileID: 332858550727924104}
-  - component: {fileID: 8433180533771749434}
   - component: {fileID: -5714027362296921189}
   - component: {fileID: -2409531799507967185}
+  - component: {fileID: 82680665041307504}
   m_Layer: 0
   m_Name: zek 1_0 (1)
   m_TagString: Untagged
@@ -95,27 +95,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &8433180533771749434
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2210087493418007039}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16f29cfca83aa4962876aecb2512de54, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZekWorker
-  treePoint: {fileID: 0}
-  storagePoint: {fileID: 0}
-  level: 1
-  moveSpeed: 2.5
-  chopDuration: 2
-  woodCapacity: 1
-  hasGuard: 0
-  currentState: 0
-  currentWoodCarried: 0
 --- !u!70 &-5714027362296921189
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -180,3 +159,24 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
+--- !u!114 &82680665041307504
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2210087493418007039}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c37a331205d484c27be52451f7331d42, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ZekWorker
+  treePoint: {fileID: 0}
+  storagePoint: {fileID: 0}
+  level: 1
+  moveSpeed: 2.5
+  chopDuration: 2
+  woodCapacity: 5
+  hasGuard: 0
+  currentState: 0
+  currentWoodCarried: 0
