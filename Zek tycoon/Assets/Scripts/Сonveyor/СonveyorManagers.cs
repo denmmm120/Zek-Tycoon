@@ -38,25 +38,18 @@ public class ConveyorManager : MonoBehaviour
 
     public void BuyNextConveyor()
     {
-        // Перевіряємо баланс через існуючий EconomyManager
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(currentPrice))
         {
-            // Рахуємо позицію під останнім конвеєром
             Vector3 newPos = new Vector3(0, lastConveyor.position.y - verticalOffset, 0);
 
-            // Спавнимо новий конвеєр у папку parentWorkshop
             GameObject newConveyor = Instantiate(conveyorPrefab, newPos, Quaternion.identity, parentWorkshop);
             
-            // Якщо потрібно підганяти ширину конвеєра під екран — розкоментуйте рядок нижче
             // ScaleToFitScreenWidth(newConveyor);
 
-            // Оновлюємо посилання, щоб наступний поверх рахувався від поточного
             lastConveyor = newConveyor.transform;
 
-            // Збільшуємо ціну
             currentPrice *= 1.5; 
             
-            // Опускаємо кнопку покупки нижче
             if (buyButton != null)
             {
                 buyButton.transform.position = new Vector3(buyButton.transform.position.x, buyButton.transform.position.y - verticalOffset, buyButton.transform.position.z);

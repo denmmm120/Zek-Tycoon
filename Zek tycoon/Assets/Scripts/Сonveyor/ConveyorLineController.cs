@@ -3,10 +3,9 @@ using UnityEngine;
 public class ConveyorLineController : MonoBehaviour
 {
     [Header("Посилання")]
-    public ZekWorker worker;          // Зек на цій доріжці
-    public GameObject workButtonUI;   // Кнопка відправки на роботу
+    public ZekWorker worker;          
+    public GameObject workButtonUI;   
 
-    // Прив'язуємо до кнопки "Працювати" (Push)
     public void OnWorkButtonClicked()
     {
         if (worker != null)
@@ -21,10 +20,9 @@ public class ConveyorLineController : MonoBehaviour
         if (worker != null)
         {
             worker.hasGuard = true;
-            worker.SendToWork(); // Змушуємо зека одразу почати цикл
+            worker.SendToWork(); 
         }
 
-        // Ховаємо кнопку "Працювати", бо вона більше не потрібна
         if (workButtonUI != null) workButtonUI.SetActive(false);
     }
 }
