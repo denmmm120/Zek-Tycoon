@@ -41,7 +41,6 @@ public class ZekWorker : MonoBehaviour
         switch (currentState)
         {
             case WorkerState.Waiting:
-                // Нічого не робить, стоїть на складі
                 break;
             case WorkerState.MovingToTree:
                 MoveTowards(treePoint.position, () => { StartCoroutine(ChopRoutine()); });
@@ -55,10 +54,8 @@ public class ZekWorker : MonoBehaviour
         }
     }
 
-    // Метод для виклику з кнопки або наглядача
     public void SendToWork()
     {
-        // Зек піде працювати ТІЛЬКИ якщо він зараз стоїть і чекає
         if (currentState == WorkerState.Waiting)
         {
             currentState = WorkerState.MovingToTree;
@@ -92,20 +89,16 @@ public class ZekWorker : MonoBehaviour
         currentState = WorkerState.Unloading;
         yield return new WaitForSeconds(0.5f);
 
-        // Нараховуємо гроші через ваш ConveyorStorage
         ConveyorStorage storage = storagePoint.GetComponent<ConveyorStorage>();
         if (storage != null) storage.ReceiveResources(currentWoodCarried);
 
         currentWoodCarried = 0;
         
-        // Зек зробив коло і зупиняється. 
-        // Якщо є наглядач, він миттєво відправить його назад у наступному кадрі!
         currentState = WorkerState.Waiting;
     }
 
     private void OnMouseDown()
     {
-        // Передаємо цього конкретного зека в глобальне меню прокачки
         if (ZekUpgradeUI.Instance != null)
         {
             ZekUpgradeUI.Instance.OpenPanel(this);

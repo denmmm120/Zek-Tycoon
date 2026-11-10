@@ -1,6 +1,6 @@
 using UnityEngine;
-using TMPro; // Потрібно для TextMeshPro
-using UnityEngine.UI; // Потрібно, якщо захочете змінювати ImageIcon
+using TMPro; 
+using UnityEngine.UI;
 
 public class ZekUpgradeUI : MonoBehaviour
 {
@@ -26,7 +26,6 @@ public class ZekUpgradeUI : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        // Ховаємо панель при старті гри
         if (panelUpgradePrisoners != null) panelUpgradePrisoners.SetActive(false);
         
         if (database != null) maxLevel = database.levels.Length;
@@ -50,12 +49,11 @@ public class ZekUpgradeUI : MonoBehaviour
 
         double cost = database.levels[selectedZek.level].upgradeCost;
 
-        // Списуємо гроші
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(cost))
         {
             selectedZek.level++; 
             ApplyStats(selectedZek);
-            UpdateUI(); // Одразу оновлюємо тексти на екрані
+            UpdateUI(); 
         }
         else
         {
@@ -78,11 +76,9 @@ public class ZekUpgradeUI : MonoBehaviour
         int currentIndex = selectedZek.level - 1;
         var currentStats = database.levels[currentIndex];
 
-        // 1. Оновлюємо рівень та ім'я
         if (textLevel != null) textLevel.text = "Рівень: " + selectedZek.level;
-        if (textName != null) textName.text = currentStats.levelName; // Беремо ім'я рівня з бази даних
+        if (textName != null) textName.text = currentStats.levelName;
 
-        // 2. Формуємо інформацію про характеристики зека
         if (textInfo != null)
         {
             textInfo.text = $"Швидкість: {currentStats.moveSpeed}\n" +
@@ -90,7 +86,6 @@ public class ZekUpgradeUI : MonoBehaviour
                             $"Час рубки: {currentStats.chopDuration} сек";
         }
 
-        // 3. Оновлюємо ціну апгрейду
         if (selectedZek.level < maxLevel)
         {
             if (textCost != null) textCost.text = "Ціна: " + database.levels[selectedZek.level].upgradeCost.ToString("0") + "$";
