@@ -58,6 +58,12 @@ TagManager:
   - name: ScreenUI
     uniqueID: 3878299483
     locked: 0
+  - name: TutorialOverlay
+    uniqueID: 2493822039
+    locked: 0
+  - name: TutorialHighlight
+    uniqueID: 4246014167
+    locked: 0
   m_RenderingLayers:
   - Default
   m_MigratedRenderPipelines: []

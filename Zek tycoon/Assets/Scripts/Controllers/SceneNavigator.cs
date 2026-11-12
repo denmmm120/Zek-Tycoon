@@ -16,14 +16,14 @@ public class SceneNavigator : MonoBehaviour
         SceneManager.LoadScene("Map");
     }
 
-    public void OpenPR1Scene()
+    public void OpenScene(string sceneName)
     {
         if (SaveSystem.Instance != null)
         {
             SaveSystem.Instance.SaveGame();
         }
 
-        SceneManager.LoadScene("Prison_1");
+        SceneManager.LoadScene(sceneName);
     }
 
     public void OpenCMScene()

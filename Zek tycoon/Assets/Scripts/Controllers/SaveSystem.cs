@@ -2,11 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class SaveSystem : MonoBehaviour
 {
     public static SaveSystem Instance { get; private set; }
     private string savePath;
+    private bool isResetting = false;
+
 
     private void Awake()
     {
@@ -24,9 +27,18 @@ public class SaveSystem : MonoBehaviour
         savePath = Path.Combine(Application.persistentDataPath, "savegame.json");
     }
 
+    private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+    private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        isResetting = false;
+    }
+
     public void SaveGame()
     {
-        SaveData data = LoadGame() ?? new SaveData();
+        if (isResetting) return;
+        SaveData data = new SaveData();
 
         if (EconomyManager.Instance != null)
         {
@@ -64,6 +76,19 @@ public class SaveSystem : MonoBehaviour
         }
     }
 
+    public void ResetGame()
+    {
+        isResetting = true;
+
+        if (File.Exists(savePath))
+            File.Delete(savePath);
+
+        if (EconomyManager.Instance != null)
+            EconomyManager.Instance.InitializeEconomy();
+
+        Time.timeScale = 1f;
+        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+    }
     private void OnApplicationPause(bool pauseStatus)
     {
         if (pauseStatus) SaveGame();
