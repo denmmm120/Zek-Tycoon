@@ -102,13 +102,21 @@ public class WorkshopManager : MonoBehaviour
             workshopTitleText.text = $"Workshop {currentIndex + 1} / {workshops.Length}";
         }
 
+        if (workshops == null || currentIndex < 0 || currentIndex >= workshops.Length)
+        {
+            Debug.LogError($"[WorkshopManager] Некоректний індекс цеху: {currentIndex} або масив порожній!");
+            return;
+        }
+
         Workshop currentWorkshop = workshops[currentIndex];
+        Debug.Log($"[WorkshopManager] Перевірка цеху №{currentIndex + 1}. Статус IsUnlocked: {currentWorkshop.IsUnlocked}");
 
         if (globalBuyPanel != null)
         {
             if (currentWorkshop.IsUnlocked)
             {
                 globalBuyPanel.SetActive(false);
+                Debug.Log("[WorkshopManager] Цех відкритий -> Панель покупки СХОВАНО.");
             }
             else
             {
@@ -117,7 +125,12 @@ public class WorkshopManager : MonoBehaviour
                 {
                     buyCostText.text = $"Buy Workshop: ${FormatNumber(currentWorkshop.WorkshopCost)}";
                 }
+                Debug.Log($"[WorkshopManager] Цех заблоковано -> Панель покупки ПОКАЗАНО. Ціна: {currentWorkshop.WorkshopCost}");
             }
+        }
+        else
+        {
+            Debug.LogWarning("[WorkshopManager] Поле 'Global Buy Panel' не заповнено в Інспекторі (NULL)!");
         }
     }
 

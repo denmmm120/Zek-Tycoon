@@ -19,6 +19,7 @@ public class EconomyManager : MonoBehaviour
     public int totalPrisoners { get; private set; }
 
     public double TotalIncomePerSecond { get; private set; } = 2;
+    public float IncomeMultiplier { get; private set; } = 1.0f;
 
     public event Action OnBalanceChanged;
 
@@ -52,12 +53,17 @@ public class EconomyManager : MonoBehaviour
         if (tPrisoners != null) tPrisoners.text = FormatNumber(totalPrisoners);
     }
 
+    public void SetIncomeMultiplier(float multiplier)
+    {
+        IncomeMultiplier = multiplier;
+    }
+
     public void RecalculateTotalIncome(double newTotalIncomePerSecond)
     {
         TotalIncomePerSecond = newTotalIncomePerSecond;
     }
 
-    private void InitializeEconomy()
+    public void InitializeEconomy()
     {
         
         money = startingMoney;
