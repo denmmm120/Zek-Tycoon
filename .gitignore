@@ -105,3 +105,25 @@ InitTestScene*.unity*
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
 /Zek tycoon/Library
+
+# ---- Zek Tycoon: Unity-проєкт лежить у підпапці "Zek tycoon/" ----
+/Zek tycoon/[Ll]ibrary/
+/Zek tycoon/[Tt]emp/
+/Zek tycoon/[Oo]bj/
+/Zek tycoon/[Bb]uild/
+/Zek tycoon/[Bb]uilds/
+/Zek tycoon/[Ll]ogs/
+/Zek tycoon/[Uu]ser[Ss]ettings/
+/Zek tycoon/[Mm]emoryCaptures/
+/Zek tycoon/[Rr]ecordings/
+/Zek tycoon/.utmp/
+/Zek tycoon/.vscode/
+
+# Результати збірок (Android / iOS) — не зберігаємо в git
+/Android/
+/IOs/
+/IOs_BackUpThisFolder_ButDontShipItWithYourGame/
+*_BackUpThisFolder_ButDontShipItWithYourGame/
+
+# macOS
+.DS_Store

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
@@ -24,238 +25,218 @@ public class WorkshopManager : MonoBehaviour
     [Header("Guard Restoration Settings")]
     [SerializeField] private GuardController guardPrefab;
     [SerializeField] private GuardDataSO defaultGuardConfig;
+
     private int currentIndex = 0;
+
+    private bool HasWorkshops => workshops != null && workshops.Length > 0;
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance == null || Instance == this) Instance = this;
+        else Destroy(this);
     }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshUI;
+    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshUI;
 
     private void Start()
     {
         if (cameraController == null) cameraController = FindAnyObjectByType<CameraController>();
 
         if (buyWorkshopButton != null) buyWorkshopButton.onClick.AddListener(TryBuyCurrentWorkshop);
-
-        if (leftArrowButton != null) leftArrowButton.onClick.AddListener(() => {
-            if (currentIndex > 0)
-            {
-                currentIndex--;
-                MoveCameraToCurrentWorkshop(false);
-                RefreshUI();
-            }
-        });
-
-        if (rightArrowButton != null) rightArrowButton.onClick.AddListener(() => {
-            if (currentIndex < workshops.Length - 1)
-            {
-                currentIndex++;
-                MoveCameraToCurrentWorkshop(false);
-                RefreshUI();
-            }
-        });
+        if (leftArrowButton != null) leftArrowButton.onClick.AddListener(ShowPreviousWorkshop);
+        if (rightArrowButton != null) rightArrowButton.onClick.AddListener(ShowNextWorkshop);
 
         LoadOrInitWorkshops();
         MoveCameraToCurrentWorkshop(true);
         RefreshUI();
     }
 
+    public void ShowPreviousWorkshop()
+    {
+        if (currentIndex <= 0) return;
+        currentIndex--;
+        MoveCameraToCurrentWorkshop(false);
+        RefreshUI();
+    }
+
+    public void ShowNextWorkshop()
+    {
+        if (!HasWorkshops || currentIndex >= workshops.Length - 1) return;
+        currentIndex++;
+        MoveCameraToCurrentWorkshop(false);
+        RefreshUI();
+    }
+
     private void MoveCameraToCurrentWorkshop(bool immediate)
     {
-        if (workshops == null || workshops.Length == 0 || currentIndex >= workshops.Length) return;
+        if (!HasWorkshops || currentIndex >= workshops.Length || workshops[currentIndex] == null) return;
 
         if (cameraController != null)
-        {
-            Vector3 targetPos = workshops[currentIndex].transform.position;
-            cameraController.MoveToPosition(targetPos, immediate);
-        }
+            cameraController.MoveToPosition(workshops[currentIndex].transform.position, immediate);
+    }
+
+    /// <summary>Показує / ховає стрілки перемикання цехів (наприклад, поки відкриті налаштування).</summary>
+    public void SetArrowsVisible(bool visible)
+    {
+        if (leftArrowButton != null) leftArrowButton.gameObject.SetActive(visible);
+        if (rightArrowButton != null) rightArrowButton.gameObject.SetActive(visible);
     }
 
     public void TryBuyCurrentWorkshop()
     {
-        if (workshops == null || currentIndex < 0 || currentIndex >= workshops.Length) return;
+        if (!HasWorkshops || currentIndex < 0 || currentIndex >= workshops.Length) return;
 
         Workshop currentWorkshop = workshops[currentIndex];
-        if (currentWorkshop.IsUnlocked) return;
+        if (currentWorkshop == null || currentWorkshop.IsUnlocked) return;
 
-        double cost = currentWorkshop.WorkshopCost;
-
-        if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(cost))
+        if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(currentWorkshop.WorkshopCost))
         {
             currentWorkshop.UnlockWorkshop();
             RefreshUI();
-            if (SaveSystem.Instance != null)
-            {
-                SaveSystem.Instance.SaveGame();
-            }
+            RefreshGuardSlots();
+            if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
         }
     }
 
     public void RefreshUI()
     {
-        if (leftArrowButton != null) leftArrowButton.interactable = (currentIndex > 0);
-        if (rightArrowButton != null) rightArrowButton.interactable = (currentIndex < workshops.Length - 1);
+        if (!HasWorkshops || currentIndex < 0 || currentIndex >= workshops.Length) return;
 
-        if (workshopTitleText != null)
-        {
-            workshopTitleText.text = $"Workshop {currentIndex + 1} / {workshops.Length}";
-        }
-
-        if (workshops == null || currentIndex < 0 || currentIndex >= workshops.Length)
-        {
-            Debug.LogError($"[WorkshopManager] Некоректний індекс цеху: {currentIndex} або масив порожній!");
-            return;
-        }
+        if (leftArrowButton != null) leftArrowButton.interactable = currentIndex > 0;
+        if (rightArrowButton != null) rightArrowButton.interactable = currentIndex < workshops.Length - 1;
+        if (workshopTitleText != null) workshopTitleText.text = LocalizationManager.Get("ui_workshop_index", currentIndex + 1, workshops.Length);
 
         Workshop currentWorkshop = workshops[currentIndex];
-        Debug.Log($"[WorkshopManager] Перевірка цеху №{currentIndex + 1}. Статус IsUnlocked: {currentWorkshop.IsUnlocked}");
+        if (currentWorkshop == null || globalBuyPanel == null) return;
 
-        if (globalBuyPanel != null)
-        {
-            if (currentWorkshop.IsUnlocked)
-            {
-                globalBuyPanel.SetActive(false);
-                Debug.Log("[WorkshopManager] Цех відкритий -> Панель покупки СХОВАНО.");
-            }
-            else
-            {
-                globalBuyPanel.SetActive(true);
-                if (buyCostText != null)
-                {
-                    buyCostText.text = $"Buy Workshop: ${FormatNumber(currentWorkshop.WorkshopCost)}";
-                }
-                Debug.Log($"[WorkshopManager] Цех заблоковано -> Панель покупки ПОКАЗАНО. Ціна: {currentWorkshop.WorkshopCost}");
-            }
-        }
-        else
-        {
-            Debug.LogWarning("[WorkshopManager] Поле 'Global Buy Panel' не заповнено в Інспекторі (NULL)!");
-        }
+        globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked);
+        if (!currentWorkshop.IsUnlocked && buyCostText != null)
+            buyCostText.text = LocalizationManager.Get("ui_buy_workshop", NumberFormatter.Format(currentWorkshop.WorkshopCost));
     }
+
+    // ---------- Збереження ----------
+
+    private static string SceneName => SceneManager.GetActiveScene().name;
 
     private void LoadOrInitWorkshops()
     {
-        bool loadedFromSave = false;
+        if (!HasWorkshops) return;
 
-        if (SaveSystem.Instance != null)
+        PrisonSaveData prison = SaveSystem.Instance != null ? SaveSystem.Instance.Data.GetPrison(SceneName) : null;
+
+        if (prison != null && prison.workshops != null && prison.workshops.Count > 0)
         {
-            SaveData data = SaveSystem.Instance.LoadGame();
-            if (data != null && data.workshops != null && data.workshops.Count > 0)
-            {
-                print("LoadOrInitWorkshops");
-
-                RestoreWorkshopsFromSave(data);
-                loadedFromSave = true;
-            }
+            RestoreFromSave(prison);
+        }
+        else
+        {
+            workshops[0].UnlockWorkshop();
+            for (int i = 1; i < workshops.Length; i++) workshops[i].LockWorkshop();
         }
 
-        if (!loadedFromSave)
-        {
-            if (workshops != null && workshops.Length > 0)
-            {
-                workshops[0].UnlockWorkshop();
+        RefreshGuardSlots();
+    }
 
-                for (int i = 1; i < workshops.Length; i++)
+    private void RestoreFromSave(PrisonSaveData prison)
+    {
+        // 1. Спершу куплені конвеєри — щоб потім відновити рівні їхніх зеків
+        if (ConveyorManager.Instance != null) ConveyorManager.Instance.RestoreBought(prison.boughtConveyors);
+
+        ZekLevelsData zekDatabase = ZekUpgradeUI.Database;
+
+        foreach (var wData in prison.workshops)
+        {
+            if (wData.workshopIndex < 0 || wData.workshopIndex >= workshops.Length) continue;
+            Workshop workshop = workshops[wData.workshopIndex];
+            if (workshop == null) continue;
+
+            // 2. Відкритий / закритий
+            if (wData.isUnlocked) workshop.UnlockWorkshop();
+            else workshop.LockWorkshop();
+
+            // 3. Рівні зеків
+            if (wData.conveyors != null)
+            {
+                foreach (var cData in wData.conveyors)
                 {
-                    workshops[i].LockWorkshop();
+                    if (cData.conveyorIndex < 0 || cData.conveyorIndex >= workshop.conveyors.Count) continue;
+                    ZekWorker worker = workshop.conveyors[cData.conveyorIndex].worker;
+                    if (worker != null) worker.SetLevel(cData.zekLevel, zekDatabase);
                 }
             }
+
+            // 4. Охоронець
+            if (wData.hasGuard && !workshop.HasGuard) RestoreGuard(workshop, wData);
         }
     }
 
-    public void RestoreWorkshopsFromSave(SaveData saveData)
+    private void RestoreGuard(Workshop workshop, WorkshopSaveData wData)
     {
+        if (guardPrefab == null) return;
 
-        if (saveData == null || saveData.workshops == null) return;
-
-        foreach (var wData in saveData.workshops)
+        GuardDataSO guardData = GuardHire.Instance != null ? GuardHire.Instance.GetGuardDataByName(wData.guardId) : null;
+        if (guardData == null) guardData = defaultGuardConfig;
+        if (guardData == null)
         {
-            if (wData.workshopIndex >= 0 && wData.workshopIndex < workshops.Length)
-            {
-                Workshop workshop = workshops[wData.workshopIndex];
-                if (workshop != null)
-                {
-                    if (wData.isUnlocked)
-                    {
-                        workshop.UnlockWorkshop();
-                    }
-                    else
-                    {
-                        workshop.LockWorkshop();
-                    }
-
-                    if (wData.hasGuard && !workshop.HasGuard && guardPrefab != null)
-                    {
-                        Transform spawnPoint = workshop.guardSP;
-
-                        GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, workshop.transform);
-
-                        GuardDataSO guardToUse = null;
-                        if (GuardHire.Instance != null)
-                        {
-                            guardToUse = GuardHire.Instance.GetGuardDataByName(wData.guardId);
-                        }
-
-                        if (guardToUse == null)
-                        {
-                            guardToUse = defaultGuardConfig;
-                        }
-
-                        if (guardToUse != null)
-                        {
-                            newGuard.Initialize(guardToUse);
-
-                            for (int i = 0; i < wData.guardLevel; i++)
-                            {
-                                newGuard.Upgrade();
-                            }
-                        }
-
-                        workshop.SetGuard(newGuard);
-                    }   
-                }
-            }
+            Debug.LogWarning($"[WorkshopManager] Не знайдено дані охоронця '{wData.guardId}'");
+            return;
         }
-        WorkshopGuardSlot[] allSlots = FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude);
-        foreach (var slot in allSlots)
-        {
+
+        Transform spawnPoint = workshop.guardSP != null ? workshop.guardSP : workshop.transform;
+        GuardController guard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, spawnPoint);
+        guard.Initialize(guardData);
+        for (int i = 0; i < wData.guardLevel; i++) guard.Upgrade();
+
+        workshop.SetGuard(guard);
+    }
+
+    private void RefreshGuardSlots()
+    {
+        foreach (var slot in FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude))
             slot.RefreshSlotState();
-        }
     }
 
-    public List<WorkshopSaveData> GetWorkshopsSaveData()
-{
-    List<WorkshopSaveData> saveDataList = new List<WorkshopSaveData>();
-
-    for (int i = 0; i < workshops.Length; i++)
+    public PrisonSaveData GetPrisonSaveData()
     {
-        Workshop workshop = workshops[i];
-        if (workshop == null) continue;
+        if (!HasWorkshops) return null;
 
-        WorkshopSaveData wData = new WorkshopSaveData
+        var prison = new PrisonSaveData
         {
-            workshopIndex = i,
-            isUnlocked = workshop.IsUnlocked,
-            hasGuard = workshop.HasGuard,
-            guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0,
-            
-            guardId = (workshop.HasGuard && workshop.AssignedGuard.Data != null) ? workshop.AssignedGuard.Data.name : string.Empty
+            sceneName = SceneName,
+            boughtConveyors = ConveyorManager.Instance != null ? ConveyorManager.Instance.BoughtCount : 0
         };
 
-        saveDataList.Add(wData);
-    }
+        for (int i = 0; i < workshops.Length; i++)
+        {
+            Workshop workshop = workshops[i];
+            if (workshop == null) continue;
 
-    return saveDataList;
-}
+            var wData = new WorkshopSaveData
+            {
+                workshopIndex = i,
+                isUnlocked = workshop.IsUnlocked,
+                hasGuard = workshop.HasGuard,
+                guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0,
+                guardId = workshop.HasGuard && workshop.AssignedGuard.Data != null ? workshop.AssignedGuard.Data.name : string.Empty
+            };
 
-    private string FormatName(double number) => FormatNumber(number);
+            for (int c = 0; c < workshop.conveyors.Count; c++)
+            {
+                Conveyor conveyor = workshop.conveyors[c];
+                if (conveyor == null || conveyor.worker == null) continue;
+                wData.conveyors.Add(new ConveyorSaveData { conveyorIndex = c, zekLevel = conveyor.worker.level });
+            }
 
-    private string FormatNumber(double number)
-    {
-        if (number >= 1_000_000_000) return (number / 1_000_000_000D).ToString("0.##") + "B";
-        if (number >= 1_000_000) return (number / 1_000_000D).ToString("0.##") + "M";
-        if (number >= 1_000) return (number / 1_000D).ToString("0.##") + "K";
-        return number.ToString("0");
+            prison.workshops.Add(wData);
+            prison.automatedIncomePerSecond += workshop.EstimateAutomatedIncomePerSecond();
+        }
+
+        return prison;
     }
 }

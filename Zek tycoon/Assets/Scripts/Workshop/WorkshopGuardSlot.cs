@@ -5,55 +5,45 @@ using TMPro;
 public class WorkshopGuardSlot : MonoBehaviour
 {
     [Header("Links")]
-    private Workshop workshop;
     [SerializeField] private Transform guardSpawnPoint;
 
     [Header("UI Canvas")]
     [SerializeField] private GameObject hirePanel;
     [SerializeField] private Button hireButton;
+    [Tooltip("Необов'язково: текст із ціною найму")]
+    [SerializeField] private TextMeshProUGUI hireCostText;
+
+    private Workshop workshop;
 
     private void Awake()
     {
-        if (workshop == null)
-        {
-            workshop = GetComponentInParent<Workshop>();
-        }
+        workshop = GetComponentInParent<Workshop>();
     }
 
     private void Start()
     {
-        if (hireButton != null)
-        {
-            hireButton.onClick.AddListener(OnHireButtonClicked);
-        }
-
+        if (hireButton != null) hireButton.onClick.AddListener(OnHireButtonClicked);
         RefreshSlotState();
     }
 
     private void OnHireButtonClicked()
     {
-        if (GuardHire.Instance != null && workshop != null)
-        {
-            Transform spawnPoint = guardSpawnPoint != null ? guardSpawnPoint : workshop.transform;
+        if (GuardHire.Instance == null || workshop == null) return;
 
-            bool success = GuardHire.Instance.TryHireGuard(workshop, spawnPoint);
+        Transform spawnPoint = guardSpawnPoint != null ? guardSpawnPoint
+            : workshop.guardSP != null ? workshop.guardSP : workshop.transform;
 
-            if (success)
-            {
-                RefreshSlotState();
-            }
-        }
+        if (GuardHire.Instance.TryHireGuard(workshop, spawnPoint))
+            RefreshSlotState();
     }
 
     public void RefreshSlotState()
     {
         if (workshop == null) return;
 
-        bool hasGuard = workshop.HasGuard;
+        if (hirePanel != null) hirePanel.SetActive(!workshop.HasGuard);
 
-        if (hirePanel != null)
-        {
-            hirePanel.SetActive(!hasGuard);
-        }
+        if (hireCostText != null && GuardHire.Instance != null && !workshop.HasGuard)
+            hireCostText.text = "$" + NumberFormatter.Format(GuardHire.Instance.GetHireCost(workshop));
     }
 }

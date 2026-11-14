@@ -5,6 +5,7 @@ using TMPro;
 public class GuardUpgradeUI : MonoBehaviour
 {
     public static GuardUpgradeUI Instance { get; private set; }
+
     [Header("UI Elements")]
     [SerializeField] private GameObject panelObject;
     [SerializeField] private Image guardIcon;
@@ -16,46 +17,49 @@ public class GuardUpgradeUI : MonoBehaviour
     [SerializeField] private Button closeButton;
     [SerializeField] private GameObject[] arrows;
     [SerializeField] private Button fireButton;
+
     private GuardController currentGuard;
 
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance == null || Instance == this) Instance = this;
+        else { Destroy(this); return; }
 
-        panelObject.SetActive(false);
-
-        upgradeButton.onClick.AddListener(OnUpgradeClicked);
-        closeButton.onClick.AddListener(HidePanel);
+        if (panelObject != null) panelObject.SetActive(false);
+        if (upgradeButton != null) upgradeButton.onClick.AddListener(OnUpgradeClicked);
+        if (closeButton != null) closeButton.onClick.AddListener(HidePanel);
         if (fireButton != null) fireButton.onClick.AddListener(OnFireClicked);
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshUI;
+    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshUI;
+
+
     public void ShowPanel(GuardController guard)
     {
+        if (guard == null || guard.Data == null) return;
+
         currentGuard = guard;
-        panelObject.SetActive(true);
-        if (arrows != null)
-        {
-            for (int i = 0; i < arrows.Length; i++)
-            {
-                arrows[i].gameObject.SetActive(false);
-            }
-        }
+        if (panelObject != null) panelObject.SetActive(true);
+        SetArrowsActive(false);
         RefreshUI();
     }
 
     public void HidePanel()
     {
-        panelObject.SetActive(false);
-        if (arrows != null)
-        {
-            for (int i = 0; i < arrows.Length; i++)
-            {
-                arrows[i].gameObject.SetActive(true);
-            }
-        }
+        if (panelObject != null) panelObject.SetActive(false);
+        SetArrowsActive(true);
         currentGuard = null;
     }
+
+    private static string Percent(float chance01) => Mathf.RoundToInt(chance01 * 100f) + "%";
+
+    private double GetUpgradeCost() => currentGuard.NextLevel.upgradeCost * PrisonConfigurator.CostMultiplier;
 
     public void RefreshUI()
     {
@@ -63,72 +67,62 @@ public class GuardUpgradeUI : MonoBehaviour
 
         var current = currentGuard.CurrentLevel;
 
-        nameText.text = currentGuard.Data.guardName;
-        levelText.text = $"Level {current.levelNumber}";
-        guardIcon.sprite = current.uiIcon;
+        if (nameText != null) nameText.text = currentGuard.Data.guardName;
+        if (levelText != null) levelText.text = LocalizationManager.Get("guard_level", currentGuard.CurrentLevelIndex + 1);
+        if (guardIcon != null && current.uiIcon != null) guardIcon.sprite = current.uiIcon;
 
         if (currentGuard.CanUpgrade)
         {
             var next = currentGuard.NextLevel;
-            statsText.text = $"Escape chance: {current.escapeChance * 100}% ➔ <color=green>{next.escapeChance * 100}%</color>\n" +
-                             $"Speed: x{current.prisonerSpeedMultiplier} ➔ <color=green>x{next.prisonerSpeedMultiplier}</color>";
+            if (statsText != null)
+                statsText.text = LocalizationManager.Get("guard_stats",
+                    Percent(current.EscapeChance01), Percent(next.EscapeChance01),
+                    current.SpeedMultiplier.ToString("0.##"), next.SpeedMultiplier.ToString("0.##"));
 
-            upgradeCostText.text = $"${FormatNumber(next.upgradeCost)}";
-            upgradeButton.interactable = true;
+            if (upgradeCostText != null) upgradeCostText.text = "$" + NumberFormatter.Format(GetUpgradeCost());
+            if (upgradeButton != null) upgradeButton.interactable = true;
         }
         else
         {
-            statsText.text = $"MAX LEVEL\nEscape: {current.escapeChance * 100}%\nSpeed: x{current.prisonerSpeedMultiplier}";
-            upgradeCostText.text = "MAX";
-            upgradeButton.interactable = false;
+            if (statsText != null)
+                statsText.text = LocalizationManager.Get("guard_stats_max",
+                    Percent(current.EscapeChance01), current.SpeedMultiplier.ToString("0.##"));
+            if (upgradeCostText != null) upgradeCostText.text = LocalizationManager.Get("ui_max");
+            if (upgradeButton != null) upgradeButton.interactable = false;
         }
     }
 
     private void OnUpgradeClicked()
     {
-        if (currentGuard == null) return;
+        if (currentGuard == null || !currentGuard.CanUpgrade) return;
 
-        double cost = currentGuard.NextLevel.upgradeCost;
-        if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(cost))
+        if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(GetUpgradeCost()))
         {
-            if (currentGuard.Upgrade())
-            {
-                RefreshUI();
-                if (SaveSystem.Instance != null)
-                {
-                    SaveSystem.Instance.SaveGame();
-                }
-            }
+            currentGuard.Upgrade();
+            RefreshUI();
+            if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
         }
     }
+
     private void OnFireClicked()
     {
         if (currentGuard == null) return;
 
         Workshop workshop = currentGuard.GetComponentInParent<Workshop>();
-        if (workshop != null)
-        {
-            workshop.RemoveGuard();
-            HidePanel();
+        if (workshop == null) return;
 
-            if (SaveSystem.Instance != null)
-            {
-                SaveSystem.Instance.SaveGame();
-            }
+        workshop.RemoveGuard();
+        HidePanel();
 
-            WorkshopGuardSlot[] allSlots = FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude);
-            foreach (var slot in allSlots)
-            {
-                slot.RefreshSlotState();
-            }
-        }
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
+
+        foreach (var slot in FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude))
+            slot.RefreshSlotState();
     }
 
-    private string FormatNumber(double number)
+    private void SetArrowsActive(bool active)
     {
-        if (number >= 1_000_000_000) return (number / 1_000_000_000D).ToString("0.##") + "B";
-        if (number >= 1_000_000) return (number / 1_000_000D).ToString("0.##") + "M";
-        if (number >= 1_000) return (number / 1_000D).ToString("0.##") + "K";
-        return number.ToString("0");
+        if (arrows == null) return;
+        foreach (var a in arrows) if (a != null) a.SetActive(active);
     }
 }

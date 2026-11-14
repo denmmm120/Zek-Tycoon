@@ -131,7 +131,7 @@ GameObject:
   - component: {fileID: 30548720}
   - component: {fileID: 30548719}
   - component: {fileID: 30548718}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonExit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -371,6 +371,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 999410018}
   hirePanel: {fileID: 1688966795}
   hireButton: {fileID: 1710208259}
+  hireCostText: {fileID: 0}
 --- !u!1 &135932414
 GameObject:
   m_ObjectHideFlags: 0
@@ -383,7 +384,7 @@ GameObject:
   - component: {fileID: 135932418}
   - component: {fileID: 135932417}
   - component: {fileID: 135932416}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonExit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -504,7 +505,7 @@ GameObject:
   - component: {fileID: 139694557}
   - component: {fileID: 139694556}
   - component: {fileID: 139694555}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonPrivase
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -636,7 +637,7 @@ GameObject:
   - component: {fileID: 143224611}
   - component: {fileID: 143224613}
   - component: {fileID: 143224612}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -711,7 +712,7 @@ GameObject:
   - component: {fileID: 145014530}
   - component: {fileID: 145014532}
   - component: {fileID: 145014531}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -786,7 +787,7 @@ GameObject:
   - component: {fileID: 145614044}
   - component: {fileID: 145614046}
   - component: {fileID: 145614045}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -921,7 +922,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 167655917}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: GameObject (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1099,7 +1100,7 @@ GameObject:
   - component: {fileID: 183476111}
   - component: {fileID: 183476110}
   - component: {fileID: 183476109}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonDoubleAd
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1327,6 +1328,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 1811169768}
   hirePanel: {fileID: 1915079038}
   hireButton: {fileID: 1152429945}
+  hireCostText: {fileID: 0}
 --- !u!1 &192025275 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7315882044430456355, guid: bf7475baf7df88d4eb7dbd06112e9c7f, type: 3}
@@ -1343,7 +1345,7 @@ GameObject:
   - component: {fileID: 208425454}
   - component: {fileID: 208425456}
   - component: {fileID: 208425455}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1478,7 +1480,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 215206344}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1516,7 +1518,7 @@ GameObject:
   - component: {fileID: 220284356}
   - component: {fileID: 220284358}
   - component: {fileID: 220284357}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1977,6 +1979,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 832363953}
   hirePanel: {fileID: 1647157671}
   hireButton: {fileID: 652730363}
+  hireCostText: {fileID: 0}
 --- !u!1 &310161782
 GameObject:
   m_ObjectHideFlags: 0
@@ -1989,7 +1992,7 @@ GameObject:
   - component: {fileID: 310161786}
   - component: {fileID: 310161785}
   - component: {fileID: 310161784}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonUpgrade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2106,7 +2109,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 320426634}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: InfoPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2146,7 +2149,7 @@ GameObject:
   - component: {fileID: 346205719}
   - component: {fileID: 346205721}
   - component: {fileID: 346205720}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2387,7 +2390,7 @@ GameObject:
   - component: {fileID: 376290021}
   - component: {fileID: 376290020}
   - component: {fileID: 376290019}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonFire
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2508,7 +2511,7 @@ GameObject:
   - component: {fileID: 376364003}
   - component: {fileID: 376364002}
   - component: {fileID: 376364001}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonExit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2640,7 +2643,7 @@ GameObject:
   - component: {fileID: 378647624}
   - component: {fileID: 378647626}
   - component: {fileID: 378647625}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: PanelOfflineEarning
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2725,7 +2728,7 @@ GameObject:
   - component: {fileID: 399031618}
   - component: {fileID: 399031620}
   - component: {fileID: 399031619}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Setting
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2808,7 +2811,7 @@ GameObject:
   - component: {fileID: 399859246}
   - component: {fileID: 399859248}
   - component: {fileID: 399859247}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Music
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2945,7 +2948,7 @@ GameObject:
   - component: {fileID: 404381253}
   - component: {fileID: 404381255}
   - component: {fileID: 404381254}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3226,7 +3229,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 436605446}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Handle Slide Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3328,6 +3331,8 @@ MonoBehaviour:
   textName: {fileID: 346205720}
   textInfo: {fileID: 1879230650}
   textCost: {fileID: 987677010}
+  zekIcon: {fileID: 0}
+  upgradeButton: {fileID: 0}
   database: {fileID: 11400000, guid: bf6d14c165ca4470180ab5463b7c7021, type: 2}
   arrows:
   - {fileID: 1814027413}
@@ -3347,7 +3352,7 @@ MonoBehaviour:
   settingsPanel: {fileID: 399031617}
   musicSlider: {fileID: 0}
   sfxSlider: {fileID: 0}
-  privacyPolicyUrl: https://google.com
+  privacyPolicyUrl: https://img.magnific.com/free-photo/view-adorable-persian-domestic-cat_23-2151773871.jpg?semt=ais_hybrid&w=740&q=80
   confirmResetPopup: {fileID: 0}
 --- !u!1 &514911335
 GameObject:
@@ -3360,7 +3365,7 @@ GameObject:
   - component: {fileID: 514911336}
   - component: {fileID: 514911338}
   - component: {fileID: 514911337}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3636,7 +3641,7 @@ GameObject:
   - component: {fileID: 578572619}
   - component: {fileID: 578572621}
   - component: {fileID: 578572620}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3778,7 +3783,7 @@ GameObject:
   - component: {fileID: 631513101}
   - component: {fileID: 631513103}
   - component: {fileID: 631513102}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3915,7 +3920,7 @@ GameObject:
   - component: {fileID: 638152028}
   - component: {fileID: 638152030}
   - component: {fileID: 638152029}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4053,7 +4058,7 @@ GameObject:
   - component: {fileID: 651993569}
   - component: {fileID: 651993568}
   - component: {fileID: 651993567}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonDoubleGems
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4185,7 +4190,6 @@ GameObject:
   - component: {fileID: 655777925}
   - component: {fileID: 655777924}
   - component: {fileID: 655777923}
-  - component: {fileID: 655777922}
   m_Layer: 5
   m_Name: Unlock con
   m_TagString: Untagged
@@ -4213,18 +4217,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 150.19995}
   m_SizeDelta: {x: 254, y: 110.57}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &655777922
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 655777920}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e15033e3158b5469da2468274c80ddd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ConveyorUnlock
 --- !u!114 &655777923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4330,7 +4322,7 @@ GameObject:
   - component: {fileID: 710268105}
   - component: {fileID: 710268107}
   - component: {fileID: 710268106}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Handle
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4414,7 +4406,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 718001226}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Fill Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4703,7 +4695,7 @@ GameObject:
   - component: {fileID: 740704265}
   - component: {fileID: 740704267}
   - component: {fileID: 740704266}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: WelcomeText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -4841,7 +4833,7 @@ GameObject:
   - component: {fileID: 753965427}
   - component: {fileID: 753965426}
   - component: {fileID: 753965425}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonCollect
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5049,7 +5041,7 @@ GameObject:
   - component: {fileID: 798835016}
   - component: {fileID: 798835018}
   - component: {fileID: 798835017}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP) (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5198,7 +5190,6 @@ MonoBehaviour:
   moveSpeed: 2.5
   chopDuration: 2
   woodCapacity: 5
-  hasGuard: 0
   currentState: 0
   currentWoodCarried: 0
 --- !u!4 &832363953 stripped
@@ -5356,7 +5347,7 @@ GameObject:
   - component: {fileID: 900987505}
   - component: {fileID: 900987507}
   - component: {fileID: 900987506}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextCost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5493,7 +5484,7 @@ GameObject:
   - component: {fileID: 903007170}
   - component: {fileID: 903007172}
   - component: {fileID: 903007171}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: PanelUpgradeGuard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5716,7 +5707,7 @@ GameObject:
   - component: {fileID: 910610910}
   - component: {fileID: 910610912}
   - component: {fileID: 910610911}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5853,7 +5844,7 @@ GameObject:
   - component: {fileID: 930605812}
   - component: {fileID: 930605814}
   - component: {fileID: 930605813}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Fill
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -5928,7 +5919,7 @@ GameObject:
   - component: {fileID: 946110682}
   - component: {fileID: 946110684}
   - component: {fileID: 946110683}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6198,7 +6189,7 @@ GameObject:
   - component: {fileID: 987677009}
   - component: {fileID: 987677011}
   - component: {fileID: 987677010}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextCost
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6340,7 +6331,7 @@ GameObject:
   - component: {fileID: 1050377509}
   - component: {fileID: 1050377511}
   - component: {fileID: 1050377510}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextLevel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6477,7 +6468,7 @@ GameObject:
   - component: {fileID: 1071884524}
   - component: {fileID: 1071884526}
   - component: {fileID: 1071884525}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6615,7 +6606,7 @@ GameObject:
   - component: {fileID: 1105117582}
   - component: {fileID: 1105117581}
   - component: {fileID: 1105117580}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonUpgrade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6745,7 +6736,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1110171998}
   - component: {fileID: 1110171999}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: SfxSlider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -6847,7 +6838,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1136979790}
   - component: {fileID: 1136979791}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: MusikSlider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7105,7 +7096,7 @@ Canvas:
   m_AdditionalShaderChannelsFlag: 25
   m_UpdateRectTransformForStandalone: 0
   m_SortingLayerID: -416667813
-  m_SortingOrder: 0
+  m_SortingOrder: 101
   m_TargetDisplay: 0
 --- !u!224 &1157426396
 RectTransform:
@@ -7261,7 +7252,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1208274759}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Panels
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7467,7 +7458,7 @@ GameObject:
   - component: {fileID: 1265823129}
   - component: {fileID: 1265823128}
   - component: {fileID: 1265823127}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonReset
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7599,7 +7590,7 @@ GameObject:
   - component: {fileID: 1273804213}
   - component: {fileID: 1273804215}
   - component: {fileID: 1273804214}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TitleText
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7889,7 +7880,7 @@ GameObject:
   - component: {fileID: 1480206740}
   - component: {fileID: 1480206742}
   - component: {fileID: 1480206741}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ImageIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8190,6 +8181,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 627670629}
   hirePanel: {fileID: 1451709824}
   hireButton: {fileID: 1264108170}
+  hireCostText: {fileID: 0}
 --- !u!1 &1570691422
 GameObject:
   m_ObjectHideFlags: 0
@@ -8375,7 +8367,7 @@ GameObject:
   - component: {fileID: 1601961130}
   - component: {fileID: 1601961132}
   - component: {fileID: 1601961131}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ImageIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8450,7 +8442,7 @@ GameObject:
   - component: {fileID: 1613252333}
   - component: {fileID: 1613252335}
   - component: {fileID: 1613252334}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: PanelWorkshop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8655,7 +8647,7 @@ GameObject:
   - component: {fileID: 1679112440}
   - component: {fileID: 1679112442}
   - component: {fileID: 1679112441}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8794,7 +8786,7 @@ GameObject:
   - component: {fileID: 1682247088}
   - component: {fileID: 1682247090}
   - component: {fileID: 1682247089}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: PanelUpgradePrisoners
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8987,15 +8979,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8380771840ce44536bee0072038f7290, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConveyorManager
-  currentPrice: 50
+  basePrice: 50
+  priceGrowth: 1.5
   priceText: {fileID: 526871273}
   buyButton: {fileID: 655777920}
   conveyorPrefab: {fileID: 5354957850112205022, guid: 21eeb97b63dc940838ec885af09a30dd, type: 3}
   lastConveyor: {fileID: 1715854054}
   verticalOffset: 1.8
   parentWorkshop: {fileID: 1554551368968764466}
-  worker: {fileID: 0}
-  workButton: {fileID: 655777920}
 --- !u!114 &1726704018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9037,7 +9028,7 @@ GameObject:
   - component: {fileID: 1737284874}
   - component: {fileID: 1737284876}
   - component: {fileID: 1737284875}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9180,7 +9171,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbe299935983842c28979a23d5bd1c5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Conveyor
-  worker: {fileID: 1829266606}
+  worker: {fileID: 0}
   workButton: {fileID: 192025275}
 --- !u!1 &1749518062
 GameObject:
@@ -9194,7 +9185,7 @@ GameObject:
   - component: {fileID: 1749518066}
   - component: {fileID: 1749518065}
   - component: {fileID: 1749518064}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: ButtonBuyWorkshop
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9446,7 +9437,7 @@ GameObject:
   - component: {fileID: 1777884750}
   - component: {fileID: 1777884752}
   - component: {fileID: 1777884751}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Background
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9860,17 +9851,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1824961537}
   m_CullTransparentMesh: 1
---- !u!114 &1829266606 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6783916279969836089, guid: bf7475baf7df88d4eb7dbd06112e9c7f, type: 3}
-  m_PrefabInstance: {fileID: 2005136679}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16f29cfca83aa4962876aecb2512de54, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZekWorker
 --- !u!1 &1872392161
 GameObject:
   m_ObjectHideFlags: 0
@@ -9921,9 +9901,11 @@ MonoBehaviour:
   startingMoney: 200
   startingGems: 10
   startingPrisoners: 1
+  basePassiveIncome: 2
   tMoney: {fileID: 293506015}
   tGems: {fileID: 907716309}
   tPrisoners: {fileID: 182685681}
+  uiRefreshInterval: 0.1
 --- !u!114 &1872392164
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9939,6 +9921,7 @@ MonoBehaviour:
   maxOfflineHours: 2
   offlineEarningsMultiplier: 0.5
   doubleWithGemsCost: 10
+  minSecondsAway: 30
   panelObject: {fileID: 378647623}
   earningsAmountText: {fileID: 798835017}
   welcomeText: {fileID: 740704266}
@@ -9969,6 +9952,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 98076f48630b68f45b968acd605f350e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaveSystem
+  autosaveInterval: 5
 --- !u!1 &1873109402
 GameObject:
   m_ObjectHideFlags: 0
@@ -10056,7 +10040,7 @@ GameObject:
   - component: {fileID: 1879230649}
   - component: {fileID: 1879230651}
   - component: {fileID: 1879230650}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextInfo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10335,7 +10319,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1981254227}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: Handle Slide Area
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10461,7 +10445,7 @@ GameObject:
   - component: {fileID: 2043644237}
   - component: {fileID: 2043644239}
   - component: {fileID: 2043644238}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: SFX
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10598,7 +10582,7 @@ GameObject:
   - component: {fileID: 2058860250}
   - component: {fileID: 2058860252}
   - component: {fileID: 2058860251}
-  m_Layer: 5
+  m_Layer: 4
   m_Name: TextInfo
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -10770,7 +10754,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TutorialManager
   overlay: {fileID: 1667547694}
   hintText: {fileID: 1786023296}
-  overlaySortingOrder: 100
+  continueButton: {fileID: 0}
+  autoAdvanceDelay: 3
   steps:
   - id: 0
     targetButton: {fileID: 762874666}

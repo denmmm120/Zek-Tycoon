@@ -441,7 +441,6 @@ GameObject:
   m_Component:
   - component: {fileID: 2915162877701658917}
   - component: {fileID: 3437214072279793035}
-  - component: {fileID: 6783916279969836089}
   - component: {fileID: 1990116635470276504}
   m_Layer: 0
   m_Name: zek 1_0 (1)
@@ -525,27 +524,6 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
---- !u!114 &6783916279969836089
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3856818749115309564}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16f29cfca83aa4962876aecb2512de54, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZekWorker
-  treePoint: {fileID: 5986672441093575185}
-  storagePoint: {fileID: 5510135618257651679}
-  level: 1
-  moveSpeed: 2.5
-  chopDuration: 2
-  woodCapacity: 1
-  hasGuard: 0
-  currentState: 0
-  currentWoodCarried: 0
 --- !u!70 &1990116635470276504
 CapsuleCollider2D:
   m_ObjectHideFlags: 0
@@ -760,7 +738,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 6210693550659143970}
-  - component: {fileID: 6884908376653122198}
   m_Layer: 0
   m_Name: "\u0421onveyor"
   m_TagString: Untagged
@@ -788,21 +765,6 @@ Transform:
   - {fileID: 9179492680924119417}
   m_Father: {fileID: 2263517981750418740}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &6884908376653122198
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5354957850112205022}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0a39c6a8f94df4f7c836fd5a130f585b, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ConveyorLineController
-  worker: {fileID: 6783916279969836089}
-  workButtonUI: {fileID: 7315882044430456355}
-  guardVisual: {fileID: 0}
 --- !u!1 &5739905456378007463
 GameObject:
   m_ObjectHideFlags: 0
@@ -908,7 +870,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b309e0f52f274c35bb79883795307e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConveyorStorage
-  totalMoney: 0
   pricePerWood: 5
 --- !u!1 &7315882044430456355
 GameObject:
@@ -1031,7 +992,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 6884908376653122198}
+      - m_Target: {fileID: 0}
         m_TargetAssemblyTypeName: ConveyorLineController, Assembly-CSharp
         m_MethodName: OnWorkButtonClicked
         m_Mode: 1
@@ -1185,4 +1146,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Workshop
   workshopIndex: 0
   workshopName: Lumber Mill 1
+  workshopCost: 500
+  guardSP: {fileID: 0}
+  backgroundRenderer: {fileID: 0}
   conveyors: []

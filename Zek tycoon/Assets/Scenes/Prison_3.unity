@@ -371,6 +371,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 999410018}
   hirePanel: {fileID: 1688966795}
   hireButton: {fileID: 1710208259}
+  hireCostText: {fileID: 0}
 --- !u!1 &135932414
 GameObject:
   m_ObjectHideFlags: 0
@@ -1190,6 +1191,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 1811169768}
   hirePanel: {fileID: 1915079038}
   hireButton: {fileID: 1152429945}
+  hireCostText: {fileID: 0}
 --- !u!1 &192025275 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7315882044430456355, guid: bf7475baf7df88d4eb7dbd06112e9c7f, type: 3}
@@ -1703,6 +1705,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 832363953}
   hirePanel: {fileID: 1647157671}
   hireButton: {fileID: 652730363}
+  hireCostText: {fileID: 0}
 --- !u!1 &310161782
 GameObject:
   m_ObjectHideFlags: 0
@@ -2846,6 +2849,8 @@ MonoBehaviour:
   textName: {fileID: 346205720}
   textInfo: {fileID: 1879230650}
   textCost: {fileID: 987677010}
+  zekIcon: {fileID: 0}
+  upgradeButton: {fileID: 0}
   database: {fileID: 11400000, guid: bf6d14c165ca4470180ab5463b7c7021, type: 2}
   arrows:
   - {fileID: 1814027413}
@@ -2865,7 +2870,7 @@ MonoBehaviour:
   settingsPanel: {fileID: 399031617}
   musicSlider: {fileID: 0}
   sfxSlider: {fileID: 0}
-  privacyPolicyUrl: https://google.com
+  privacyPolicyUrl: https://img.magnific.com/free-photo/view-adorable-persian-domestic-cat_23-2151773871.jpg?semt=ais_hybrid&w=740&q=80
   confirmResetPopup: {fileID: 0}
 --- !u!1 &514911335
 GameObject:
@@ -3703,7 +3708,6 @@ GameObject:
   - component: {fileID: 655777925}
   - component: {fileID: 655777924}
   - component: {fileID: 655777923}
-  - component: {fileID: 655777922}
   m_Layer: 5
   m_Name: Unlock con
   m_TagString: Untagged
@@ -3731,18 +3735,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 150.19995}
   m_SizeDelta: {x: 254, y: 110.57}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &655777922
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 655777920}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e15033e3158b5469da2468274c80ddd1, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ConveyorUnlock
 --- !u!114 &655777923
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4625,7 +4617,6 @@ MonoBehaviour:
   moveSpeed: 2.5
   chopDuration: 2
   woodCapacity: 5
-  hasGuard: 0
   currentState: 0
   currentWoodCarried: 0
 --- !u!4 &832363953 stripped
@@ -7059,6 +7050,7 @@ MonoBehaviour:
   guardSpawnPoint: {fileID: 627670629}
   hirePanel: {fileID: 1451709824}
   hireButton: {fileID: 1264108170}
+  hireCostText: {fileID: 0}
 --- !u!1 &1570691422
 GameObject:
   m_ObjectHideFlags: 0
@@ -7618,11 +7610,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 363876585198464234, guid: 2b23e4e82e7014949b2eba8fa3740200, type: 3}
   m_PrefabInstance: {fileID: 1924338429}
   m_PrefabAsset: {fileID: 0}
---- !u!212 &1700664747 stripped
-SpriteRenderer:
-  m_CorrespondingSourceObject: {fileID: 4249315724902800033, guid: bf7475baf7df88d4eb7dbd06112e9c7f, type: 3}
-  m_PrefabInstance: {fileID: 1554551368968764465}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &1710208259 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 827277864541207407, guid: 2b23e4e82e7014949b2eba8fa3740200, type: 3}
@@ -7742,15 +7729,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8380771840ce44536bee0072038f7290, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConveyorManager
-  currentPrice: 50
+  basePrice: 50
+  priceGrowth: 1.5
   priceText: {fileID: 526871273}
   buyButton: {fileID: 655777920}
   conveyorPrefab: {fileID: 5354957850112205022, guid: 21eeb97b63dc940838ec885af09a30dd, type: 3}
   lastConveyor: {fileID: 1715854054}
   verticalOffset: 1.8
   parentWorkshop: {fileID: 1554551368968764466}
-  worker: {fileID: 0}
-  workButton: {fileID: 655777920}
 --- !u!114 &1726704018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -7764,7 +7750,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PrisonConfigurator
   currentPrisonData: {fileID: 11400000, guid: 6610b2faa82ecbb478c8dd982f539a52, type: 2}
-  backgroundRenderer: {fileID: 1700664747}
+  workshops: []
 --- !u!114 &1734475717 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 3939211690633480773, guid: bf7475baf7df88d4eb7dbd06112e9c7f, type: 3}
@@ -7935,7 +7921,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbe299935983842c28979a23d5bd1c5d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Conveyor
-  worker: {fileID: 1829266606}
+  worker: {fileID: 0}
   workButton: {fileID: 192025275}
 --- !u!1 &1749518062
 GameObject:
@@ -8402,17 +8388,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1814027413}
   m_CullTransparentMesh: 1
---- !u!114 &1829266606 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6783916279969836089, guid: bf7475baf7df88d4eb7dbd06112e9c7f, type: 3}
-  m_PrefabInstance: {fileID: 2005136679}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 16f29cfca83aa4962876aecb2512de54, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ZekWorker
 --- !u!1 &1879230648
 GameObject:
   m_ObjectHideFlags: 0

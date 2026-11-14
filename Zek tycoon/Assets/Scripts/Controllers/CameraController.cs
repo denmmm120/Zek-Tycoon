@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 
 public class CameraController : MonoBehaviour
 {
@@ -14,23 +15,41 @@ public class CameraController : MonoBehaviour
 
     private Vector3 targetPosition;
     private bool isMovingToTarget = false;
+    private bool isDragging = false;
+    private Camera cam;
 
     private void Start()
     {
+        cam = Camera.main;
         targetPosition = transform.position;
+    }
+
+    private static bool IsPointerOverUI()
+    {
+        if (EventSystem.current == null) return false;
+        if (Input.touchCount > 0) return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
+        return EventSystem.current.IsPointerOverGameObject();
     }
 
     void Update()
     {
+        if (cam == null) return;
+
+        // Не тягнемо камеру, якщо палець почав рух на кнопці/панелі
         if (Input.GetMouseButtonDown(0))
         {
-            isMovingToTarget = false;
-            dragOrigin = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            isDragging = !IsPointerOverUI();
+            if (isDragging)
+            {
+                isMovingToTarget = false;
+                dragOrigin = cam.ScreenToWorldPoint(Input.mousePosition);
+            }
         }
+        if (Input.GetMouseButtonUp(0)) isDragging = false;
 
-        if (Input.GetMouseButton(0))
+        if (isDragging && Input.GetMouseButton(0))
         {
-            Vector3 currentMousePos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 currentMousePos = cam.ScreenToWorldPoint(Input.mousePosition);
             Vector3 difference = dragOrigin - currentMousePos;
 
             Vector3 newPosition = transform.position;
@@ -43,7 +62,7 @@ public class CameraController : MonoBehaviour
 
             transform.position = newPosition;
 
-            dragOrigin = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            dragOrigin = cam.ScreenToWorldPoint(Input.mousePosition);
             targetPosition = transform.position;
         }
         else if (isMovingToTarget)

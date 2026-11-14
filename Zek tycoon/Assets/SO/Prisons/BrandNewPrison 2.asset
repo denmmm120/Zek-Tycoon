@@ -18,7 +18,7 @@ MonoBehaviour:
     Max effect'
   backgroundSprite: {fileID: -6167426032176307047, guid: b30bb4dc4bd72514881d7639d44fce1c, type: 3}
   themeColor: {r: 0, g: 0.50980395, b: 0.07389482, a: 1}
-  incomeMultiplier: 100
+  incomeMultiplier: 10
   upgradeCostMultiplier: 100
   basePrisonerCapacity: 10
   baseEscapeChance: 0.2

@@ -13,12 +13,10 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
 
     [Header("Shooting Settings")]
     [SerializeField] private float shootInterval = 10f;
-    [SerializeField] private float shootDuration = 0.9f;
-    public event Action OnGuardShouted;
 
     public GuardDataSO Data { get; private set; }
     public int CurrentLevelIndex { get; private set; } = 0;
-    public GuardLevelData CurrentLevel => Data.GetLevelData(CurrentLevelIndex);
+    public GuardLevelData CurrentLevel => Data != null ? Data.GetLevelData(CurrentLevelIndex) : default;
     public bool CanUpgrade => Data != null && Data.HasNextLevel(CurrentLevelIndex);
     public GuardLevelData NextLevel => CanUpgrade ? Data.GetLevelData(CurrentLevelIndex + 1) : CurrentLevel;
 
@@ -30,6 +28,7 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
     }
     public void Initialize(GuardDataSO data)
     {
+        if (data == null) return;
         Data = data;
         CurrentLevelIndex = 0;
         if (animator != null && data.animatorController != null)
@@ -47,7 +46,6 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
             yield return new WaitForSeconds(shootInterval);
             if (animator != null) {
                 animator.SetTrigger("Shoot");
-                //OnGuardShouted?.Invoke();
             }
         }
     }
@@ -69,7 +67,7 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
 
     private void UpdateVisuals()
     {
-        if (spriteRenderer != null && CurrentLevel.worldSprite != null)
+        if (Data != null && spriteRenderer != null && CurrentLevel.worldSprite != null)
         {
             spriteRenderer.sprite = CurrentLevel.worldSprite;
         }

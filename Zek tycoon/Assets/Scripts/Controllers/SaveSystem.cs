@@ -1,15 +1,34 @@
 using System;
-using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+/// <summary>
+/// Зберігає прогрес у JSON-файл.
+/// Дані тримаються в пам'яті (Data) і пишуться на диск:
+///  - одразу після важливих дій (SaveGame),
+///  - раз на autosaveInterval секунд, якщо щось змінилось (MarkDirty),
+///  - при згортанні та закритті гри.
+/// </summary>
 public class SaveSystem : MonoBehaviour
 {
     public static SaveSystem Instance { get; private set; }
-    private string savePath;
-    private bool isResetting = false;
 
+    public const string FirstPrisonScene = "Prison_1";
+    private const string SAVE_FILE = "savegame.json";
+
+    [SerializeField] private float autosaveInterval = 5f;
+
+    public SaveData Data { get; private set; }
+
+    /// <summary>Коли гравець востаннє був у грі до цього запуску (для офлайн-доходу). null — перший запуск.</summary>
+    public DateTime? PreviousSessionExitUtc { get; private set; }
+
+    private string savePath;
+    private bool isDirty;
+    private bool isResetting;
+    private float autosaveTimer;
 
     private void Awake()
     {
@@ -24,7 +43,15 @@ public class SaveSystem : MonoBehaviour
             return;
         }
 
-        savePath = Path.Combine(Application.persistentDataPath, "savegame.json");
+        savePath = Path.Combine(Application.persistentDataPath, SAVE_FILE);
+        Data = ReadFromDisk() ?? new SaveData();
+        MigrateIfNeeded(Data);
+
+        if (!string.IsNullOrEmpty(Data.lastExitTime) &&
+            DateTime.TryParse(Data.lastExitTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime exit))
+        {
+            PreviousSessionExitUtc = exit.ToUniversalTime();
+        }
     }
 
     private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
@@ -35,33 +62,93 @@ public class SaveSystem : MonoBehaviour
         isResetting = false;
     }
 
+    private void Update()
+    {
+        if (!isDirty) return;
+
+        autosaveTimer += Time.unscaledDeltaTime;
+        if (autosaveTimer >= autosaveInterval)
+        {
+            SaveGame();
+        }
+    }
+
+    /// <summary>Позначити, що дані змінились — збереження відбудеться під час найближчого автозбереження.</summary>
+    public void MarkDirty()
+    {
+        isDirty = true;
+    }
+
+    /// <summary>Повертає збережені дані (з пам'яті, без читання диска).</summary>
+    public SaveData LoadGame() => Data;
+
     public void SaveGame()
     {
-        if (isResetting) return;
-        SaveData data = new SaveData();
+        if (isResetting || Data == null) return;
 
         if (EconomyManager.Instance != null)
         {
-            data.money = EconomyManager.Instance.money;
-            data.gems = EconomyManager.Instance.gems;
-            data.totalPrisoners = EconomyManager.Instance.totalPrisoners;
+            Data.money = EconomyManager.Instance.money;
+            Data.gems = EconomyManager.Instance.gems;
+            Data.totalPrisoners = EconomyManager.Instance.totalPrisoners;
         }
 
-        data.lastExitTime = DateTime.UtcNow.ToString("o");
-
+        // Стан в'язниці оновлюємо лише коли ми в ній. На карті дані в'язниць не чіпаємо.
         if (WorkshopManager.Instance != null)
         {
-            List<WorkshopSaveData> currentWorkshops = WorkshopManager.Instance.GetWorkshopsSaveData();
-            if (currentWorkshops != null && currentWorkshops.Count > 0)
-            {
-                data.workshops = currentWorkshops;
-            }
+            PrisonSaveData prison = WorkshopManager.Instance.GetPrisonSaveData();
+            if (prison != null) Data.SetPrison(prison);
         }
-        string json = JsonUtility.ToJson(data, true);
-        File.WriteAllText(savePath, json);
+
+        Data.version = SaveData.CurrentVersion;
+        Data.lastExitTime = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+
+        WriteToDisk(Data);
+        isDirty = false;
+        autosaveTimer = 0f;
     }
 
-    public SaveData LoadGame()
+    public void ResetGame()
+    {
+        isResetting = true;
+
+        if (File.Exists(savePath)) File.Delete(savePath);
+        Data = new SaveData();
+        PreviousSessionExitUtc = null;
+
+        // Скидаємо PlayerPrefs, але залишаємо налаштування звуку та мову
+        float music = PlayerPrefs.GetFloat(GameAudioSettings.MusicKey, 1f);
+        float sfx = PlayerPrefs.GetFloat(GameAudioSettings.SfxKey, 1f);
+        bool hasLanguage = PlayerPrefs.HasKey(LocalizationManager.LanguageKey);
+        int language = PlayerPrefs.GetInt(LocalizationManager.LanguageKey, 0);
+        PlayerPrefs.DeleteAll();
+        TutorialManager.OnProgressReset();
+        if (hasLanguage) PlayerPrefs.SetInt(LocalizationManager.LanguageKey, language);
+        PlayerPrefs.SetFloat(GameAudioSettings.MusicKey, music);
+        PlayerPrefs.SetFloat(GameAudioSettings.SfxKey, sfx);
+        PlayerPrefs.Save();
+
+        if (EconomyManager.Instance != null) EconomyManager.Instance.InitializeEconomy();
+        if (OfflineEarningsManager.Instance != null) OfflineEarningsManager.Instance.CancelPending();
+
+        Time.timeScale = 1f;
+        SceneNavigator.ResetLastPrison();
+        SceneManager.LoadScene(FirstPrisonScene);
+    }
+
+    private void OnApplicationPause(bool pauseStatus)
+    {
+        if (pauseStatus) SaveGame();
+    }
+
+    private void OnApplicationQuit()
+    {
+        SaveGame();
+    }
+
+    // ---------- Диск ----------
+
+    private SaveData ReadFromDisk()
     {
         if (!File.Exists(savePath)) return null;
 
@@ -72,30 +159,40 @@ public class SaveSystem : MonoBehaviour
         }
         catch (Exception e)
         {
+            Debug.LogError($"[SaveSystem] Не вдалося прочитати збереження: {e.Message}");
             return null;
         }
     }
 
-    public void ResetGame()
+    private void WriteToDisk(SaveData data)
     {
-        isResetting = true;
-
-        if (File.Exists(savePath))
-            File.Delete(savePath);
-
-        if (EconomyManager.Instance != null)
-            EconomyManager.Instance.InitializeEconomy();
-
-        Time.timeScale = 1f;
-        SceneManager.LoadScene(SceneManager.GetActiveScene().name);
-    }
-    private void OnApplicationPause(bool pauseStatus)
-    {
-        if (pauseStatus) SaveGame();
+        try
+        {
+            // Пишемо у тимчасовий файл і підміняємо — так файл не зіпсується, якщо гра закриється посеред запису
+            string tempPath = savePath + ".tmp";
+            File.WriteAllText(tempPath, JsonUtility.ToJson(data, true));
+            if (File.Exists(savePath)) File.Delete(savePath);
+            File.Move(tempPath, savePath);
+        }
+        catch (Exception e)
+        {
+            Debug.LogError($"[SaveSystem] Не вдалося записати збереження: {e.Message}");
+        }
     }
 
-    private void OnApplicationQuit()
+    private static void MigrateIfNeeded(SaveData data)
     {
-        SaveGame();
+        if (data.prisons == null) data.prisons = new System.Collections.Generic.List<PrisonSaveData>();
+
+        // v1: усі цехи лежали в одному списку і належали першій в'язниці
+        if (data.workshops != null && data.workshops.Count > 0 && data.GetPrison(FirstPrisonScene) == null)
+        {
+            data.SetPrison(new PrisonSaveData
+            {
+                sceneName = FirstPrisonScene,
+                workshops = data.workshops
+            });
+        }
+        data.workshops = new System.Collections.Generic.List<WorkshopSaveData>();
     }
 }
