@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class GuardHire : MonoBehaviour
@@ -8,44 +9,58 @@ public class GuardHire : MonoBehaviour
     [SerializeField] private GuardDataSO[] availableGuardDatas;
     [SerializeField] private GuardController guardPrefab;
 
+    // Охоронець, якого пропонують у кожному цеху. Обирається заздалегідь, щоб гравець бачив ціну до покупки.
+    private readonly Dictionary<Workshop, GuardDataSO> candidates = new Dictionary<Workshop, GuardDataSO>();
+
     private void Awake()
     {
-        if (Instance == null) Instance = this;
-        else Destroy(gameObject);
+        if (Instance == null || Instance == this) Instance = this;
+        else Destroy(this);
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this) Instance = null;
+    }
+
+    public GuardDataSO GetCandidate(Workshop workshop)
+    {
+        if (workshop == null || availableGuardDatas == null || availableGuardDatas.Length == 0) return null;
+
+        if (!candidates.TryGetValue(workshop, out GuardDataSO candidate) || candidate == null)
+        {
+            candidate = availableGuardDatas[Random.Range(0, availableGuardDatas.Length)];
+            candidates[workshop] = candidate;
+        }
+        return candidate;
+    }
+
+    public double GetHireCost(Workshop workshop)
+    {
+        GuardDataSO candidate = GetCandidate(workshop);
+        return candidate != null ? candidate.GetLevelData(0).upgradeCost * PrisonConfigurator.CostMultiplier : 0;
     }
 
     public bool TryHireGuard(Workshop workshop, Transform spawnPoint)
     {
-        if (workshop == null || spawnPoint == null) return false;
+        if (workshop == null || spawnPoint == null || guardPrefab == null) return false;
+        if (workshop.HasGuard || !workshop.IsUnlocked) return false;
 
-        if (workshop.HasGuard)
-        {
+        GuardDataSO guardData = GetCandidate(workshop);
+        if (guardData == null) return false;
+
+        if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendMoney(GetHireCost(workshop)))
             return false;
-        }
 
-        if (availableGuardDatas == null || availableGuardDatas.Length == 0)
-        {
-            return false;
-        }
+        GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, spawnPoint);
+        newGuard.Initialize(guardData);
+        workshop.SetGuard(newGuard);
+        candidates.Remove(workshop);
 
-        int randomIndex = Random.Range(0, availableGuardDatas.Length);
-        GuardDataSO randomGuardData = availableGuardDatas[randomIndex];
-        double hireCost = randomGuardData.GetLevelData(0).upgradeCost;
-
-        if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(hireCost))
-        {
-            GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, spawnPoint);
-            newGuard.Initialize(randomGuardData);
-            workshop.SetGuard(newGuard);
-            if (SaveSystem.Instance != null)
-            {
-                SaveSystem.Instance.SaveGame();
-            }
-            return true;
-        }
-
-        return false;
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
+        return true;
     }
+
     public GuardDataSO GetGuardDataByName(string guardName)
     {
         if (availableGuardDatas == null || string.IsNullOrEmpty(guardName)) return null;
@@ -53,9 +68,7 @@ public class GuardHire : MonoBehaviour
         foreach (var guardData in availableGuardDatas)
         {
             if (guardData != null && guardData.name == guardName)
-            {
                 return guardData;
-            }
         }
         return null;
     }

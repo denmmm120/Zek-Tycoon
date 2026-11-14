@@ -16,32 +16,32 @@ MonoBehaviour:
   animatorController: {fileID: 22100000, guid: 11de0f2a0e3d12548b54663eb83d7476, type: 2}
   levels:
   - levelNumber: 1
-    uiIcon: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
-    worldSprite: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
+    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 100
-    escapeChance: 18
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.18
+    prisonerSpeedMultiplier: 1
   - levelNumber: 2
-    uiIcon: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
-    worldSprite: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
+    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 200
-    escapeChance: 15
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.15
+    prisonerSpeedMultiplier: 1.1
   - levelNumber: 3
-    uiIcon: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
-    worldSprite: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
+    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 500
-    escapeChance: 10
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.1
+    prisonerSpeedMultiplier: 1.2
   - levelNumber: 4
-    uiIcon: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
-    worldSprite: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
+    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 500
-    escapeChance: 10
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.1
+    prisonerSpeedMultiplier: 1.3
   - levelNumber: 5
-    uiIcon: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
-    worldSprite: {fileID: -1002633720424545661, guid: e61b84aa1438c84468dae3cf1da22f41, type: 3}
+    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 1000
-    escapeChance: 10
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.1
+    prisonerSpeedMultiplier: 1.4

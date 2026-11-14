@@ -16,20 +16,20 @@ MonoBehaviour:
   animatorController: {fileID: 22100000, guid: 11de0f2a0e3d12548b54663eb83d7476, type: 2}
   levels:
   - levelNumber: 1
-    uiIcon: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
-    worldSprite: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
     upgradeCost: 100
-    escapeChance: 18
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.18
+    prisonerSpeedMultiplier: 1
   - levelNumber: 2
-    uiIcon: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
-    worldSprite: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
     upgradeCost: 200
-    escapeChance: 15
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.15
+    prisonerSpeedMultiplier: 1.1
   - levelNumber: 3
-    uiIcon: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
-    worldSprite: {fileID: 3158485321137023606, guid: 0a55207ab8dedd546a9e4641295e543c, type: 3}
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
     upgradeCost: 500
-    escapeChance: 10
-    prisonerSpeedMultiplier: 0
+    escapeChance: 0.1
+    prisonerSpeedMultiplier: 1.2

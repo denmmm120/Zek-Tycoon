@@ -1,0 +1,151 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7c1e5a9d3b8f4e26a0d47f61c2b9e835, type: 3}
+  m_Name: Localization
+  m_EditorClassIdentifier: Assembly-CSharp::LocalizationData
+  entries:
+  - key: ui_settings_title
+    english: "SETTINGS"
+    ukrainian: "\u041d\u0410\u041b\u0410\u0428\u0422\u0423\u0412\u0410\u041d\u041d\u042f"
+    sceneText: "SEATINGS"
+  - key: ui_music
+    english: "MUSIC"
+    ukrainian: "\u041c\u0423\u0417\u0418\u041a\u0410"
+    sceneText: 
+  - key: ui_sfx
+    english: "SOUND EFFECTS"
+    ukrainian: "\u0417\u0412\u0423\u041a\u041e\u0412\u0406 \u0415\u0424\u0415\u041a\u0422\u0418"
+    sceneText: "MUSIK EFECTS"
+  - key: ui_privacy
+    english: "PRIVACY"
+    ukrainian: "\u041a\u041e\u041d\u0424\u0406\u0414\u0415\u041d\u0426\u0406\u0419\u041d\u0406\u0421\u0422\u042c"
+    sceneText: "PRIVASE"
+  - key: ui_reset
+    english: "RESET"
+    ukrainian: "\u0421\u041a\u0418\u041d\u0423\u0422\u0418"
+    sceneText: 
+  - key: ui_language
+    english: "Language: English"
+    ukrainian: "\u041c\u043e\u0432\u0430: \u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430"
+    sceneText: 
+  - key: ui_exit
+    english: "Exit"
+    ukrainian: "\u0412\u0438\u0445\u0456\u0434"
+    sceneText: 
+  - key: ui_map
+    english: "Map"
+    ukrainian: "\u041a\u0430\u0440\u0442\u0430"
+    sceneText: 
+  - key: ui_run
+    english: "RUN"
+    ukrainian: "\u041f\u0420\u0410\u0426\u042e\u0419"
+    sceneText: 
+  - key: ui_skip
+    english: "Skip"
+    ukrainian: "\u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0442\u0438"
+    sceneText: 
+  - key: ui_max
+    english: "MAX"
+    ukrainian: "\u041c\u0410\u041a\u0421"
+    sceneText: 
+  - key: ui_coming_soon
+    english: "Coming Soon"
+    ukrainian: "\u041d\u0435\u0437\u0430\u0431\u0430\u0440\u043e\u043c"
+    sceneText: 
+  - key: map_prison_1
+    english: "Prison 1"
+    ukrainian: "\u0412'\u044f\u0437\u043d\u0438\u0446\u044f 1"
+    sceneText: 
+  - key: map_prison_2
+    english: "Prison 2"
+    ukrainian: "\u0412'\u044f\u0437\u043d\u0438\u0446\u044f 2"
+    sceneText: 
+  - key: map_prison_3
+    english: "Prison 3"
+    ukrainian: "\u0412'\u044f\u0437\u043d\u0438\u0446\u044f 3"
+    sceneText: 
+  - key: map_prison_4
+    english: "Prison 4"
+    ukrainian: "\u0412'\u044f\u0437\u043d\u0438\u0446\u044f 4"
+    sceneText: 
+  - key: ui_workshop_index
+    english: "Workshop {0} / {1}"
+    ukrainian: "\u0426\u0435\u0445 {0} / {1}"
+    sceneText: 
+  - key: ui_buy_workshop
+    english: "Buy Workshop: ${0}"
+    ukrainian: "\u041a\u0443\u043f\u0438\u0442\u0438 \u0446\u0435\u0445: ${0}"
+    sceneText: 
+  - key: ui_unlock_conveyor
+    english: "Unlock {0}$"
+    ukrainian: "\u0412\u0456\u0434\u043a\u0440\u0438\u0442\u0438 {0}$"
+    sceneText: 
+  - key: ui_hire_guard
+    english: "Hire Guard 100$"
+    ukrainian: "\u041d\u0430\u0439\u043d\u044f\u0442\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f 100$"
+    sceneText: 
+  - key: zek_level
+    english: "Level: {0}"
+    ukrainian: "\u0420\u0456\u0432\u0435\u043d\u044c: {0}"
+    sceneText: 
+  - key: zek_info
+    english: "Speed: {0}\nCapacity: {1} wood\nChop time: {2} sec"
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: {0}\n\u041c\u0456\u0441\u0442\u043a\u0456\u0441\u0442\u044c: {1} \u0434\u0440\u043e\u0432\n\u0427\u0430\u0441 \u0440\u0443\u0431\u043a\u0438: {2} \u0441\u0435\u043a"
+    sceneText: 
+  - key: zek_cost
+    english: "Price: {0}$"
+    ukrainian: "\u0426\u0456\u043d\u0430: {0}$"
+    sceneText: 
+  - key: guard_level
+    english: "Level {0}"
+    ukrainian: "\u0420\u0456\u0432\u0435\u043d\u044c {0}"
+    sceneText: 
+  - key: guard_stats
+    english: "Escape chance: {0} \u2794 <color=green>{1}</color>\nSpeed: x{2} \u2794 <color=green>x{3}</color>"
+    ukrainian: "\u0428\u0430\u043d\u0441 \u0432\u0442\u0435\u0447\u0456: {0} \u2794 <color=green>{1}</color>\n\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: x{2} \u2794 <color=green>x{3}</color>"
+    sceneText: 
+  - key: guard_stats_max
+    english: "MAX LEVEL\nEscape: {0}\nSpeed: x{1}"
+    ukrainian: "\u041c\u0410\u041a\u0421. \u0420\u0406\u0412\u0415\u041d\u042c\n\u0412\u0442\u0435\u0447\u0430: {0}\n\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: x{1}"
+    sceneText: 
+  - key: guard_fire
+    english: "FIRE HIM!!!!"
+    ukrainian: "\u0417\u0412\u0406\u041b\u042c\u041d\u0418\u0422\u0418!!!!"
+    sceneText: 
+  - key: offline_welcome
+    english: "Welcome back!\nYou were offline: {0}h {1}m"
+    ukrainian: "\u0417 \u043f\u043e\u0432\u0435\u0440\u043d\u0435\u043d\u043d\u044f\u043c!\n\u0412\u0430\u0441 \u043d\u0435 \u0431\u0443\u043b\u043e: {0} \u0433\u043e\u0434 {1} \u0445\u0432"
+    sceneText: 
+  - key: offline_collect
+    english: "collect"
+    ukrainian: "\u0437\u0430\u0431\u0440\u0430\u0442\u0438"
+    sceneText: 
+  - key: offline_double_ad
+    english: "double with ad"
+    ukrainian: "\u043f\u043e\u0434\u0432\u043e\u0457\u0442\u0438 \u0437\u0430 \u0440\u0435\u043a\u043b\u0430\u043c\u0443"
+    sceneText: 
+  - key: offline_double_gems
+    english: "double with 10 gems"
+    ukrainian: "\u043f\u043e\u0434\u0432\u043e\u0457\u0442\u0438 \u0437\u0430 10 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432"
+    sceneText: 
+  - key: tutorial_work
+    english: "For money you need to work!!"
+    ukrainian: "\u0429\u043e\u0431 \u0437\u0430\u0440\u043e\u0431\u0438\u0442\u0438 \u0433\u0440\u043e\u0448\u0456, \u0442\u0440\u0435\u0431\u0430 \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438!!"
+    sceneText: 
+  - key: tutorial_more
+    english: "For more money you need to work more!!"
+    ukrainian: "\u0429\u043e\u0431 \u0433\u0440\u043e\u0448\u0435\u0439 \u0431\u0443\u043b\u043e \u0431\u0456\u043b\u044c\u0448\u0435, \u0442\u0440\u0435\u0431\u0430 \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438 \u0431\u0456\u043b\u044c\u0448\u0435!!"
+    sceneText: 
+  - key: tutorial_guard
+    english: "If you tired of tapping button you can hire guard"
+    ukrainian: "\u042f\u043a\u0449\u043e \u0432\u0442\u043e\u043c\u0438\u0432\u0441\u044f \u0442\u0438\u0441\u043d\u0443\u0442\u0438 \u043a\u043d\u043e\u043f\u043a\u0443 \u2014 \u043d\u0430\u0439\u043c\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f"
+    sceneText: 

@@ -1,54 +1,60 @@
 using UnityEngine;
 
+/// <summary>Застосовує налаштування в'язниці (PrisonDataSO) до сцени: фон цехів, множники доходу та цін, шанс втечі.</summary>
+[DefaultExecutionOrder(-50)]
 public class PrisonConfigurator : MonoBehaviour
 {
+    /// <summary>Дані поточної в'язниці (null на карті).</summary>
+    public static PrisonDataSO Current { get; private set; }
+
+    /// <summary>Множник цін поточної в'язниці. 1 — якщо в'язниці немає.</summary>
+    public static float CostMultiplier => Current != null && Current.upgradeCostMultiplier > 0 ? Current.upgradeCostMultiplier : 1f;
+
     [Header("Active Configuration")]
     [SerializeField] private PrisonDataSO currentPrisonData;
 
     [Header("References to All Workshops")]
-    [Tooltip("Перетягніть сюди всі 4 воркшопи зі сцени або залиште пустим, щоб скрипт знайшов їх сам")]
+    [Tooltip("Перетягніть сюди воркшопи зі сцени або залиште пустим, щоб скрипт знайшов їх сам")]
     [SerializeField] private Workshop[] workshops;
 
     private void Awake()
     {
-        // Якщо масив не заповнений в інспекторі, знаходимо всі компоненти Workshop на сцені автоматично
+        Current = currentPrisonData;
+
         if (workshops == null || workshops.Length == 0)
-        {
-            workshops = FindObjectsOfType<Workshop>();
-        }
+            workshops = FindObjectsByType<Workshop>(FindObjectsInactive.Exclude);
 
-        ApplyPrisonDataToAll();
-    }
-
-    private void ApplyPrisonDataToAll()
-    {
         if (currentPrisonData == null)
         {
-            Debug.LogWarning("PrisonDataSO is not assigned in PrisonConfigurator!");
+            Debug.LogWarning("[PrisonConfigurator] PrisonDataSO не призначено!");
             return;
         }
 
-        // Застосовуємо налаштування до кожного воркшопа з масиву
         foreach (var workshop in workshops)
         {
             if (workshop == null) continue;
 
-            // Шукаємо SpriteRenderer всередині воркшопа (або на самому об'єкті, або в дочірніх)
-            SpriteRenderer bgRenderer = workshop.GetComponentInChildren<SpriteRenderer>();
+            workshop.BaseEscapeChance = Mathf.Clamp01(currentPrisonData.baseEscapeChance);
 
-            if (bgRenderer != null && currentPrisonData.backgroundSprite != null)
+            SpriteRenderer bg = workshop.BackgroundRenderer;
+            if (bg != null && currentPrisonData.backgroundSprite != null)
             {
-                bgRenderer.sprite = currentPrisonData.backgroundSprite;
-                bgRenderer.color = currentPrisonData.themeColor;
+                bg.sprite = currentPrisonData.backgroundSprite;
+                bg.color = currentPrisonData.themeColor;
             }
         }
+    }
 
-        // Передаємо економічні параметри до глобального менеджера економіки (якщо він є)
-        if (EconomyManager.Instance != null)
-        {
+    private void Start()
+    {
+        // У Start, бо EconomyManager може ще не існувати під час нашого Awake
+        if (EconomyManager.Instance != null && currentPrisonData != null)
             EconomyManager.Instance.SetIncomeMultiplier(currentPrisonData.incomeMultiplier);
-        }
+    }
 
-        Debug.Log($"Successfully applied theme '{currentPrisonData.prisonName}' to {workshops.Length} workshops.");
+    private void OnDestroy()
+    {
+        if (Current == currentPrisonData) Current = null;
+        if (EconomyManager.Instance != null) EconomyManager.Instance.SetIncomeMultiplier(1f);
     }
 }
