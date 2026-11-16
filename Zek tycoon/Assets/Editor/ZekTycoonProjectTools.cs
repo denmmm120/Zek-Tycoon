@@ -30,7 +30,6 @@ public static class ZekTycoonProjectTools
         { nameof(ZekWorker), new[] { "treePoint", "storagePoint" } },
         { nameof(Workshop), new[] { "guardSP" } },
         { nameof(SettingsUI), new[] { "settingsPanel" } },
-        { nameof(OfflineEarningsManager), new[] { "panelObject", "collectButton" } },
         { nameof(TutorialManager), new[] { "overlay", "hintText" } },
     };
 
@@ -134,9 +133,12 @@ public static class ZekTycoonProjectTools
             }
         }
 
+        // Першою має бути сцена з менеджерами: Boot, а якщо її ще не створено — перша в'язниця
         string first = BuildScenePaths().FirstOrDefault();
-        if (first == null || !first.EndsWith(SaveSystem.FirstPrisonScene + ".unity"))
-            problems.Add($"Build Settings: першою сценою має бути {SaveSystem.FirstPrisonScene}");
+        bool hasBoot = BuildScenePaths().Any(p => p.EndsWith("/" + SaveSystem.BootScene + ".unity"));
+        string expectedFirst = hasBoot ? SaveSystem.BootScene : SaveSystem.FirstPrisonScene;
+        if (first == null || !first.EndsWith("/" + expectedFirst + ".unity"))
+            problems.Add($"Build Settings: першою сценою має бути {expectedFirst}");
 
         if (!string.IsNullOrEmpty(startScene)) EditorSceneManager.OpenScene(startScene, OpenSceneMode.Single);
 
@@ -255,6 +257,78 @@ public static class ZekTycoonProjectTools
 
         if (!string.IsNullOrEmpty(startScene)) EditorSceneManager.OpenScene(startScene, OpenSceneMode.Single);
         Debug.Log(report.ToString());
+    }
+
+    /// <summary>
+    /// Створює сцену-завантажувач Boot і переносить у неї глобальні менеджери з першої в'язниці
+    /// (SaveSystem, EconomyManager, OfflineEarningsManager, верхня панель). Boot стає першою сценою в Build Settings.
+    /// Після цього гра стартує з Boot і одразу відкриває потрібну в'язницю (GameBootstrap).
+    /// </summary>
+    [MenuItem("Tools/Zek Tycoon/Create Boot Scene", priority = 4)]
+    public static void CreateBootScene()
+    {
+        string bootPath = $"Assets/Scenes/{SaveSystem.BootScene}.unity";
+        if (System.IO.File.Exists(bootPath))
+        {
+            EditorUtility.DisplayDialog("Zek Tycoon", $"Сцена {bootPath} уже існує.", "OK");
+            return;
+        }
+
+        string prisonPath = BuildScenePaths().FirstOrDefault(p => p.EndsWith("/" + SaveSystem.FirstPrisonScene + ".unity"))
+                            ?? $"Assets/Scenes/{SaveSystem.FirstPrisonScene}.unity";
+
+        if (!EditorUtility.DisplayDialog("Zek Tycoon",
+                $"Глобальні менеджери й верхню панель буде перенесено з {SaveSystem.FirstPrisonScene} у нову сцену {SaveSystem.BootScene}, " +
+                "яка стане першою в Build Settings.",
+                "Створити", "Скасувати"))
+            return;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        Scene prison = EditorSceneManager.OpenScene(prisonPath, OpenSceneMode.Single);
+        Scene boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
+
+        // Переносимо кореневі об'єкти, на яких висять менеджери. Усе, що вони тримають усередині
+        // (тексти грошей на верхній панелі тощо), переїжджає разом із ними, і посилання зберігаються.
+        var moved = new List<string>();
+        foreach (GameObject root in prison.GetRootGameObjects())
+        {
+            bool isManager = root.GetComponent<SaveSystem>() != null || root.GetComponent<EconomyManager>() != null ||
+                             root.GetComponent<OfflineEarningsManager>() != null || root.GetComponent<PersistentUI>() != null;
+            if (!isManager) continue;
+
+            if (PrefabUtility.IsPartOfPrefabInstance(root) && !PrefabUtility.IsOutermostPrefabInstanceRoot(root)) continue;
+            SceneManager.MoveGameObjectToScene(root, boot);
+            moved.Add(root.name);
+        }
+
+        if (moved.Count == 0)
+        {
+            EditorSceneManager.CloseScene(boot, true);
+            EditorUtility.DisplayDialog("Zek Tycoon", $"У {SaveSystem.FirstPrisonScene} не знайдено менеджерів — нічого не перенесено.", "OK");
+            return;
+        }
+
+        // Камера, щоб у редакторі не було напису «No cameras rendering» на той кадр, поки відкрита Boot
+        SceneManager.SetActiveScene(boot);
+        var cameraObject = new GameObject("Boot Camera");
+        var camera = cameraObject.AddComponent<Camera>();
+        camera.clearFlags = CameraClearFlags.SolidColor;
+        camera.backgroundColor = Color.black;
+        camera.orthographic = true;
+        cameraObject.tag = "MainCamera";
+
+        EditorSceneManager.SaveScene(boot, bootPath);
+        EditorSceneManager.MarkSceneDirty(prison);
+        EditorSceneManager.SaveScene(prison);
+
+        // Boot — перша сцена білда
+        var scenes = EditorBuildSettings.scenes.Where(s => s.path != bootPath).ToList();
+        scenes.Insert(0, new EditorBuildSettingsScene(bootPath, true));
+        EditorBuildSettings.scenes = scenes.ToArray();
+
+        AssetDatabase.SaveAssets();
+        EditorSceneManager.OpenScene(prisonPath, OpenSceneMode.Single);
+        Debug.Log($"[Zek Tycoon] Створено {bootPath}. Перенесено: {string.Join(", ", moved)}. Boot тепер перша сцена в Build Settings.");
     }
 
     // Лінія конвеєра — дочірній об'єкт цеху, в якому лежить склад

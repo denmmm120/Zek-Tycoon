@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7a1c4e9b2d6f4c38b5e09a3d1f7c8b46, type: 3}
+  m_Name: Sfx
+  m_EditorClassIdentifier: Assembly-CSharp::SfxLibrary
+  music: {fileID: 8300000, guid: 6bb2556c8be6c2241a44732e88f24e53, type: 3}
+  musicVolume: 1
+  click: {fileID: 8300000, guid: 38bede48236962a4ba90acc401260018, type: 3}
+  clickVolume: 1
+  coin: {fileID: 8300000, guid: 08300e9bc85a09842b6378425894656b, type: 3}
+  coinVolume: 1
+  shooting: {fileID: 8300000, guid: 17c847df905d87e4ead6e7cb95a1a794, type: 3}
+  shootingVolume: 1
+  escape: {fileID: 8300000, guid: ff98630a76d9d744682b023289eb2fab, type: 3}
+  escapeVolume: 1

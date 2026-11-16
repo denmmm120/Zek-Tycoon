@@ -160,6 +160,15 @@ public class SettingsUI : MonoBehaviour
             }
         }
 
+        // Повзунки підключає BindSliders у Start
+    }
+
+    // Знаходить повзунки музики та звуків, якщо їх не призначили в інспекторі:
+    // спершу за дією, призначеною на повзунок у сцені, потім за назвою об'єкта.
+    private void BindSliders()
+    {
+        if (settingsPanel == null) return;
+
         foreach (Slider slider in settingsPanel.GetComponentsInChildren<Slider>(true))
         {
             UnityEventBase changed = slider.onValueChanged;
@@ -167,13 +176,61 @@ public class SettingsUI : MonoBehaviour
             {
                 if (!(changed.GetPersistentTarget(i) is SettingsUI)) continue;
 
-                // Start сам підпише повзунки й виставить їм збережену гучність
+                // Дію зі сцени вимикаємо: Start підпише повзунок сам, інакше гучність записувалась би двічі
                 string method = changed.GetPersistentMethodName(i);
                 changed.SetPersistentListenerState(i, UnityEventCallState.Off);
-                if (method == nameof(SetMusicVolume)) musicSlider = slider;
-                else if (method == nameof(SetSfxVolume)) sfxSlider = slider;
+                if (method == nameof(SetMusicVolume) && musicSlider == null) musicSlider = slider;
+                else if (method == nameof(SetSfxVolume) && sfxSlider == null) sfxSlider = slider;
             }
         }
+
+        foreach (Slider slider in settingsPanel.GetComponentsInChildren<Slider>(true))
+        {
+            if (slider == musicSlider || slider == sfxSlider) continue;
+
+            string sliderName = slider.name.ToLowerInvariant();
+            if (musicSlider == null && sliderName.Contains("mus")) musicSlider = slider;
+            else if (sfxSlider == null && (sliderName.Contains("sfx") || sliderName.Contains("sound"))) sfxSlider = slider;
+        }
+    }
+
+    // Кнопка скидання в сцені може викликати SaveSystem напряму. SaveSystem лежить в іншій сцені (Boot),
+    // тож таке посилання не зберігається — перемикаємо кнопку на себе.
+    private void BindResetButtons()
+    {
+        if (settingsPanel == null) return;
+
+        foreach (Button button in settingsPanel.GetComponentsInChildren<Button>(true))
+        {
+            UnityEventBase clicked = button.onClick;
+            for (int i = 0; i < clicked.GetPersistentEventCount(); i++)
+            {
+                string method = clicked.GetPersistentMethodName(i);
+                if (method != nameof(ResetGame) && method != nameof(ResetGameProgress)) continue;
+
+                if (clicked.GetPersistentTarget(i) is SettingsUI) continue; // уже веде на панель налаштувань
+
+                clicked.SetPersistentListenerState(i, UnityEventCallState.Off);
+                button.onClick.RemoveListener(AskResetGameProgress);
+                button.onClick.AddListener(AskResetGameProgress);
+            }
+        }
+    }
+
+    private static void SetupSlider(Slider slider, float value)
+    {
+        if (slider == null) return;
+        slider.wholeNumbers = false;
+        slider.minValue = 0f;
+        slider.maxValue = 1f;
+        slider.SetValueWithoutNotify(value);
+    }
+
+    // Показує на повзунках збережену гучність (на початку гри — 100%)
+    private void RefreshSliders()
+    {
+        SetupSlider(musicSlider, GameAudioSettings.MusicVolume);
+        SetupSlider(sfxSlider, GameAudioSettings.SfxVolume);
     }
 
     private UnityAction GetAction(string method)
@@ -223,22 +280,17 @@ public class SettingsUI : MonoBehaviour
         SetNavigationVisible(true);
         SetupLanguageButton();
 
-        if (musicSlider != null)
-        {
-            musicSlider.SetValueWithoutNotify(GameAudioSettings.MusicVolume);
-            musicSlider.onValueChanged.AddListener(SetMusicVolume);
-        }
-
-        if (sfxSlider != null)
-        {
-            sfxSlider.SetValueWithoutNotify(GameAudioSettings.SfxVolume);
-            sfxSlider.onValueChanged.AddListener(SetSfxVolume);
-        }
+        BindResetButtons();
+        BindSliders();
+        RefreshSliders();
+        if (musicSlider != null) musicSlider.onValueChanged.AddListener(SetMusicVolume);
+        if (sfxSlider != null) sfxSlider.onValueChanged.AddListener(SetSfxVolume);
     }
 
     public void OpenSettings()
     {
         if (settingsPanel == null) return;
+        RefreshSliders(); // гучність могли змінити в панелі іншої сцени
         settingsPanel.SetActive(true);
         SetNavigationVisible(false);
     }

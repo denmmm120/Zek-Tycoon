@@ -32,6 +32,7 @@ public class WorkshopManager : MonoBehaviour
     [SerializeField] private GuardDataSO defaultGuardConfig;
 
     private int currentIndex = 0;
+    private bool navigationHidden; // відкриті налаштування: стрілки й панель купівлі цеху сховані
 
     private bool HasWorkshops => workshops != null && workshops.Length > 0;
 
@@ -150,6 +151,10 @@ public class WorkshopManager : MonoBehaviour
     {
         if (leftArrowButton != null) leftArrowButton.gameObject.SetActive(visible);
         if (rightArrowButton != null) rightArrowButton.gameObject.SetActive(visible);
+
+        // Панель «Купити цех» теж ховаємо — інакше вона перекриває вікно налаштувань
+        navigationHidden = !visible;
+        RefreshUI();
     }
 
     public void TryBuyCurrentWorkshop()
@@ -185,7 +190,7 @@ public class WorkshopManager : MonoBehaviour
         Workshop currentWorkshop = workshops[currentIndex];
         if (currentWorkshop == null || globalBuyPanel == null) return;
 
-        globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked);
+        globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked && !navigationHidden);
         if (currentWorkshop.IsUnlocked) return;
 
         // У некупленій в'язниці перший цех продається як сама в'язниця, а решта чекають на її купівлю

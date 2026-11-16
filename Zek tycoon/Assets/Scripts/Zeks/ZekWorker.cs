@@ -338,6 +338,7 @@ public class ZekWorker : MonoBehaviour
         currentState = WorkerState.Escaping;
         currentWoodCarried = 0;
         isEscaping = true;
+        Sfx.PlayEscape(transform.position);
 
         Color labelColor = Color.white;
         if (levelLabel != null)
@@ -399,6 +400,7 @@ public class ZekWorker : MonoBehaviour
                     ? new Vector3(storageBounds.center.x, storageBounds.max.y, storagePoint.position.z)
                     : storagePoint.position + Vector3.up * 0.5f;
                 CoinEffect.Play(coinPosition, spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder + 5);
+                Sfx.PlayCoin(coinPosition);
             }
         }
 
