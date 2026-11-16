@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,6 +10,9 @@ public class SettingsUI : MonoBehaviour
 {
     /// <summary>SettingsUI поточної сцени (у кожній в'язниці свій).</summary>
     public static SettingsUI Instance { get; private set; }
+
+    /// <summary>Чи відкрита зараз панель налаштувань (поки відкрита — карта не рухається, зеки не натискаються).</summary>
+    public static bool IsOpen => Instance != null && Instance.settingsPanel != null && Instance.settingsPanel.activeInHierarchy;
 
     [Header("Головна панель налаштувань")]
     public GameObject settingsPanel;
@@ -28,6 +33,11 @@ public class SettingsUI : MonoBehaviour
     public Button languageButton;
 
     private TMP_Text languageLabel;
+    private GameObject languageList;
+    private readonly List<(GameLanguage language, TMP_Text label)> languageItems = new List<(GameLanguage, TMP_Text)>();
+
+    private static readonly Color SelectedLanguageColor = new Color(0.25f, 0.85f, 0.3f);
+    private Color normalLanguageColor = Color.white; // колір тексту звичайної кнопки панелі
 
     [Header("Кнопки переходу, які ховаються, поки відкриті налаштування")]
     [Tooltip("Якщо порожньо — ховаються стрілки цехів (з WorkshopManager) і кнопка карти на верхній панелі")]
@@ -86,6 +96,7 @@ public class SettingsUI : MonoBehaviour
     {
         if (settingsPanel != null) settingsPanel.SetActive(false);
         if (confirmResetPopup != null) confirmResetPopup.SetActive(false);
+        CloseLanguageList();
         SetNavigationVisible(true);
     }
 
@@ -94,7 +105,7 @@ public class SettingsUI : MonoBehaviour
     private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshLanguageLabel;
     private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshLanguageLabel;
 
-    /// <summary>Перемикає мову на наступну. Можна призначити на власну кнопку.</summary>
+    /// <summary>Перемикає мову на наступну по колу (запасний варіант для власної кнопки без списку).</summary>
     public void SwitchLanguage() => LocalizationManager.NextLanguage();
 
     private void SetupLanguageButton()
@@ -102,12 +113,14 @@ public class SettingsUI : MonoBehaviour
         if (languageButton == null) languageButton = CreateLanguageButton();
         if (languageButton == null) return;
 
-        languageButton.onClick.RemoveListener(SwitchLanguage);
-        languageButton.onClick.AddListener(SwitchLanguage);
+        languageButton.onClick.RemoveListener(ToggleLanguageList);
+        languageButton.onClick.AddListener(ToggleLanguageList);
 
         languageLabel = languageButton.GetComponentInChildren<TMP_Text>(true);
         if (languageLabel != null)
         {
+            normalLanguageColor = languageLabel.color;
+
             // Напис цієї кнопки оновлюємо самі — показує назву поточної мови
             LocalizedText auto = languageLabel.GetComponent<LocalizedText>();
             if (auto != null) DestroyImmediate(auto);
@@ -123,6 +136,91 @@ public class SettingsUI : MonoBehaviour
     private void RefreshLanguageLabel()
     {
         if (languageLabel != null) languageLabel.text = LocalizationManager.Get("ui_language");
+
+        // У списку поточна мова підсвічена
+        foreach (var item in languageItems)
+            if (item.label != null)
+                item.label.color = item.language == LocalizationManager.CurrentLanguage ? SelectedLanguageColor : normalLanguageColor;
+    }
+
+    /// <summary>Відкриває / закриває список мов. Призначено на кнопку мови.</summary>
+    public void ToggleLanguageList()
+    {
+        if (languageList == null) languageList = CreateLanguageList();
+        if (languageList == null) return;
+
+        bool show = !languageList.activeSelf;
+        languageList.SetActive(show);
+        if (show)
+        {
+            languageList.transform.SetAsLastSibling(); // поверх решти елементів панелі
+            RefreshLanguageLabel();
+        }
+    }
+
+    private void CloseLanguageList()
+    {
+        if (languageList != null) languageList.SetActive(false);
+    }
+
+    private void ChooseLanguage(GameLanguage language)
+    {
+        LocalizationManager.SetLanguage(language);
+        CloseLanguageList();
+    }
+
+    // Список будується з копій кнопки мови — по одному пункту на кожну мову з GameLanguage
+    private GameObject CreateLanguageList()
+    {
+        if (languageButton == null) return null;
+
+        const float gap = 12f;
+        const float padding = 20f;
+
+        var buttonRect = (RectTransform)languageButton.transform;
+        Vector2 itemSize = Vector2.Scale(buttonRect.rect.size, buttonRect.localScale);
+        var languages = (GameLanguage[])Enum.GetValues(typeof(GameLanguage));
+
+        var listObject = new GameObject("LanguageList", typeof(RectTransform), typeof(Image));
+        listObject.layer = languageButton.gameObject.layer;
+
+        // Список з'являється по центру кнопки мови
+        var listRect = (RectTransform)listObject.transform;
+        listRect.SetParent(buttonRect.parent, false);
+        listRect.anchorMin = buttonRect.anchorMin;
+        listRect.anchorMax = buttonRect.anchorMax;
+        listRect.pivot = new Vector2(0.5f, 0.5f);
+        listRect.anchoredPosition = buttonRect.anchoredPosition
+            + Vector2.Scale(new Vector2(0.5f, 0.5f) - buttonRect.pivot, itemSize);
+        listRect.sizeDelta = new Vector2(
+            itemSize.x + padding * 2f,
+            languages.Length * itemSize.y + (languages.Length - 1) * gap + padding * 2f);
+
+        listObject.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.9f);
+
+        float y = listRect.sizeDelta.y * 0.5f - padding - itemSize.y * 0.5f;
+        foreach (GameLanguage language in languages)
+        {
+            GameObject item = Instantiate(languageButton.gameObject, listRect);
+            item.name = "Language_" + language;
+
+            var itemRect = (RectTransform)item.transform;
+            itemRect.anchorMin = itemRect.anchorMax = itemRect.pivot = new Vector2(0.5f, 0.5f);
+            itemRect.anchoredPosition = new Vector2(0f, y);
+            y -= itemSize.y + gap;
+
+            GameLanguage captured = language;
+            Button button = item.GetComponent<Button>();
+            button.onClick = new Button.ButtonClickedEvent();
+            button.onClick.AddListener(() => ChooseLanguage(captured));
+
+            TMP_Text label = item.GetComponentInChildren<TMP_Text>(true);
+            if (label != null) label.text = LocalizationManager.GetLanguageName(language);
+            languageItems.Add((language, label));
+        }
+
+        listObject.SetActive(false);
+        return listObject;
     }
 
     // Копіюємо вже наявну кнопку панелі, щоб кнопка мови виглядала так само

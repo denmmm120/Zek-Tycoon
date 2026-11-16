@@ -39,8 +39,25 @@ public class Workshop : MonoBehaviour
 
     private void Awake()
     {
+        EnsureConveyors();
+
         foreach (var c in GetComponentsInChildren<Conveyor>(true))
             RegisterConveyor(c);
+    }
+
+    // У кожного складу має бути свій конвеєр. Якщо в сцені на лінію забули повісити скрипт Conveyor —
+    // додаємо його тут, і він сам знаходить зека, дерево, склад та кнопку запуску.
+    private void EnsureConveyors()
+    {
+        foreach (var storage in GetComponentsInChildren<ConveyorStorage>(true))
+        {
+            Transform line = storage.transform.parent;
+            if (line == null || line == transform) continue;
+
+            Conveyor conveyor = line.GetComponent<Conveyor>();
+            if (conveyor == null) line.gameObject.AddComponent<Conveyor>(); // Awake одразу викликає AutoSetup
+            else conveyor.AutoSetup();
+        }
     }
 
     public void RegisterConveyor(Conveyor conveyor)

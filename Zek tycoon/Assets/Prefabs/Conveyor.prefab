@@ -488,7 +488,6 @@ MonoBehaviour:
   moveSpeed: 2.5
   chopDuration: 2
   woodCapacity: 5
-  hasGuard: 0
   currentState: 0
   currentWoodCarried: 0
 --- !u!1 &4617981886898897068
@@ -508,7 +507,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &215560998237786324
 RectTransform:
   m_ObjectHideFlags: 0
@@ -639,7 +638,7 @@ GameObject:
   - component: {fileID: 6210693550659143970}
   - component: {fileID: 2993869371045858613}
   m_Layer: 0
-  m_Name: "\u0421onveyor"
+  m_Name: Conveyor
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -706,8 +705,8 @@ Transform:
   m_GameObject: {fileID: 5739905456378007463}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.38, y: -0.49, z: 0}
-  m_LocalScale: {x: 0.7679, y: 0.7679, z: 0.7679}
+  m_LocalPosition: {x: -2.6, y: -0.2, z: 0}
+  m_LocalScale: {x: 0.27, y: 0.27, z: 0.27}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 6210693550659143970}
@@ -761,12 +760,12 @@ SpriteRenderer:
   m_SortingLayer: -1
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.9150943, g: 0.86753976, b: 0.2460395, a: 1}
+  m_Sprite: {fileID: -8080624543197341039, guid: 37fd444a691114beba0e35ee01a532a7, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 1, y: 1}
+  m_Size: {x: 6, y: 5.12}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -852,9 +851,9 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10905, guid: 0000000000000000f000000000000000, type: 0}
-  m_Type: 1
-  m_PreserveAspect: 0
+  m_Sprite: {fileID: -2940289970318158038, guid: e7935c44a4abd4d29a707200c33501d1, type: 3}
+  m_Type: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

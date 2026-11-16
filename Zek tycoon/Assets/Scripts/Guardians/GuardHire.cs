@@ -29,10 +29,32 @@ public class GuardHire : MonoBehaviour
 
         if (!candidates.TryGetValue(workshop, out GuardDataSO candidate) || candidate == null)
         {
-            candidate = availableGuardDatas[Random.Range(0, availableGuardDatas.Length)];
+            candidate = PickRandomGuard();
             candidates[workshop] = candidate;
         }
         return candidate;
+    }
+
+    // Випадковий охоронець з урахуванням ваги появи (GuardDataSO.spawnWeight)
+    private GuardDataSO PickRandomGuard()
+    {
+        float totalWeight = 0f;
+        foreach (var data in availableGuardDatas)
+            if (data != null) totalWeight += Mathf.Max(0f, data.spawnWeight);
+
+        // Ваги не задані — усі рівноймовірні
+        if (totalWeight <= 0f) return availableGuardDatas[Random.Range(0, availableGuardDatas.Length)];
+
+        float roll = Random.value * totalWeight;
+        GuardDataSO last = null;
+        foreach (var data in availableGuardDatas)
+        {
+            if (data == null || data.spawnWeight <= 0f) continue;
+            last = data;
+            roll -= data.spawnWeight;
+            if (roll < 0f) return data;
+        }
+        return last;
     }
 
     public double GetHireCost(Workshop workshop)

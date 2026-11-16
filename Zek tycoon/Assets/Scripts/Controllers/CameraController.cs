@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 public class CameraController : MonoBehaviour
 {
@@ -24,11 +23,10 @@ public class CameraController : MonoBehaviour
         targetPosition = transform.position;
     }
 
-    private static bool IsPointerOverUI()
+    // Карту не тягнемо, якщо палець на кнопці / панелі / повзунку або відкриті налаштування
+    private static bool IsDragBlocked()
     {
-        if (EventSystem.current == null) return false;
-        if (Input.touchCount > 0) return EventSystem.current.IsPointerOverGameObject(Input.GetTouch(0).fingerId);
-        return EventSystem.current.IsPointerOverGameObject();
+        return SettingsUI.IsOpen || PointerUtil.IsOverUI();
     }
 
     void Update()
@@ -38,14 +36,14 @@ public class CameraController : MonoBehaviour
         // Не тягнемо камеру, якщо палець почав рух на кнопці/панелі
         if (Input.GetMouseButtonDown(0))
         {
-            isDragging = !IsPointerOverUI();
+            isDragging = !IsDragBlocked();
             if (isDragging)
             {
                 isMovingToTarget = false;
                 dragOrigin = cam.ScreenToWorldPoint(Input.mousePosition);
             }
         }
-        if (Input.GetMouseButtonUp(0)) isDragging = false;
+        if (Input.GetMouseButtonUp(0) || SettingsUI.IsOpen) isDragging = false;
 
         if (isDragging && Input.GetMouseButton(0))
         {

@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: Guard_2
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
   guardName: Pit
-  animatorController: {fileID: 22100000, guid: 11de0f2a0e3d12548b54663eb83d7476, type: 2}
+  spawnWeight: 33
+  animatorController: {fileID: 22100000, guid: 9a4c7e21d5b84f0c8e36b1a2f7d09c53, type: 2}
   levels:
   - levelNumber: 1
     uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
