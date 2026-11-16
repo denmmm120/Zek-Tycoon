@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
@@ -12,7 +13,23 @@ public class SettingsUI : MonoBehaviour
     public static SettingsUI Instance { get; private set; }
 
     /// <summary>Чи відкрита зараз панель налаштувань (поки відкрита — карта не рухається, зеки не натискаються).</summary>
-    public static bool IsOpen => Instance != null && Instance.settingsPanel != null && Instance.settingsPanel.activeInHierarchy;
+    public static bool IsOpen => IsPanelOpen(Instance) || IsPanelOpen(fallback);
+
+    /// <summary>
+    /// SettingsUI, який треба відкривати зараз: свій у поточній сцені, а якщо в сцені його немає (карта) —
+    /// запасний, що живе між сценами.
+    /// </summary>
+    public static SettingsUI Current => Instance != null ? Instance : fallback;
+
+    // Запасна панель: копія панелі налаштувань на власному Canvas, який не знищується при зміні сцени.
+    // Створюється з першої ж в'язниці, тож працює і в сценах без SettingsUI.
+    private const int FALLBACK_SORTING_ORDER = 30000;
+    private static SettingsUI fallback;
+    private static bool creatingFallback;
+    private bool isFallback;
+
+    private static bool IsPanelOpen(SettingsUI ui) =>
+        ui != null && ui.settingsPanel != null && ui.settingsPanel.activeInHierarchy;
 
     [Header("Головна панель налаштувань")]
     public GameObject settingsPanel;
@@ -45,7 +62,141 @@ public class SettingsUI : MonoBehaviour
 
     private void Awake()
     {
+        if (creatingFallback)
+        {
+            isFallback = true;
+            return;
+        }
+
         Instance = this;
+        if (fallback == null) CreateFallback();
+    }
+
+    // ---------- Запасна панель для сцен без SettingsUI ----------
+
+    private void CreateFallback()
+    {
+        if (settingsPanel == null) return;
+
+        Canvas sourceCanvas = settingsPanel.GetComponentInParent<Canvas>(true);
+        Canvas rootCanvas = sourceCanvas != null ? sourceCanvas.rootCanvas : null;
+
+        var host = new GameObject("SettingsCanvas (Persistent)",
+            typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        host.layer = settingsPanel.layer;
+        DontDestroyOnLoad(host);
+
+        Canvas canvas = host.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = FALLBACK_SORTING_ORDER;
+
+        // Той самий масштаб, що й у рідного Canvas, — панель виглядає так само, як у в'язниці
+        CanvasScaler sourceScaler = rootCanvas != null ? rootCanvas.GetComponent<CanvasScaler>() : null;
+        if (sourceScaler != null)
+        {
+            CanvasScaler scaler = host.GetComponent<CanvasScaler>();
+            scaler.uiScaleMode = sourceScaler.uiScaleMode;
+            scaler.referenceResolution = sourceScaler.referenceResolution;
+            scaler.screenMatchMode = sourceScaler.screenMatchMode;
+            scaler.matchWidthOrHeight = sourceScaler.matchWidthOrHeight;
+            scaler.referencePixelsPerUnit = sourceScaler.referencePixelsPerUnit;
+            scaler.scaleFactor = sourceScaler.scaleFactor;
+        }
+
+        // Повторюємо порожні батьківські об'єкти між Canvas і панеллю, щоб збереглись її розмір і положення
+        var chain = new List<RectTransform>();
+        for (Transform t = settingsPanel.transform.parent; t != null; t = t.parent)
+        {
+            if (rootCanvas != null && t == rootCanvas.transform) break;
+            if (t is RectTransform rect) chain.Add(rect);
+        }
+        chain.Reverse();
+
+        Transform parent = host.transform;
+        foreach (RectTransform source in chain)
+        {
+            var copyObject = new GameObject(source.name, typeof(RectTransform));
+            copyObject.layer = source.gameObject.layer;
+
+            var copy = (RectTransform)copyObject.transform;
+            copy.SetParent(parent, false);
+            copy.anchorMin = source.anchorMin;
+            copy.anchorMax = source.anchorMax;
+            copy.pivot = source.pivot;
+            copy.anchoredPosition = source.anchoredPosition;
+            copy.sizeDelta = source.sizeDelta;
+            copy.localScale = source.localScale;
+            parent = copy;
+        }
+
+        GameObject panel = Instantiate(settingsPanel, parent, false);
+        panel.name = settingsPanel.name;
+        panel.SetActive(false);
+        LocalizationManager.Localize(panel);
+
+        creatingFallback = true;
+        try { fallback = host.AddComponent<SettingsUI>(); }
+        finally { creatingFallback = false; }
+
+        fallback.settingsPanel = panel;
+        fallback.privacyPolicyUrl = privacyPolicyUrl;
+        fallback.RebindPanel();
+    }
+
+    // Кнопки й повзунки скопійованої панелі досі викликають SettingsUI сцени, з якої їх скопійовано.
+    // Перемикаємо їх на себе.
+    private void RebindPanel()
+    {
+        foreach (Button button in settingsPanel.GetComponentsInChildren<Button>(true))
+        {
+            UnityEventBase clicked = button.onClick;
+            for (int i = 0; i < clicked.GetPersistentEventCount(); i++)
+            {
+                if (!(clicked.GetPersistentTarget(i) is SettingsUI)) continue;
+
+                UnityAction action = GetAction(clicked.GetPersistentMethodName(i));
+                clicked.SetPersistentListenerState(i, UnityEventCallState.Off);
+                if (action != null) button.onClick.AddListener(action);
+            }
+        }
+
+        foreach (Slider slider in settingsPanel.GetComponentsInChildren<Slider>(true))
+        {
+            UnityEventBase changed = slider.onValueChanged;
+            for (int i = 0; i < changed.GetPersistentEventCount(); i++)
+            {
+                if (!(changed.GetPersistentTarget(i) is SettingsUI)) continue;
+
+                // Start сам підпише повзунки й виставить їм збережену гучність
+                string method = changed.GetPersistentMethodName(i);
+                changed.SetPersistentListenerState(i, UnityEventCallState.Off);
+                if (method == nameof(SetMusicVolume)) musicSlider = slider;
+                else if (method == nameof(SetSfxVolume)) sfxSlider = slider;
+            }
+        }
+    }
+
+    private UnityAction GetAction(string method)
+    {
+        switch (method)
+        {
+            case nameof(OpenSettings): return OpenSettings;
+            case nameof(CloseSettings): return CloseSettings;
+            case nameof(OpenPrivacyPolicy): return OpenPrivacyPolicy;
+            case nameof(AskResetGameProgress): return AskResetGameProgress;
+            case nameof(CancelReset): return CancelReset;
+            case nameof(ResetGameProgress): return ResetGameProgress;
+            case nameof(ResetGame): return ResetGame;
+            case nameof(SwitchLanguage): return SwitchLanguage;
+            case nameof(ToggleLanguageList): return ToggleLanguageList;
+            default: return null;
+        }
+    }
+
+    // Запасна панель переживає зміну сцени — закриваємо її, щоб не висіла в новій сцені
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        if (isFallback && IsPanelOpen(this)) CloseSettings();
     }
 
     private void OnDestroy()
@@ -102,8 +253,17 @@ public class SettingsUI : MonoBehaviour
 
     // ---------- Мова ----------
 
-    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshLanguageLabel;
-    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshLanguageLabel;
+    private void OnEnable()
+    {
+        LocalizationManager.OnLanguageChanged += RefreshLanguageLabel;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLanguageChanged -= RefreshLanguageLabel;
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
 
     /// <summary>Перемикає мову на наступну по колу (запасний варіант для власної кнопки без списку).</summary>
     public void SwitchLanguage() => LocalizationManager.NextLanguage();

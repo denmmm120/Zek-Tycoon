@@ -7,6 +7,8 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
+// Раніше за решту скриптів: цехи мають бути створені до того, як їх почнуть шукати й налаштовувати інші
+[DefaultExecutionOrder(-100)]
 public class WorkshopManager : MonoBehaviour
 {
     public static WorkshopManager Instance { get; private set; }
@@ -37,10 +39,56 @@ public class WorkshopManager : MonoBehaviour
     public Workshop CurrentWorkshop =>
         HasWorkshops && currentIndex >= 0 && currentIndex < workshops.Length ? workshops[currentIndex] : null;
 
+    /// <summary>Перший цех в'язниці (у ньому проходить туторіал).</summary>
+    public Workshop FirstWorkshop => HasWorkshops ? workshops[0] : null;
+
     private void Awake()
     {
         if (Instance == null || Instance == this) Instance = this;
-        else Destroy(this);
+        else { Destroy(this); return; }
+
+        BuildWorkshops();
+    }
+
+    // У сцені достатньо одного цеху. Решта створюються його копіями — стільки, скільки цін
+    // записано в PrisonDataSO.workshopCosts. Щоб додати цех, досить дописати туди ще одну ціну.
+    private void BuildWorkshops()
+    {
+        var list = new List<Workshop>();
+        if (workshops != null)
+            foreach (var workshop in workshops)
+                if (workshop != null) list.Add(workshop);
+
+        if (list.Count == 0)
+        {
+            list.AddRange(FindObjectsByType<Workshop>(FindObjectsInactive.Exclude));
+            list.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+        }
+
+        PrisonConfigurator configurator = FindAnyObjectByType<PrisonConfigurator>();
+        PrisonDataSO data = configurator != null ? configurator.Data : null;
+        double[] costs = data != null ? data.workshopCosts : null;
+
+        if (list.Count > 0 && costs != null && costs.Length > 0)
+        {
+            Workshop template = list[0];
+            float spacing = data.workshopSpacing > 0f ? data.workshopSpacing : 7.5f;
+
+            while (list.Count < costs.Length)
+            {
+                int index = list.Count;
+                Vector3 position = template.transform.position + Vector3.right * (spacing * index);
+                Workshop copy = Instantiate(template, position, template.transform.rotation, template.transform.parent);
+                copy.name = "Workshop_" + (index + 1);
+                list.Add(copy);
+            }
+
+            // Ціни з даних в'язниці — єдине джерело, також і для цехів, що стоять у сцені
+            for (int i = 0; i < list.Count && i < costs.Length; i++)
+                list[i].Configure(i, costs[i]);
+        }
+
+        workshops = list.ToArray();
     }
 
     private void OnDestroy()
@@ -80,6 +128,15 @@ public class WorkshopManager : MonoBehaviour
         RefreshUI();
     }
 
+    /// <summary>Перемикає на цех за номером і повертає до нього камеру (туторіал показує так потрібну кнопку).</summary>
+    public void ShowWorkshop(int index)
+    {
+        if (!HasWorkshops || index < 0 || index >= workshops.Length) return;
+        currentIndex = index;
+        MoveCameraToCurrentWorkshop(false);
+        RefreshUI();
+    }
+
     private void MoveCameraToCurrentWorkshop(bool immediate)
     {
         if (!HasWorkshops || currentIndex >= workshops.Length || workshops[currentIndex] == null) return;
@@ -101,6 +158,9 @@ public class WorkshopManager : MonoBehaviour
 
         Workshop currentWorkshop = workshops[currentIndex];
         if (currentWorkshop == null || currentWorkshop.IsUnlocked) return;
+
+        // Поки в'язницю не куплено (її перший цех), інші цехи в ній недоступні
+        if (!IsPrisonOwned && currentIndex != 0) return;
 
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(currentWorkshop.WorkshopCost))
         {
@@ -126,13 +186,34 @@ public class WorkshopManager : MonoBehaviour
         if (currentWorkshop == null || globalBuyPanel == null) return;
 
         globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked);
-        if (!currentWorkshop.IsUnlocked && buyCostText != null)
-            buyCostText.text = LocalizationManager.Get("ui_buy_workshop", NumberFormatter.Format(currentWorkshop.WorkshopCost));
+        if (currentWorkshop.IsUnlocked) return;
+
+        // У некупленій в'язниці перший цех продається як сама в'язниця, а решта чекають на її купівлю
+        bool needsPrison = !IsPrisonOwned;
+        bool isPrisonPurchase = needsPrison && currentIndex == 0;
+        if (buyWorkshopButton != null) buyWorkshopButton.interactable = !needsPrison || isPrisonPurchase;
+
+        if (buyCostText != null)
+        {
+            string cost = NumberFormatter.Format(currentWorkshop.WorkshopCost);
+            buyCostText.text = isPrisonPurchase ? LocalizationManager.Get("ui_buy_prison", cost)
+                : needsPrison ? LocalizationManager.Get("ui_buy_prison_first")
+                : LocalizationManager.Get("ui_buy_workshop", cost);
+        }
     }
 
     // ---------- Збереження ----------
 
     private static string SceneName => SceneManager.GetActiveScene().name;
+
+    private static bool IsFirstPrison => SceneName == SaveSystem.FirstPrisonScene;
+
+    /// <summary>
+    /// Чи куплено цю в'язницю. Перша в'язниця належить гравцю від початку,
+    /// решту купують — купівля в'язниці відкриває її перший цех.
+    /// </summary>
+    public bool IsPrisonOwned =>
+        IsFirstPrison || (HasWorkshops && workshops[0] != null && workshops[0].IsUnlocked);
 
     private void LoadOrInitWorkshops()
     {
@@ -147,8 +228,10 @@ public class WorkshopManager : MonoBehaviour
         }
         else
         {
-            workshops[0].UnlockWorkshop();
-            for (int i = 1; i < workshops.Length; i++) workshops[i].LockWorkshop();
+            // Безкоштовний перший цех є лише в першій в'язниці. В інших в'язницю спершу треба купити.
+            for (int i = 0; i < workshops.Length; i++)
+                if (workshops[i] != null) workshops[i].LockWorkshop();
+            if (IsFirstPrison && workshops[0] != null) workshops[0].UnlockWorkshop();
         }
 
         RefreshGuardSlots();
@@ -259,7 +342,30 @@ public class WorkshopManager : MonoBehaviour
         workshop.SetGuard(guard);
     }
 
-    private void RefreshGuardSlots()
+    /// <summary>Скільки охоронців зараз найнято в цій в'язниці (від цього залежить ціна наступного).</summary>
+    public int CountGuards()
+    {
+        int total = 0;
+        if (HasWorkshops)
+            foreach (var workshop in workshops)
+                if (workshop != null && workshop.HasGuard) total++;
+        return total;
+    }
+
+    /// <summary>У скільки разів цех дорожчий за найдешевший цех в'язниці (1 для найдешевшого).</summary>
+    public double GetWorkshopCostFactor(Workshop target)
+    {
+        if (target == null || !HasWorkshops) return 1;
+
+        double cheapest = double.MaxValue;
+        foreach (var workshop in workshops)
+            if (workshop != null && workshop.BaseCost > 0 && workshop.BaseCost < cheapest) cheapest = workshop.BaseCost;
+
+        if (cheapest == double.MaxValue || target.BaseCost <= 0) return 1;
+        return Math.Max(1.0, target.BaseCost / cheapest);
+    }
+
+    public void RefreshGuardSlots()
     {
         foreach (var slot in FindObjectsByType<WorkshopGuardSlot>(FindObjectsInactive.Exclude))
             slot.RefreshSlotState();

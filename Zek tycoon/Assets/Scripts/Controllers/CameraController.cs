@@ -26,7 +26,8 @@ public class CameraController : MonoBehaviour
     // Карту не тягнемо, якщо палець на кнопці / панелі / повзунку або відкриті налаштування
     private static bool IsDragBlocked()
     {
-        return SettingsUI.IsOpen || PointerUtil.IsOverUI();
+        // Затемнення туторіалу закриває весь екран, але скролити крізь нього можна
+        return SettingsUI.IsOpen || PointerUtil.IsOverUI(PointerUtil.ScreenPosition, TutorialManager.OverlayRoot);
     }
 
     void Update()

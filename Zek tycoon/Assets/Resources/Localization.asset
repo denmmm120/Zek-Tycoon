@@ -102,16 +102,26 @@ MonoBehaviour:
     english: "Buy Workshop: ${0}"
     ukrainian: "\u041a\u0443\u043f\u0438\u0442\u0438 \u0446\u0435\u0445: ${0}"
     spanish: "Comprar taller: ${0}"
-    sceneText: 
+    sceneText:
+  - key: ui_buy_prison
+    english: "Buy Prison: ${0}"
+    ukrainian: "Купити в'язницю: ${0}"
+    spanish: "Comprar prisión: ${0}"
+    sceneText:
+  - key: ui_buy_prison_first
+    english: "Buy the prison first"
+    ukrainian: "Спершу купіть в'язницю"
+    spanish: "Primero compra la prisión"
+    sceneText:
   - key: ui_unlock_conveyor
     english: "NEW LINE\n<size=75%><color=#2E7D32>{0} $</color></size>"
     ukrainian: "\u041d\u041e\u0412\u0410 \u041b\u0406\u041d\u0406\u042f\n<size=75%><color=#2E7D32>{0} $</color></size>"
     spanish: "NUEVA L\u00cdNEA\n<size=75%><color=#2E7D32>{0} $</color></size>"
     sceneText: 
   - key: ui_hire_guard
-    english: "Hire Guard 100$"
-    ukrainian: "\u041d\u0430\u0439\u043d\u044f\u0442\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f 100$"
-    spanish: "Contratar guardia 100$"
+    english: "Hire Guard {0}$"
+    ukrainian: "\u041d\u0430\u0439\u043d\u044f\u0442\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f {0}$"
+    spanish: "Contratar guardia {0}$"
     sceneText: 
   - key: zek_level
     english: "Level: {0}"
@@ -182,6 +192,66 @@ MonoBehaviour:
     english: "If you tired of tapping button you can hire guard"
     ukrainian: "\u042f\u043a\u0449\u043e \u0432\u0442\u043e\u043c\u0438\u0432\u0441\u044f \u0442\u0438\u0441\u043d\u0443\u0442\u0438 \u043a\u043d\u043e\u043f\u043a\u0443 \u2014 \u043d\u0430\u0439\u043c\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f"
     spanish: "Si te cansas de pulsar el bot\u00f3n, contrata a un guardia"
+    sceneText: 
+  - key: tutorial_intro
+    english: "Welcome, warden! This is your prison. Prisoners here work and earn money for you."
+    ukrainian: "\u0412\u0456\u0442\u0430\u0454\u043c\u043e, \u043d\u0430\u0447\u0430\u043b\u044c\u043d\u0438\u043a\u0443! \u0426\u0435 \u0432\u0430\u0448\u0430 \u0432'\u044f\u0437\u043d\u0438\u0446\u044f. \u0417\u0435\u043a\u0438 \u0442\u0443\u0442 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c \u0456 \u0437\u0430\u0440\u043e\u0431\u043b\u044f\u044e\u0442\u044c \u0434\u043b\u044f \u0432\u0430\u0441 \u0433\u0440\u043e\u0448\u0456."
+    spanish: "\u00a1Bienvenido, alcaide! Esta es tu prisi\u00f3n. Aqu\u00ed los presos trabajan y ganan dinero para ti."
+    sceneText: 
+  - key: tutorial_tap
+    english: "Tap to continue"
+    ukrainian: "\u0422\u043e\u0440\u043a\u043d\u0456\u0442\u044c\u0441\u044f, \u0449\u043e\u0431 \u043f\u0440\u043e\u0434\u043e\u0432\u0436\u0438\u0442\u0438"
+    spanish: "Toca para continuar"
+    sceneText: 
+  - key: tutorial_run
+    english: "Tap the button to send the prisoner to work"
+    ukrainian: "\u041d\u0430\u0442\u0438\u0441\u043d\u0456\u0442\u044c \u043a\u043d\u043e\u043f\u043a\u0443, \u0449\u043e\u0431 \u0432\u0456\u0434\u043f\u0440\u0430\u0432\u0438\u0442\u0438 \u0437\u0435\u043a\u0430 \u043d\u0430 \u0440\u043e\u0431\u043e\u0442\u0443"
+    spanish: "Pulsa el bot\u00f3n para enviar al preso a trabajar"
+    sceneText: 
+  - key: tutorial_line_wait
+    english: "The prisoner chops wood and carries it to the storage \u2014 that is your income. Keep sending him and save up for a new line: {0} / {1} $"
+    ukrainian: "\u0417\u0435\u043a \u0440\u0443\u0431\u0430\u0454 \u0434\u0440\u043e\u0432\u0430 \u0439 \u043d\u0435\u0441\u0435 \u0457\u0445 \u043d\u0430 \u0441\u043a\u043b\u0430\u0434 \u2014 \u0446\u0435 \u0432\u0430\u0448 \u0434\u043e\u0445\u0456\u0434. \u0412\u0456\u0434\u043f\u0440\u0430\u0432\u043b\u044f\u0439\u0442\u0435 \u0439\u043e\u0433\u043e \u0434\u0430\u043b\u0456 \u0439 \u043d\u0430\u0437\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043d\u0430 \u043d\u043e\u0432\u0443 \u043b\u0456\u043d\u0456\u044e: {0} / {1} $"
+    spanish: "El preso corta le\u00f1a y la lleva al almac\u00e9n: ese es tu ingreso. Sigue envi\u00e1ndolo y ahorra para una nueva l\u00ednea: {0} / {1} $"
+    sceneText: 
+  - key: tutorial_line_buy
+    english: "Enough money! Buy a new line \u2014 one more prisoner will work for you"
+    ukrainian: "\u0413\u0440\u043e\u0448\u0435\u0439 \u0432\u0438\u0441\u0442\u0430\u0447\u0430\u0454! \u041a\u0443\u043f\u0456\u0442\u044c \u043d\u043e\u0432\u0443 \u043b\u0456\u043d\u0456\u044e \u2014 \u043d\u0430 \u0432\u0430\u0441 \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438\u043c\u0435 \u0449\u0435 \u043e\u0434\u0438\u043d \u0437\u0435\u043a"
+    spanish: "\u00a1Ya tienes suficiente! Compra una nueva l\u00ednea: otro preso trabajar\u00e1 para ti"
+    sceneText: 
+  - key: tutorial_upgrade_wait
+    english: "Prisoners can be upgraded. Save up for the first upgrade: {0} / {1} $"
+    ukrainian: "\u0417\u0435\u043a\u0456\u0432 \u043c\u043e\u0436\u043d\u0430 \u043f\u043e\u043a\u0440\u0430\u0449\u0443\u0432\u0430\u0442\u0438. \u041d\u0430\u0437\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043d\u0430 \u043f\u0435\u0440\u0448\u0435 \u043f\u043e\u043a\u0440\u0430\u0449\u0435\u043d\u043d\u044f: {0} / {1} $"
+    spanish: "Los presos se pueden mejorar. Ahorra para la primera mejora: {0} / {1} $"
+    sceneText: 
+  - key: tutorial_upgrade
+    english: "Tap a prisoner and upgrade him \u2014 he will walk faster and carry more wood"
+    ukrainian: "\u0422\u043e\u0440\u043a\u043d\u0456\u0442\u044c\u0441\u044f \u0437\u0435\u043a\u0430 \u0439 \u043f\u043e\u043a\u0440\u0430\u0449\u0442\u0435 \u0439\u043e\u0433\u043e \u2014 \u0432\u0456\u043d \u0445\u043e\u0434\u0438\u0442\u0438\u043c\u0435 \u0448\u0432\u0438\u0434\u0448\u0435 \u0439 \u043d\u043e\u0441\u0438\u0442\u0438\u043c\u0435 \u0431\u0456\u043b\u044c\u0448\u0435 \u0434\u0440\u043e\u0432"
+    spanish: "Toca a un preso y mej\u00f3ralo: caminar\u00e1 m\u00e1s r\u00e1pido y cargar\u00e1 m\u00e1s le\u00f1a"
+    sceneText: 
+  - key: tutorial_escape
+    english: "Oh no! The prisoner you have just upgraded is escaping!"
+    ukrainian: "\u041e \u043d\u0456! \u0417\u0435\u043a, \u044f\u043a\u043e\u0433\u043e \u0432\u0438 \u0449\u043e\u0439\u043d\u043e \u043f\u043e\u043a\u0440\u0430\u0449\u0438\u043b\u0438, \u0442\u0456\u043a\u0430\u0454!"
+    spanish: "\u00a1Oh, no! \u00a1El preso que acabas de mejorar se escapa!"
+    sceneText: 
+  - key: tutorial_escape_info
+    english: "Prisoners escape from time to time. A newcomer takes the place of the runaway \u2014 at level 1, so the upgrade is lost. A guard makes escapes rarer."
+    ukrainian: "\u0417\u0435\u043a\u0438 \u0447\u0430\u0441 \u0432\u0456\u0434 \u0447\u0430\u0441\u0443 \u0442\u0456\u043a\u0430\u044e\u0442\u044c. \u041d\u0430 \u043c\u0456\u0441\u0446\u0435 \u0432\u0442\u0456\u043a\u0430\u0447\u0430 \u043f\u0440\u0438\u0432\u043e\u0434\u044f\u0442\u044c \u043d\u043e\u0432\u0430\u0447\u043a\u0430 \u2014 \u043f\u0435\u0440\u0448\u043e\u0433\u043e \u0440\u0456\u0432\u043d\u044f, \u0442\u043e\u0436 \u043f\u043e\u043a\u0440\u0430\u0449\u0435\u043d\u043d\u044f \u0432\u0442\u0440\u0430\u0447\u0435\u043d\u043e. \u0417 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0435\u043c \u0432\u0442\u0435\u0447 \u0441\u0442\u0430\u0454 \u043c\u0435\u043d\u0448\u0435."
+    spanish: "Los presos escapan de vez en cuando. Un novato ocupa el lugar del fugitivo, con nivel 1, as\u00ed que la mejora se pierde. Con un guardia hay menos fugas."
+    sceneText: 
+  - key: tutorial_guard_wait
+    english: "Tired of tapping? A guard makes prisoners work on their own. Save up to hire one: {0} / {1} $"
+    ukrainian: "\u0412\u0442\u043e\u043c\u0438\u043b\u0438\u0441\u044f \u0442\u0438\u0441\u043d\u0443\u0442\u0438? \u0417 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0435\u043c \u0437\u0435\u043a\u0438 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c \u0441\u0430\u043c\u0456. \u041d\u0430\u0437\u0431\u0438\u0440\u0430\u0439\u0442\u0435 \u043d\u0430 \u043d\u0430\u0439\u043c: {0} / {1} $"
+    spanish: "\u00bfCansado de pulsar? Con un guardia los presos trabajan solos. Ahorra para contratarlo: {0} / {1} $"
+    sceneText: 
+  - key: tutorial_guard_hire
+    english: "Hire a guard \u2014 prisoners will work without you, and fewer of them will escape"
+    ukrainian: "\u041d\u0430\u0439\u043c\u0456\u0442\u044c \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f \u2014 \u0437\u0435\u043a\u0438 \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438\u043c\u0443\u0442\u044c \u0431\u0435\u0437 \u0432\u0430\u0441, \u0456 \u0442\u0456\u043a\u0430\u0442\u0438\u043c\u0443\u0442\u044c \u0440\u0456\u0434\u0448\u0435"
+    spanish: "Contrata a un guardia: los presos trabajar\u00e1n sin ti y escapar\u00e1n menos"
+    sceneText: 
+  - key: tutorial_outro
+    english: "Well done! A guarded workshop earns money even while you are away. Upgrade guards, open new workshops with the arrows and buy new prisons on the map. Good luck!"
+    ukrainian: "\u0427\u0443\u0434\u043e\u0432\u043e! \u0426\u0435\u0445 \u0437 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0435\u043c \u0437\u0430\u0440\u043e\u0431\u043b\u044f\u0454, \u043d\u0430\u0432\u0456\u0442\u044c \u043a\u043e\u043b\u0438 \u0432\u0430\u0441 \u043d\u0435\u043c\u0430\u0454 \u0432 \u0433\u0440\u0456. \u041f\u043e\u043a\u0440\u0430\u0449\u0443\u0439\u0442\u0435 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432, \u0432\u0456\u0434\u043a\u0440\u0438\u0432\u0430\u0439\u0442\u0435 \u043d\u043e\u0432\u0456 \u0446\u0435\u0445\u0438 \u0441\u0442\u0440\u0456\u043b\u043a\u0430\u043c\u0438 \u0439 \u043a\u0443\u043f\u0443\u0439\u0442\u0435 \u043d\u043e\u0432\u0456 \u0432'\u044f\u0437\u043d\u0438\u0446\u0456 \u043d\u0430 \u043a\u0430\u0440\u0442\u0456. \u0423\u0441\u043f\u0456\u0445\u0456\u0432!"
+    spanish: "\u00a1Bien hecho! Un taller con guardia gana dinero incluso cuando no est\u00e1s. Mejora a los guardias, abre nuevos talleres con las flechas y compra nuevas prisiones en el mapa. \u00a1Suerte!"
     sceneText: 
   - key: zek_level_short
     english: "Lv. {0}"

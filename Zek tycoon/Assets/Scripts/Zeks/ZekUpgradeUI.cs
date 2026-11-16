@@ -9,6 +9,10 @@ public class ZekUpgradeUI : MonoBehaviour
     /// <summary>База рівнів зеків поточної сцени (потрібна для відновлення збереження).</summary>
     public static ZekLevelsData Database => Instance != null ? Instance.database : null;
 
+    /// <summary>Чи відкрита зараз панель покращення зека.</summary>
+    public static bool IsOpen =>
+        Instance != null && Instance.panelUpgradePrisoners != null && Instance.panelUpgradePrisoners.activeInHierarchy;
+
     [Header("Головний об'єкт панелі")]
     public GameObject panelUpgradePrisoners;
 

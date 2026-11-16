@@ -11,8 +11,16 @@ public class Workshop : MonoBehaviour
     [Tooltip("Фон цеху, який перефарбовує PrisonConfigurator. Якщо порожньо — шукається дочірній об'єкт Background.")]
     [SerializeField] private SpriteRenderer backgroundRenderer;
 
+    [Header("First Conveyor")]
+    [Tooltip("Префаб конвеєра. Перший конвеєр цеху створюється з нього під час запуску. Якщо порожньо — береться з ConveyorManager.")]
+    [SerializeField] private GameObject conveyorPrefab;
+    [Tooltip("Де в цеху стоїть перший конвеєр (локальні координати цеху)")]
+    [SerializeField] private Vector3 firstConveyorLocalPosition = new Vector3(0f, -4.012009f, 0f);
+
     public bool IsUnlocked { get; private set; } = false;
     public double WorkshopCost => workshopCost * PrisonConfigurator.CostMultiplier;
+    /// <summary>Ціна цеху без множника в'язниці (для порівняння цехів між собою).</summary>
+    public double BaseCost => workshopCost;
 
     public GuardController AssignedGuard { get; private set; }
 
@@ -37,12 +45,57 @@ public class Workshop : MonoBehaviour
         }
     }
 
+    /// <summary>Задає номер і ціну цеху (WorkshopManager бере їх із даних в'язниці).</summary>
+    public void Configure(int index, double cost)
+    {
+        workshopIndex = index;
+        workshopCost = cost;
+    }
+
     private void Awake()
     {
-        EnsureConveyors();
+        // Цех, скопійований з іншого цеху, отримує і його список конвеєрів — збираємо свій наново
+        conveyors.Clear();
+
+        if (!SpawnFirstConveyor()) EnsureConveyors(); // без префаба працюємо з тим, що стоїть у сцені
 
         foreach (var c in GetComponentsInChildren<Conveyor>(true))
             RegisterConveyor(c);
+    }
+
+    // Перший конвеєр цеху створюється з того ж префаба, що й куплені, — тому всі лінії однакові.
+    // Якщо в сцені / префабі цеху ще стоїть конвеєр, розставлений вручну, він прибирається.
+    private bool SpawnFirstConveyor()
+    {
+        GameObject prefab = conveyorPrefab;
+        if (prefab == null)
+        {
+            ConveyorManager manager = FindAnyObjectByType<ConveyorManager>();
+            if (manager != null) prefab = manager.conveyorPrefab;
+        }
+        if (prefab == null)
+        {
+            Debug.LogWarning($"[Workshop] {name}: не задано conveyorPrefab — перший конвеєр береться зі сцени");
+            return false;
+        }
+
+        foreach (var storage in GetComponentsInChildren<ConveyorStorage>(true))
+        {
+            Transform line = storage.transform.parent;
+            if (line == null || line == transform) continue;
+
+            // Знищення відбудеться наприкінці кадру, тому одразу від'єднуємо лінію від цеху
+            line.gameObject.SetActive(false);
+            line.SetParent(null);
+            Destroy(line.gameObject);
+        }
+
+        GameObject first = Instantiate(prefab, transform);
+        first.name = prefab.name;
+        first.transform.localPosition = firstConveyorLocalPosition;
+        first.transform.localRotation = Quaternion.identity;
+        LocalizationManager.Localize(first);
+        return true;
     }
 
     // У кожного складу має бути свій конвеєр. Якщо в сцені на лінію забули повісити скрипт Conveyor —
@@ -64,17 +117,27 @@ public class Workshop : MonoBehaviour
     {
         if (conveyor == null || conveyors.Contains(conveyor)) return;
         conveyors.Add(conveyor);
+        conveyor.gameObject.SetActive(IsUnlocked);
         if (HasGuard) conveyor.SetAutomated(true);
     }
 
     public void UnlockWorkshop()
     {
         IsUnlocked = true;
+        SetConveyorsVisible(true);
     }
 
     public void LockWorkshop()
     {
         IsUnlocked = false;
+        SetConveyorsVisible(false);
+    }
+
+    // Поки цех не куплено, його конвеєрів (із зеком, деревом і складом) на сцені не видно
+    private void SetConveyorsVisible(bool visible)
+    {
+        foreach (var c in conveyors)
+            if (c != null && c.gameObject.activeSelf != visible) c.gameObject.SetActive(visible);
     }
 
     public void SetGuard(GuardController guard)

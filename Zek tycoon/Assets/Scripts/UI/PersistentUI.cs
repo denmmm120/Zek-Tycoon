@@ -41,7 +41,9 @@ public class PersistentUI : MonoBehaviour
 
     private static void OpenSettings()
     {
-        if (SettingsUI.Instance != null) SettingsUI.Instance.OpenSettings();
+        // У сценах без власного SettingsUI (карта) відкривається запасна панель, що живе між сценами
+        SettingsUI settings = SettingsUI.Current;
+        if (settings != null) settings.OpenSettings();
     }
 
     /// <summary>Показує / ховає кнопку переходу на карту (ховається, поки відкриті налаштування).</summary>

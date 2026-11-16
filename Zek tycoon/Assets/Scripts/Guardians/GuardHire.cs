@@ -9,6 +9,10 @@ public class GuardHire : MonoBehaviour
     [SerializeField] private GuardDataSO[] availableGuardDatas;
     [SerializeField] private GuardController guardPrefab;
 
+    [Header("Hire Price")]
+    [Tooltip("У скільки разів дорожчає найм за кожного вже найнятого охоронця в цій в'язниці")]
+    [SerializeField, Min(1f)] private float hireCostGrowth = 1.5f;
+
     // Охоронець, якого пропонують у кожному цеху. Обирається заздалегідь, щоб гравець бачив ціну до покупки.
     private readonly Dictionary<Workshop, GuardDataSO> candidates = new Dictionary<Workshop, GuardDataSO>();
 
@@ -60,7 +64,18 @@ public class GuardHire : MonoBehaviour
     public double GetHireCost(Workshop workshop)
     {
         GuardDataSO candidate = GetCandidate(workshop);
-        return candidate != null ? candidate.GetLevelData(0).upgradeCost * PrisonConfigurator.CostMultiplier : 0;
+        if (candidate == null) return 0;
+
+        double cost = candidate.GetLevelData(0).upgradeCost * PrisonConfigurator.CostMultiplier;
+
+        // Кожен наступний охоронець дорожчий, а в дорожчому цеху охоронець коштує більше
+        WorkshopManager manager = WorkshopManager.Instance;
+        if (manager != null)
+        {
+            cost *= System.Math.Pow(Mathf.Max(1f, hireCostGrowth), manager.CountGuards());
+            cost *= manager.GetWorkshopCostFactor(workshop);
+        }
+        return System.Math.Round(cost);
     }
 
     public bool TryHireGuard(Workshop workshop, Transform spawnPoint)

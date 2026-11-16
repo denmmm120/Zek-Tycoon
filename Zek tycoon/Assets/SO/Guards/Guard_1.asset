@@ -27,7 +27,7 @@ MonoBehaviour:
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 200
     escapeChance: 0.15
-    prisonerSpeedMultiplier: 1.1
+    prisonerSpeedMultiplier: 10
   - levelNumber: 3
     uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
