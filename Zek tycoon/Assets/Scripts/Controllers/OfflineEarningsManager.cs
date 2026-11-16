@@ -1,13 +1,13 @@
 using System;
-using System.Collections;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
 
 /// <summary>
-/// Нараховує дохід за час, коли гравця не було в грі:
-///  - після запуску гри (від часу останнього збереження),
-///  - після повернення з фону на телефоні.
+/// Видає дохід, який в'язниця накопичила без гравця:
+///  - коли гравець заходить у в'язницю (після іншої в'язниці, карти або запуску гри) — викликає WorkshopManager,
+///  - після повернення з фону на телефоні — для поточної в'язниці.
+/// Заробляють лише цехи з охоронцем.
 /// </summary>
 public class OfflineEarningsManager : MonoBehaviour
 {
@@ -51,15 +51,10 @@ public class OfflineEarningsManager : MonoBehaviour
         PlayerPrefs.DeleteKey(LEGACY_EXIT_KEY);
     }
 
-    private IEnumerator Start()
+    /// <summary>Нарахувати дохід в'язниці за час, поки гравця в ній не було.</summary>
+    public void AddAwayEarnings(TimeSpan timeAway, double incomePerSecond)
     {
-        // Чекаємо, поки EconomyManager завантажить баланс
-        yield return null;
-
-        if (SaveSystem.Instance != null && SaveSystem.Instance.PreviousSessionExitUtc.HasValue)
-        {
-            ProcessTimeAway(DateTime.UtcNow - SaveSystem.Instance.PreviousSessionExitUtc.Value);
-        }
+        ProcessTimeAway(timeAway, incomePerSecond);
     }
 
     private void OnApplicationPause(bool paused)
@@ -70,7 +65,9 @@ public class OfflineEarningsManager : MonoBehaviour
         }
         else if (pausedAtUtc.HasValue)
         {
-            ProcessTimeAway(DateTime.UtcNow - pausedAtUtc.Value);
+            // Інші в'язниці рахують свій час самі (за часом останнього візиту)
+            double income = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
+            ProcessTimeAway(DateTime.UtcNow - pausedAtUtc.Value, income);
             pausedAtUtc = null;
         }
     }
@@ -83,23 +80,24 @@ public class OfflineEarningsManager : MonoBehaviour
         ClosePanel();
     }
 
-    private void ProcessTimeAway(TimeSpan timeAway)
+    private void ProcessTimeAway(TimeSpan timeAway, double incomePerSecond)
     {
-        if (EconomyManager.Instance == null) return;
+        if (EconomyManager.Instance == null || incomePerSecond <= 0) return;
 
         double seconds = timeAway.TotalSeconds;
-        if (seconds < minSecondsAway) return; // захищає також від переведеного назад годинника
+        if (seconds <= 0) return; // годинник перевели назад
 
         double cappedSeconds = Math.Min(seconds, maxOfflineHours * 3600.0);
-        double earned = cappedSeconds * EconomyManager.Instance.GetOfflineIncomePerSecond() * offlineEarningsMultiplier;
+        double earned = cappedSeconds * incomePerSecond * offlineEarningsMultiplier;
         if (earned <= 0) return;
 
         pendingEarnings += earned;
 
-        if (panelObject != null)
+        // Вікно показуємо лише після довгої відсутності; дрібні суми (або якщо панелі в сцені немає) видаємо одразу
+        if (panelObject != null && seconds >= minSecondsAway)
             Show(pendingEarnings, timeAway);
         else
-            Collect(1); // панелі в цій сцені немає — просто нараховуємо
+            Collect(1);
     }
 
     public void Show(double earnings, TimeSpan timeAway)

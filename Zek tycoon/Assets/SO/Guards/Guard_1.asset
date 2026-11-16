@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Guard_1
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
   guardName: Angella
+  spawnWeight: 67
   animatorController: {fileID: 22100000, guid: 11de0f2a0e3d12548b54663eb83d7476, type: 2}
   levels:
   - levelNumber: 1

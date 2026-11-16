@@ -27,6 +27,10 @@ public class GuardDataSO : ScriptableObject
 {
     [Header("General Info")]
     public string guardName;
+
+    [Header("Hiring")]
+    [Tooltip("Вага появи під час найму. Шанс = вага / сума ваг усіх охоронців (наприклад, 67 і 33 дають 67% і 33%).")]
+    [Min(0f)] public float spawnWeight = 1f;
     
     [Header("Animation")]
     public RuntimeAnimatorController animatorController;

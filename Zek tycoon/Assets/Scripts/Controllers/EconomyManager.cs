@@ -1,6 +1,5 @@
 using System;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using TMPro;
 
 public class EconomyManager : MonoBehaviour
@@ -25,12 +24,6 @@ public class EconomyManager : MonoBehaviour
     /// <summary>Множник доходу поточної в'язниці (з PrisonDataSO).</summary>
     public float IncomeMultiplier { get; private set; } = 1.0f;
 
-    /// <summary>
-    /// Дохід за секунду від в'язниць, у яких гравця зараз немає.
-    /// У поточній в'язниці гроші дають лише самі зеки, коли приносять дрова на склад.
-    /// </summary>
-    public double AwayIncomePerSecond { get; private set; }
-
     public event Action OnBalanceChanged;
 
     private float uiTimer;
@@ -48,43 +41,15 @@ public class EconomyManager : MonoBehaviour
         }
     }
 
-    private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
-    private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
-
-    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (Instance == this) RecalculateAwayIncome();
-    }
-
     private void Start()
     {
         InitializeEconomy();
     }
 
-    /// <summary>
-    /// Рахує, скільки монет за секунду заробляють зеки в інших в'язницях.
-    /// Дохід кожного зека (місткість, швидкість, час рубки, шанс втечі) рахується в ZekWorker.EstimateIncomePerSecond
-    /// і зберігається разом із в'язницею, коли гравець виходить із неї. Самі працюють лише цехи з охоронцем.
-    /// </summary>
-    public void RecalculateAwayIncome()
-    {
-        AwayIncomePerSecond = 0;
-        if (SaveSystem.Instance == null || SaveSystem.Instance.Data == null) return;
-
-        string currentScene = SceneManager.GetActiveScene().name;
-        foreach (var prison in SaveSystem.Instance.Data.prisons)
-        {
-            if (prison != null && prison.sceneName != currentScene)
-                AwayIncomePerSecond += prison.automatedIncomePerSecond;
-        }
-    }
-
     private void Update()
     {
-        if (AwayIncomePerSecond > 0)
-        {
-            AddMoney(AwayIncomePerSecond * Time.deltaTime);
-        }
+        // У поточній в'язниці гроші дають лише зеки, коли приносять дрова на склад.
+        // Інші в'язниці накопичують дохід, і гравець отримує його, коли заходить у них (WorkshopManager).
 
         // Оновлюємо текст не щокадру, а кілька разів на секунду — менше сміття для GC на телефоні
         uiTimer += Time.unscaledDeltaTime;
@@ -95,8 +60,35 @@ public class EconomyManager : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Рахує всіх зеків гравця: у поточній в'язниці — зі сцени, в інших — зі збереження.
+    /// Зеки в ще не куплених цехах не враховуються.
+    /// </summary>
+    private void RecountPrisoners()
+    {
+        if (SaveSystem.Instance == null || SaveSystem.Instance.Data == null) return;
+
+        int total = 0;
+        string currentScene = null;
+        if (WorkshopManager.Instance != null)
+        {
+            currentScene = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            total += WorkshopManager.Instance.CountPrisoners();
+        }
+
+        foreach (var prison in SaveSystem.Instance.Data.prisons)
+        {
+            if (prison == null || prison.workshops == null || prison.sceneName == currentScene) continue;
+            foreach (var workshop in prison.workshops)
+                if (workshop != null && workshop.isUnlocked && workshop.conveyors != null) total += workshop.conveyors.Count;
+        }
+
+        totalPrisoners = total;
+    }
+
     private void RefreshUI()
     {
+        RecountPrisoners();
         if (tMoney != null) tMoney.text = NumberFormatter.Format(money);
         if (tGems != null) tGems.text = NumberFormatter.Format(gems);
         if (tPrisoners != null) tPrisoners.text = NumberFormatter.Format(totalPrisoners);
@@ -105,12 +97,6 @@ public class EconomyManager : MonoBehaviour
     public void SetIncomeMultiplier(float multiplier)
     {
         IncomeMultiplier = multiplier > 0 ? multiplier : 1f;
-    }
-
-    /// <summary>Офлайн-дохід за секунду: цехи з охоронцями в усіх в'язницях.</summary>
-    public double GetOfflineIncomePerSecond()
-    {
-        return SaveSystem.Instance != null ? SaveSystem.Instance.Data.GetTotalAutomatedIncome() : 0;
     }
 
     public void InitializeEconomy()
@@ -127,12 +113,11 @@ public class EconomyManager : MonoBehaviour
             totalPrisoners = data.totalPrisoners;
         }
 
-        RecalculateAwayIncome();
         OnBalanceChanged?.Invoke();
         RefreshUI();
     }
 
-    // Дрібні зміни (дохід з інших в'язниць, продаж дров) — збережуться автозбереженням.
+    // Дрібні зміни (продаж дров) — збережуться автозбереженням.
     private void MarkDirty()
     {
         if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();

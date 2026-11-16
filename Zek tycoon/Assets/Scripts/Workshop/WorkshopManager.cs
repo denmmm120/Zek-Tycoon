@@ -1,4 +1,7 @@
+using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -29,6 +32,10 @@ public class WorkshopManager : MonoBehaviour
     private int currentIndex = 0;
 
     private bool HasWorkshops => workshops != null && workshops.Length > 0;
+
+    /// <summary>Цех, на який зараз дивиться гравець.</summary>
+    public Workshop CurrentWorkshop =>
+        HasWorkshops && currentIndex >= 0 && currentIndex < workshops.Length ? workshops[currentIndex] : null;
 
     private void Awake()
     {
@@ -108,6 +115,9 @@ public class WorkshopManager : MonoBehaviour
     {
         if (!HasWorkshops || currentIndex < 0 || currentIndex >= workshops.Length) return;
 
+        // Кнопка купівлі конвеєра переїжджає до поточного цеху
+        if (ConveyorManager.Instance != null) ConveyorManager.Instance.Refresh();
+
         if (leftArrowButton != null) leftArrowButton.interactable = currentIndex > 0;
         if (rightArrowButton != null) rightArrowButton.interactable = currentIndex < workshops.Length - 1;
         if (workshopTitleText != null) workshopTitleText.text = LocalizationManager.Get("ui_workshop_index", currentIndex + 1, workshops.Length);
@@ -133,6 +143,7 @@ public class WorkshopManager : MonoBehaviour
         if (prison != null && prison.workshops != null && prison.workshops.Count > 0)
         {
             RestoreFromSave(prison);
+            StartCoroutine(GiveAwayEarnings(prison));
         }
         else
         {
@@ -143,11 +154,57 @@ public class WorkshopManager : MonoBehaviour
         RefreshGuardSlots();
     }
 
+    // Поки гравця не було в цій в'язниці, її цехи з охоронцем накопичували гроші — видаємо їх при вході
+    private IEnumerator GiveAwayEarnings(PrisonSaveData prison)
+    {
+        double income = prison.automatedIncomePerSecond;
+        if (income <= 0) yield break;
+
+        // Для старих збережень без часу візиту беремо час виходу з гри
+        DateTime? lastVisit = null;
+        if (!string.IsNullOrEmpty(prison.lastVisitTime) &&
+            DateTime.TryParse(prison.lastVisitTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime parsed))
+            lastVisit = parsed.ToUniversalTime();
+        else if (SaveSystem.Instance != null)
+            lastVisit = SaveSystem.Instance.PreviousSessionExitUtc;
+
+        if (!lastVisit.HasValue) yield break;
+        TimeSpan timeAway = DateTime.UtcNow - lastVisit.Value;
+
+        // Чекаємо кадр, щоб EconomyManager встиг завантажити баланс
+        yield return null;
+
+        if (OfflineEarningsManager.Instance != null)
+            OfflineEarningsManager.Instance.AddAwayEarnings(timeAway, income);
+    }
+
+    /// <summary>Скільки грошей на секунду приносять цехи з охоронцем у цій в'язниці.</summary>
+    public double GetAutomatedIncomePerSecond()
+    {
+        double total = 0;
+        if (HasWorkshops)
+            foreach (var workshop in workshops)
+                if (workshop != null) total += workshop.EstimateAutomatedIncomePerSecond();
+        return total;
+    }
+
+    /// <summary>Скільки зеків працює у відкритих цехах цієї в'язниці.</summary>
+    public int CountPrisoners()
+    {
+        int total = 0;
+        if (!HasWorkshops) return total;
+
+        foreach (var workshop in workshops)
+        {
+            if (workshop == null || !workshop.IsUnlocked) continue;
+            foreach (var conveyor in workshop.conveyors)
+                if (conveyor != null && conveyor.worker != null) total++;
+        }
+        return total;
+    }
+
     private void RestoreFromSave(PrisonSaveData prison)
     {
-        // 1. Спершу куплені конвеєри — щоб потім відновити рівні їхніх зеків
-        if (ConveyorManager.Instance != null) ConveyorManager.Instance.RestoreBought(prison.boughtConveyors);
-
         ZekLevelsData zekDatabase = ZekUpgradeUI.Database;
 
         foreach (var wData in prison.workshops)
@@ -156,9 +213,15 @@ public class WorkshopManager : MonoBehaviour
             Workshop workshop = workshops[wData.workshopIndex];
             if (workshop == null) continue;
 
-            // 2. Відкритий / закритий
+            // 1. Відкритий / закритий
             if (wData.isUnlocked) workshop.UnlockWorkshop();
             else workshop.LockWorkshop();
+
+            // 2. Куплені конвеєри — до рівнів, щоб потім відновити рівні їхніх зеків.
+            //    У старих збереженнях кількість була одна на в'язницю і стосувалась першого цеху.
+            int bought = wData.boughtConveyors;
+            if (bought == 0 && wData.workshopIndex == 0) bought = prison.boughtConveyors;
+            if (bought > 0 && ConveyorManager.Instance != null) ConveyorManager.Instance.RestoreBought(workshop, bought);
 
             // 3. Рівні зеків
             if (wData.conveyors != null)
@@ -209,7 +272,7 @@ public class WorkshopManager : MonoBehaviour
         var prison = new PrisonSaveData
         {
             sceneName = SceneName,
-            boughtConveyors = ConveyorManager.Instance != null ? ConveyorManager.Instance.BoughtCount : 0
+            lastVisitTime = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)
         };
 
         for (int i = 0; i < workshops.Length; i++)
@@ -221,6 +284,7 @@ public class WorkshopManager : MonoBehaviour
             {
                 workshopIndex = i,
                 isUnlocked = workshop.IsUnlocked,
+                boughtConveyors = ConveyorManager.Instance != null ? ConveyorManager.Instance.GetBought(workshop) : 0,
                 hasGuard = workshop.HasGuard,
                 guardLevel = workshop.HasGuard ? workshop.AssignedGuard.CurrentLevelIndex : 0,
                 guardId = workshop.HasGuard && workshop.AssignedGuard.Data != null ? workshop.AssignedGuard.Data.name : string.Empty

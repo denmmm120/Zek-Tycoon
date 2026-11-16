@@ -85,6 +85,7 @@ public class LocalizationManager : MonoBehaviour
                 byKey[entry.key] = entry;
                 AddTextLookup(entry.english, entry);
                 AddTextLookup(entry.ukrainian, entry);
+                AddTextLookup(entry.spanish, entry);
                 AddTextLookup(entry.sceneText, entry);
             }
         }
@@ -108,10 +109,26 @@ public class LocalizationManager : MonoBehaviour
         }
 
         // Перший запуск: беремо мову телефону
-        return Application.systemLanguage == SystemLanguage.Ukrainian ? GameLanguage.Ukrainian : GameLanguage.English;
+        switch (Application.systemLanguage)
+        {
+            case SystemLanguage.Ukrainian: return GameLanguage.Ukrainian;
+            case SystemLanguage.Spanish: return GameLanguage.Spanish;
+            default: return GameLanguage.English;
+        }
     }
 
     // ---------- Мова ----------
+
+    /// <summary>Назва мови її ж мовою — для списку вибору в налаштуваннях.</summary>
+    public static string GetLanguageName(GameLanguage language)
+    {
+        switch (language)
+        {
+            case GameLanguage.Ukrainian: return "Українська";
+            case GameLanguage.Spanish: return "Español";
+            default: return "English";
+        }
+    }
 
     public static void SetLanguage(GameLanguage language)
     {

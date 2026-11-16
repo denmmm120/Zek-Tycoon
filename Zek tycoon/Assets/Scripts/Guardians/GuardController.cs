@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -21,6 +22,15 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
     public GuardLevelData NextLevel => CanUpgrade ? Data.GetLevelData(CurrentLevelIndex + 1) : CurrentLevel;
 
     private Coroutine shootRoutine;
+    private TextMeshPro levelLabel;
+
+    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshLevelLabel;
+    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshLevelLabel;
+
+    private void RefreshLevelLabel()
+    {
+        LevelLabel.SetLevel(levelLabel, CurrentLevelIndex + 1);
+    }
 
     private void Awake()
     {
@@ -71,6 +81,9 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
         {
             spriteRenderer.sprite = CurrentLevel.worldSprite;
         }
+
+        if (levelLabel == null) levelLabel = LevelLabel.Create(transform, spriteRenderer);
+        RefreshLevelLabel();
     }
     private void OnDestroy()
     {
