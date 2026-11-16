@@ -16,6 +16,8 @@ public class SaveSystem : MonoBehaviour
     public static SaveSystem Instance { get; private set; }
 
     public const string FirstPrisonScene = "Prison_1";
+    /// <summary>Сцена-завантажувач із глобальними менеджерами (перша в Build Settings).</summary>
+    public const string BootScene = "Boot";
     private const string SAVE_FILE = "savegame.json";
 
     [SerializeField] private float autosaveInterval = 5f;
@@ -97,7 +99,11 @@ public class SaveSystem : MonoBehaviour
         if (WorkshopManager.Instance != null)
         {
             PrisonSaveData prison = WorkshopManager.Instance.GetPrisonSaveData();
-            if (prison != null) Data.SetPrison(prison);
+            if (prison != null)
+            {
+                Data.SetPrison(prison);
+                Data.lastPrisonScene = prison.sceneName; // на карті не змінюється — запам'ятовуємо саме в'язницю
+            }
         }
 
         Data.version = SaveData.CurrentVersion;

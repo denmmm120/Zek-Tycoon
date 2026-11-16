@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>Верхня панель, яка живе між сценами.</summary>
@@ -34,9 +35,22 @@ public class PersistentUI : MonoBehaviour
         if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
     }
 
+    private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+    private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+    }
+
+    // Панель малюється через камеру сцени. Камера в кожній сцені своя, тому після переходу підключаємо нову.
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        Canvas canvas = GetComponent<Canvas>();
+        if (canvas == null || canvas.renderMode != RenderMode.ScreenSpaceCamera) return;
+
+        Camera cam = Camera.main;
+        if (cam != null) canvas.worldCamera = cam;
     }
 
     private static void OpenSettings()

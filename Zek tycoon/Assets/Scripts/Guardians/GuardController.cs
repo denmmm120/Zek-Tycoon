@@ -57,6 +57,7 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
             if (animator != null) {
                 animator.SetTrigger("Shoot");
             }
+            Sfx.PlayShot(transform.position);
         }
     }
     public void OnPointerClick(PointerEventData eventData)

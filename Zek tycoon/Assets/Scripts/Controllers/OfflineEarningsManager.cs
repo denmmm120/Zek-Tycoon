@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using TMPro;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
@@ -14,6 +15,8 @@ public class OfflineEarningsManager : MonoBehaviour
     public static OfflineEarningsManager Instance { get; private set; }
 
     private const string LEGACY_EXIT_KEY = "LastExitTime";
+    private const string PANEL_NAME = "PanelOfflineEarning";
+    private const string WELCOME_TEXT_NAME = "WelcomeText";
 
     [Header("Settings")]
     [SerializeField] private float maxOfflineHours = 2f;
@@ -42,13 +45,71 @@ public class OfflineEarningsManager : MonoBehaviour
         Instance = this;
 
         if (panelObject != null) panelObject.SetActive(false);
-
-        if (collectButton != null) collectButton.onClick.AddListener(OnCollectNormal);
-        if (doubleAdButton != null) doubleAdButton.onClick.AddListener(OnDoubleWithAd);
-        if (doubleGemsButton != null) doubleGemsButton.onClick.AddListener(OnDoubleWithGems);
+        HookButtons();
 
         // Старий ключ більше не використовується — час виходу тепер у файлі збереження
         PlayerPrefs.DeleteKey(LEGACY_EXIT_KEY);
+    }
+
+    private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
+    private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => BindSceneUI();
+
+    // Менеджер живе між сценами, а вікно «Поки вас не було» у кожній в'язниці своє.
+    // Тому після зміни сцени шукаємо вікно поточної сцени за назвами об'єктів.
+    private void BindSceneUI()
+    {
+        if (panelObject != null) return; // вікно поточної сцени вже підключене
+
+        GameObject panel = null;
+        foreach (RectTransform rect in FindObjectsByType<RectTransform>(FindObjectsInactive.Include))
+        {
+            if (rect.name != PANEL_NAME) continue;
+            panel = rect.gameObject;
+            break;
+        }
+        if (panel == null) return; // у цій сцені вікна немає (карта) — дохід видається без нього
+
+        panelObject = panel;
+        welcomeText = null;
+        earningsAmountText = null;
+        foreach (Transform child in panel.transform)
+        {
+            var text = child.GetComponent<TextMeshProUGUI>();
+            if (text == null) continue;
+
+            if (child.name == WELCOME_TEXT_NAME) welcomeText = text;
+            else if (earningsAmountText == null) earningsAmountText = text;
+        }
+
+        collectButton = FindButton(panel, "ButtonCollect");
+        doubleAdButton = FindButton(panel, "ButtonDoubleAd");
+        doubleGemsButton = FindButton(panel, "ButtonDoubleGems");
+        HookButtons();
+
+        panel.SetActive(false);
+    }
+
+    private static Button FindButton(GameObject panel, string buttonName)
+    {
+        foreach (Button button in panel.GetComponentsInChildren<Button>(true))
+            if (button.name == buttonName) return button;
+        return null;
+    }
+
+    private void HookButtons()
+    {
+        Hook(collectButton, OnCollectNormal);
+        Hook(doubleAdButton, OnDoubleWithAd);
+        Hook(doubleGemsButton, OnDoubleWithGems);
+    }
+
+    private static void Hook(Button button, UnityEngine.Events.UnityAction action)
+    {
+        if (button == null) return;
+        button.onClick.RemoveListener(action);
+        button.onClick.AddListener(action);
     }
 
     /// <summary>Нарахувати дохід в'язниці за час, поки гравця в ній не було.</summary>
@@ -83,6 +144,7 @@ public class OfflineEarningsManager : MonoBehaviour
     private void ProcessTimeAway(TimeSpan timeAway, double incomePerSecond)
     {
         if (EconomyManager.Instance == null || incomePerSecond <= 0) return;
+        BindSceneUI();
 
         double seconds = timeAway.TotalSeconds;
         if (seconds <= 0) return; // годинник перевели назад

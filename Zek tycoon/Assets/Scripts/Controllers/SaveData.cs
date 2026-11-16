@@ -46,6 +46,8 @@ public class SaveData
     public int gems;
     public int totalPrisoners;
     public string lastExitTime;
+    /// <summary>В'язниця, в якій гравець був востаннє — з неї гра відкривається наступного разу.</summary>
+    public string lastPrisonScene;
     public List<PrisonSaveData> prisons = new List<PrisonSaveData>();
 
     /// <summary>Старий формат (v1): цехи без прив'язки до в'язниці. Читається лише для міграції.</summary>

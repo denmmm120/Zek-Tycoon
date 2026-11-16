@@ -22,6 +22,28 @@ public static class PointerUtil
     /// </summary>
     public static bool IsOverUI(Vector2 screenPosition) => IsOverUI(screenPosition, null);
 
+    /// <summary>Найвищий елемент UI під пальцем (той, що отримає натискання) або null.</summary>
+    public static GameObject GetTopUI(Vector2 screenPosition)
+    {
+        EventSystem eventSystem = EventSystem.current;
+        if (eventSystem == null) return null;
+
+        if (eventData == null || eventDataOwner != eventSystem)
+        {
+            eventData = new PointerEventData(eventSystem);
+            eventDataOwner = eventSystem;
+        }
+
+        eventData.position = screenPosition;
+        results.Clear();
+        eventSystem.RaycastAll(eventData, results);
+
+        // Результати вже відсортовані: перший — найвищий
+        foreach (RaycastResult result in results)
+            if (result.module is GraphicRaycaster) return result.gameObject;
+        return null;
+    }
+
     /// <summary>
     /// Те саме, але елементи всередині passThrough (наприклад, затемнення туторіалу) за UI не вважаються —
     /// окрім кнопок та інших інтерактивних елементів усередині нього.
