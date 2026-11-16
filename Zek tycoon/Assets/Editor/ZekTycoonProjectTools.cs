@@ -24,7 +24,7 @@ public static class ZekTycoonProjectTools
         { nameof(GuardHire), new[] { "availableGuardDatas", "guardPrefab" } },
         { nameof(GuardUpgradeUI), new[] { "panelObject", "upgradeButton", "closeButton" } },
         { nameof(ZekUpgradeUI), new[] { "panelUpgradePrisoners", "database" } },
-        { nameof(ConveyorManager), new[] { "conveyorPrefab", "lastConveyor", "parentWorkshop" } },
+        { nameof(ConveyorManager), new[] { "conveyorPrefab", "parentWorkshop" } },
         { nameof(PrisonConfigurator), new[] { "currentPrisonData" } },
         { nameof(Conveyor), new[] { "worker" } },
         { nameof(ZekWorker), new[] { "treePoint", "storagePoint" } },
@@ -144,6 +144,137 @@ public static class ZekTycoonProjectTools
             Debug.Log("[Zek Tycoon] Validate: проблем не знайдено ✔");
         else
             Debug.LogWarning($"[Zek Tycoon] Validate: знайдено проблем — {problems.Count}\n• " + string.Join("\n• ", problems));
+    }
+
+    /// <summary>
+    /// Прибирає з префабів цехів і зі сцен конвеєри, розставлені вручну.
+    /// Перший конвеєр цеху тепер створюється з префаба під час запуску (Workshop.SpawnFirstConveyor).
+    /// </summary>
+    [MenuItem("Tools/Zek Tycoon/Remove Static Conveyors", priority = 2)]
+    public static void RemoveStaticConveyors()
+    {
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        string startScene = SceneManager.GetActiveScene().path;
+        var report = new StringBuilder("[Zek Tycoon] Remove Static Conveyors:\n");
+
+        // 1. Префаби цехів — із їхніх екземплярів у сценах конвеєр зникне сам
+        foreach (string path in AllPrefabPaths())
+        {
+            GameObject root = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                int removed = 0;
+                foreach (Workshop workshop in root.GetComponentsInChildren<Workshop>(true))
+                    removed += RemoveStaticLines(workshop);
+
+                if (removed > 0)
+                {
+                    PrefabUtility.SaveAsPrefabAsset(root, path);
+                    report.AppendLine($"{path}: прибрано конвеєрів — {removed}");
+                }
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        // 2. Конвеєри, поставлені прямо в сцені
+        foreach (string scenePath in BuildScenePaths())
+        {
+            Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            int removed = 0;
+            foreach (Workshop workshop in Object.FindObjectsByType<Workshop>(FindObjectsInactive.Include))
+                removed += RemoveStaticLines(workshop);
+
+            if (removed > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+            report.AppendLine($"{scene.name}: прибрано конвеєрів — {removed}");
+        }
+
+        AssetDatabase.SaveAssets();
+        if (!string.IsNullOrEmpty(startScene)) EditorSceneManager.OpenScene(startScene, OpenSceneMode.Single);
+        Debug.Log(report.ToString());
+    }
+
+    /// <summary>
+    /// Залишає в кожній сцені лише перший цех. Решта цехів створюються з нього під час запуску —
+    /// їх кількість і ціни беруться з PrisonDataSO.workshopCosts.
+    /// </summary>
+    [MenuItem("Tools/Zek Tycoon/Remove Extra Workshops From Scenes", priority = 3)]
+    public static void RemoveExtraWorkshops()
+    {
+        if (!EditorUtility.DisplayDialog("Zek Tycoon",
+                "У кожній сцені залишиться тільки перший цех, решту буде видалено зі сцен.\n" +
+                "Під час гри цехи створюються з першого за списком цін у даних в'язниці (Workshop Costs).",
+                "Видалити зайві", "Скасувати"))
+            return;
+        if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+
+        string startScene = SceneManager.GetActiveScene().path;
+        var report = new StringBuilder("[Zek Tycoon] Remove Extra Workshops:\n");
+
+        foreach (string scenePath in BuildScenePaths())
+        {
+            Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
+            WorkshopManager manager = Object.FindAnyObjectByType<WorkshopManager>(FindObjectsInactive.Include);
+            if (manager == null) continue;
+
+            var so = new SerializedObject(manager);
+            SerializedProperty list = so.FindProperty("workshops");
+            Object first = list.arraySize > 0 ? list.GetArrayElementAtIndex(0).objectReferenceValue : null;
+            if (first == null)
+            {
+                report.AppendLine($"{scene.name}: у WorkshopManager не заповнено список цехів — пропущено");
+                continue;
+            }
+
+            int removed = 0;
+            foreach (Workshop workshop in Object.FindObjectsByType<Workshop>(FindObjectsInactive.Include))
+            {
+                if (workshop == first) continue;
+                Object.DestroyImmediate(workshop.gameObject);
+                removed++;
+            }
+
+            list.arraySize = 1;
+            list.GetArrayElementAtIndex(0).objectReferenceValue = first;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            if (removed > 0)
+            {
+                EditorSceneManager.MarkSceneDirty(scene);
+                EditorSceneManager.SaveScene(scene);
+            }
+            report.AppendLine($"{scene.name}: видалено цехів — {removed}");
+        }
+
+        if (!string.IsNullOrEmpty(startScene)) EditorSceneManager.OpenScene(startScene, OpenSceneMode.Single);
+        Debug.Log(report.ToString());
+    }
+
+    // Лінія конвеєра — дочірній об'єкт цеху, в якому лежить склад
+    private static int RemoveStaticLines(Workshop workshop)
+    {
+        var lines = new HashSet<GameObject>();
+        foreach (ConveyorStorage storage in workshop.GetComponentsInChildren<ConveyorStorage>(true))
+        {
+            Transform line = storage.transform.parent;
+            if (line == null || line == workshop.transform) continue;
+
+            // Частину екземпляра префаба в сцені видалити не можна — вона прибирається в самому префабі
+            if (PrefabUtility.IsPartOfPrefabInstance(line.gameObject) &&
+                !PrefabUtility.IsAddedGameObjectOverride(line.gameObject)) continue;
+
+            lines.Add(line.gameObject);
+        }
+
+        foreach (GameObject line in lines) Object.DestroyImmediate(line);
+        return lines.Count;
     }
 
     [MenuItem("Tools/Zek Tycoon/Delete Save (savegame.json + PlayerPrefs)", priority = 20)]

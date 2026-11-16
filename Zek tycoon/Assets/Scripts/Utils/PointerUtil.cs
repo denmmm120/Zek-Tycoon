@@ -20,7 +20,13 @@ public static class PointerUtil
     /// Сам робить рейкаст по всіх Canvas, тому однаково працює з мишею і з пальцем.
     /// Об'єкти світу (зеки, охоронці) за UI не вважаються.
     /// </summary>
-    public static bool IsOverUI(Vector2 screenPosition)
+    public static bool IsOverUI(Vector2 screenPosition) => IsOverUI(screenPosition, null);
+
+    /// <summary>
+    /// Те саме, але елементи всередині passThrough (наприклад, затемнення туторіалу) за UI не вважаються —
+    /// окрім кнопок та інших інтерактивних елементів усередині нього.
+    /// </summary>
+    public static bool IsOverUI(Vector2 screenPosition, Transform passThrough)
     {
         EventSystem eventSystem = EventSystem.current;
         if (eventSystem == null) return false;
@@ -36,7 +42,16 @@ public static class PointerUtil
         eventSystem.RaycastAll(eventData, results);
 
         foreach (RaycastResult result in results)
-            if (result.module is GraphicRaycaster) return true;
+        {
+            if (!(result.module is GraphicRaycaster)) continue;
+
+            if (passThrough != null && result.gameObject != null &&
+                result.gameObject.transform.IsChildOf(passThrough) &&
+                result.gameObject.GetComponentInParent<Selectable>() == null)
+                continue;
+
+            return true;
+        }
         return false;
     }
 }

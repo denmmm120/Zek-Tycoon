@@ -17,12 +17,15 @@ public class PrisonConfigurator : MonoBehaviour
     [Tooltip("Перетягніть сюди воркшопи зі сцени або залиште пустим, щоб скрипт знайшов їх сам")]
     [SerializeField] private Workshop[] workshops;
 
+    /// <summary>Дані в'язниці цієї сцени (доступні ще до Awake — WorkshopManager бере звідси список цехів).</summary>
+    public PrisonDataSO Data => currentPrisonData;
+
     private void Awake()
     {
         Current = currentPrisonData;
 
-        if (workshops == null || workshops.Length == 0)
-            workshops = FindObjectsByType<Workshop>(FindObjectsInactive.Exclude);
+        // Завжди шукаємо самі: частину цехів WorkshopManager створює під час запуску, у списку з інспектора їх немає
+        workshops = FindObjectsByType<Workshop>(FindObjectsInactive.Exclude);
 
         if (currentPrisonData == null)
         {

@@ -74,8 +74,18 @@ public class ConveyorManager : MonoBehaviour
         if (isInitialized) return;
         isInitialized = true;
 
-        if (buyButton != null && lastConveyor != null)
-            buttonOffset = buyButton.transform.position - lastConveyor.position;
+        // Кнопка в сцені розставлена відносно першого конвеєра першого цеху.
+        // Сам конвеєр тепер створюється з префаба, тому беремо його з цеху, а не з посилання в інспекторі.
+        Transform reference = null;
+        Workshop first = parentWorkshop != null ? parentWorkshop.GetComponent<Workshop>() : null;
+        if (first == null && WorkshopManager.Instance != null) first = WorkshopManager.Instance.FirstWorkshop;
+        if (first != null && first.conveyors.Count > 0 && first.conveyors[0] != null)
+            reference = first.conveyors[0].transform;
+        else if (lastConveyor != null)
+            reference = lastConveyor;
+
+        if (buyButton != null && reference != null)
+            buttonOffset = buyButton.transform.position - reference.position;
     }
 
     private WorkshopLines GetLines(Workshop workshop)
@@ -112,9 +122,15 @@ public class ConveyorManager : MonoBehaviour
         return state != null && state.last != null && workshop.IsUnlocked && workshop.conveyors.Count < maxConveyors;
     }
 
+    /// <summary>Ціна наступного конвеєра в указаному цеху (для туторіалу).</summary>
+    public double GetPriceFor(Workshop workshop) => GetPrice(workshop);
+
     private double GetPrice(Workshop workshop)
     {
-        return basePrice * Math.Pow(priceGrowth, GetBought(workshop)) * PrisonConfigurator.CostMultiplier;
+        // Ціна залежить від в'язниці (її множник цін) і від цеху: у дорожчому цеху конвеєр коштує більше
+        double workshopFactor = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetWorkshopCostFactor(workshop) : 1.0;
+        double price = basePrice * Math.Pow(priceGrowth, GetBought(workshop)) * PrisonConfigurator.CostMultiplier * workshopFactor;
+        return Math.Round(price);
     }
 
     // ---------- Купівля ----------

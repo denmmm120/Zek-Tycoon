@@ -16,7 +16,7 @@ public class ZekWorker : MonoBehaviour
 
     private const float UNLOAD_DURATION = 0.5f;
     private const float TAP_MAX_MOVE = 0.02f;           // частка висоти екрана: більший рух пальця — це вже перетягування карти
-    private const float ESCAPE_SPEED_MULTIPLIER = 2.5f; // тікає швидше, ніж ходить
+    private const float ESCAPE_SPEED_MULTIPLIER = 1.2f; // тікає трохи швидше, ніж ходить (бонус охоронця тут не діє)
     private const float ESCAPE_RETURN_DELAY = 3f;       // за скільки секунд на його місце приводять нового зека
     private const float ESCAPE_OFFSCREEN = 1f;          // наскільки далеко за край екрана він вибігає
     private const float SCREEN_MARGIN = 0.02f;      // відступ дерева і складу від краю екрана
@@ -57,7 +57,11 @@ public class ZekWorker : MonoBehaviour
     private Vector2 pressPosition;
     private bool pressValid;
 
-    private float EffectiveSpeed => moveSpeed * (workshop != null ? workshop.GetSpeedMultiplier() : 1f);
+    // Множник швидкості роботи від охоронця цеху: прискорює і ходьбу, і рубку, і розвантаження
+    private float WorkSpeedMultiplier => workshop != null ? Mathf.Max(0.01f, workshop.GetSpeedMultiplier()) : 1f;
+    private float EffectiveSpeed => moveSpeed * WorkSpeedMultiplier;
+    private float EffectiveChopDuration => chopDuration / WorkSpeedMultiplier;
+    private float EffectiveUnloadDuration => UNLOAD_DURATION / WorkSpeedMultiplier;
 
     private void Awake()
     {
@@ -267,7 +271,7 @@ public class ZekWorker : MonoBehaviour
             ? Mathf.Abs(treeWalkPoint.x - storageWalkPoint.x)
             : Vector2.Distance(treePoint.position, storagePoint.position);
         float speed = Mathf.Max(0.01f, EffectiveSpeed);
-        float cycleSeconds = 2f * distance / speed + chopDuration + UNLOAD_DURATION;
+        float cycleSeconds = 2f * distance / speed + EffectiveChopDuration + EffectiveUnloadDuration;
         if (cycleSeconds <= 0) return 0;
 
         float escape = workshop != null ? workshop.GetCurrentEscapeChance() : 0f;
@@ -297,14 +301,16 @@ public class ZekWorker : MonoBehaviour
         if (spriteRenderer != null && walkPointsReady) spriteRenderer.flipX = treeWalkPoint.x < storageWalkPoint.x;
 
         // Наприкінці рубки коротко показує здобуті дрова (загальний час рубки не змінюється)
-        float receiveTime = Mathf.Min(RECEIVE_DURATION, chopDuration * 0.4f);
-        yield return new WaitForSeconds(chopDuration - receiveTime);
+        float chopTime = EffectiveChopDuration; // з охоронцем зек рубає швидше
+        float receiveTime = Mathf.Min(RECEIVE_DURATION, chopTime * 0.4f);
+        yield return new WaitForSeconds(chopTime - receiveTime);
         isReceiving = true;
         yield return new WaitForSeconds(receiveTime);
         isReceiving = false;
 
         // Шанс втечі: замість нести дрова зек тікає, ходка пропадає. Охоронець зменшує цей шанс.
-        float escape = workshop != null ? workshop.GetCurrentEscapeChance() : 0f;
+        // Під час туторіалу випадкових втеч немає: гравець ще не знає про них, туторіал сам покаже одну.
+        float escape = workshop != null && !TutorialManager.IsActive ? workshop.GetCurrentEscapeChance() : 0f;
         if (Random.value < escape)
         {
             StartCoroutine(EscapeRoutine());
@@ -313,6 +319,17 @@ public class ZekWorker : MonoBehaviour
 
         currentWoodCarried = woodCapacity;
         currentState = WorkerState.MovingToStorage;
+    }
+
+    /// <summary>Змушує зека втекти просто зараз, хоч би що він робив (туторіал показує так втечу).</summary>
+    public void ForceEscape()
+    {
+        if (isEscaping || !isActiveAndEnabled) return;
+        if (!walkPointsReady) CalculateWalkPoints();
+
+        StopAllCoroutines(); // перериваємо рубку / розвантаження
+        isReceiving = false;
+        StartCoroutine(EscapeRoutine());
     }
 
     // Зек кидає роботу, вибігає за край екрана, а за кілька секунд на склад приводять нового
@@ -341,7 +358,7 @@ public class ZekWorker : MonoBehaviour
         while (Mathf.Abs(transform.position.x - exitPoint.x) > 0.02f)
         {
             transform.position = Vector3.MoveTowards(transform.position, exitPoint,
-                EffectiveSpeed * ESCAPE_SPEED_MULTIPLIER * Time.deltaTime);
+                moveSpeed * ESCAPE_SPEED_MULTIPLIER * Time.deltaTime);
             yield return null;
         }
 
@@ -369,7 +386,7 @@ public class ZekWorker : MonoBehaviour
     private IEnumerator UnloadRoutine()
     {
         currentState = WorkerState.Unloading;
-        yield return new WaitForSeconds(UNLOAD_DURATION);
+        yield return new WaitForSeconds(EffectiveUnloadDuration);
 
         if (storage != null)
         {
