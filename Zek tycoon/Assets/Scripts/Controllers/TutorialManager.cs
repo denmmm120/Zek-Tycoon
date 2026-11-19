@@ -4,23 +4,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Туторіал першої в'язниці. Кроки описані в коді (BuildSteps) і закриваються не натисканням,
-/// а коли гравець справді зробив потрібне: купив лінію, покращив зека, найняв охоронця.
-///
-/// У кожного кроку три можливі стани:
-///  - Wait  — грошей ще не вистачає: екран не затемнений, гравець вільно грає, підказка показує прогрес;
-///  - Point — екран не затемнений, стрілка показує на об'єкт світу (зека);
-///  - Focus — екран затемнений, підсвічена одна кнопка, яку треба натиснути;
-///  - Tap   — текст на затемненому екрані, далі — дотиком будь-де.
-/// Номер кроку зберігається, тому після перезапуску гри туторіал продовжується з того ж місця.
-/// </summary>
 public class TutorialManager : MonoBehaviour
 {
     private const string TUTORIAL_DONE_KEY = "TutorialDone";
     private const string TUTORIAL_STEP_KEY = "TutorialStep";
     private const string HIGHLIGHT_LAYER = "TutorialHighlight";
-    private const int FRONT_LAYER_ORDER = 3000; // підказка і стрілка: вище за підсвічені об'єкти (у них порядок +1000)
+    private const int FRONT_LAYER_ORDER = 3000;
     private const int SKIP_BUTTON_ORDER = 4000;
     private const int TOP_PANEL_ORDER = 5000;
 
@@ -56,7 +45,15 @@ public class TutorialManager : MonoBehaviour
         public Func<bool> hidePointer;       // коли стрілку треба сховати (наприклад, відкрита панель)
         public Action prepare;               // що зробити перед показом кнопки (наприклад, повернути камеру до цеху)
         public bool tapToContinue;           // інформаційний крок: далі — дотиком будь-де
+        public string barButton;             // кнопка нижньої панелі (MetaUI), на яку показує стрілка
+        public Func<object[]> textArgs;      // значення для підстановки в текст підказки
+        public Func<Transform> uiTarget;     // елемент інтерфейсу поверх гри, на який показує стрілка (кнопка «Лови!»)
     }
+
+    /// <summary>Чи показувати нижню панель кнопок під час поточного кроку (кроки про досягнення, бусти, престиж).</summary>
+    public static bool ShowsMetaBar =>
+        IsActive && Instance.stepIndex >= 0 && Instance.stepIndex < Instance.steps.Count &&
+        !string.IsNullOrEmpty(Instance.steps[Instance.stepIndex].barButton);
 
     private readonly List<Step> steps = new List<Step>();
     private bool isRunning;
@@ -67,6 +64,8 @@ public class TutorialManager : MonoBehaviour
     private string shownText;
     private ZekWorker escapee;   // зек, який тікає на показовому кроці
     private bool escapeStarted;
+    private ZekWorker catchZek;  // зек, якого вчимося ловити
+    private bool catchSucceeded;
 
     private Image dimImage;
     private GameObject tapCatcher;
@@ -92,13 +91,36 @@ public class TutorialManager : MonoBehaviour
         else Destroy(gameObject);
     }
 
-    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshText;
-    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshText;
+    private void OnEnable()
+    {
+        LocalizationManager.OnLanguageChanged += RefreshText;
+        ZekWorker.Caught += OnZekCaught;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLanguageChanged -= RefreshText;
+        ZekWorker.Caught -= OnZekCaught;
+    }
+
+    private void OnZekCaught(ZekWorker zek)
+    {
+        if (zek != null && zek == catchZek) catchSucceeded = true;
+    }
 
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
         RestoreTopPanel();
+    }
+
+    /// <summary>Позначає туторіал пройденим (прогрес гравця відновлено з хмари).</summary>
+    public static void MarkDone()
+    {
+        if (Instance != null) Instance.isRunning = false;
+        PlayerPrefs.SetInt(TUTORIAL_DONE_KEY, 1);
+        PlayerPrefs.DeleteKey(TUTORIAL_STEP_KEY);
+        PlayerPrefs.Save();
     }
 
     /// <summary>Викликається при скиданні прогресу: після перезавантаження сцени туторіал має початися заново.</summary>
@@ -130,14 +152,19 @@ public class TutorialManager : MonoBehaviour
         mode = Mode.None;
         isRunning = true;
         overlay.SetActive(true);
+        GameAnalytics.Event("tutorial_step", ("step", stepIndex + 1), ("step_id", CurrentStepId));
         // Сам крок показується в Update — до того часу цехи вже завантажили збереження
     }
 
     public void SkipTutorial()
     {
         if (!isRunning) return;
+        GameAnalytics.Event("tutorial_skipped", ("step", stepIndex + 1), ("step_id", CurrentStepId));
         FinishTutorial();
     }
+
+    private string CurrentStepId =>
+        stepIndex >= 0 && stepIndex < steps.Count && steps[stepIndex] != null ? steps[stepIndex].textKey : string.Empty;
 
     // ---------- Сценарій ----------
 
@@ -221,6 +248,16 @@ public class TutorialManager : MonoBehaviour
         // 5. Пояснюємо, що сталося: на місці втікача — новачок першого рівня
         steps.Add(new Step { textKey = "tutorial_escape_info", tapToContinue = true });
 
+        // 5а. Тікає ще один — тепер гравець ловить його кнопкою «Лови!». Не встиг — він тікає знову, поки не спіймає.
+        catchZek = null;
+        catchSucceeded = false;
+        steps.Add(new Step
+        {
+            textKey = "tutorial_catch",
+            uiTarget = MetaUI.GetCatchButton,
+            done = UpdateCatchLesson
+        });
+
         // 6. Найняти охоронця
         steps.Add(new Step
         {
@@ -237,8 +274,43 @@ public class TutorialManager : MonoBehaviour
             done = () => FirstWorkshop != null && FirstWorkshop.HasGuard
         });
 
-        // 7. Що далі
+        // 7–9. Нижня панель: досягнення, бусти, престиж (стрілка показує на відповідну кнопку)
+        steps.Add(new Step { textKey = "tutorial_achievements", tapToContinue = true, barButton = "achievements" });
+        steps.Add(new Step { textKey = "tutorial_boosts", tapToContinue = true, barButton = "boosts" });
+        steps.Add(new Step
+        {
+            textKey = "tutorial_prestige",
+            tapToContinue = true,
+            barButton = "prestige",
+            textArgs = () => new object[] { Mathf.RoundToInt(GameBalance.Default.prestigeBonusPerPoint * 100f) }
+        });
+
+        // 10. Що далі
         steps.Add(new Step { textKey = "tutorial_outro", tapToContinue = true });
+    }
+
+    // Урок «спіймай зека»: запускає втечу, яку можна зупинити. Крок закінчується, коли зека спіймано.
+    private bool UpdateCatchLesson()
+    {
+        if (catchSucceeded) return true;
+        if (catchZek != null && catchZek.IsEscaping) return false; // біжить — чекаємо на гравця
+
+        Workshop workshop = FirstWorkshop;
+        if (workshop == null) return false;
+
+        ZekWorker runner = null;
+        foreach (Conveyor conveyor in workshop.conveyors)
+            if (conveyor != null && conveyor.worker != null && !conveyor.worker.IsEscaping && conveyor.worker.isActiveAndEnabled)
+            {
+                runner = conveyor.worker;
+                break;
+            }
+        if (runner == null) return false;
+
+        ShowFirstWorkshop();
+        catchZek = runner;
+        runner.ForceEscape(true);
+        return false;
     }
 
     // Запускає показову втечу і чекає, поки на місце втікача приведуть новачка
@@ -299,6 +371,40 @@ public class TutorialManager : MonoBehaviour
 
         UpdateText(step);
         UpdatePointer(step);
+        UpdateRunPulses();
+    }
+
+    // Усі кнопки RUN у цеху пульсують, поки їхній зек чекає команди, — не лише перша
+    private readonly HashSet<Transform> runPulses = new HashSet<Transform>();
+    private readonly HashSet<Transform> wantedRunPulses = new HashSet<Transform>();
+
+    private void UpdateRunPulses()
+    {
+        wantedRunPulses.Clear();
+        Workshop workshop = isRunning && WorkshopManager.Instance != null ? WorkshopManager.Instance.CurrentWorkshop : null;
+        if (workshop != null)
+        {
+            foreach (Conveyor conveyor in workshop.conveyors)
+            {
+                if (conveyor == null || conveyor.workButton == null || !conveyor.workButton.activeInHierarchy) continue;
+                if (conveyor.worker == null || conveyor.worker.currentState != ZekWorker.WorkerState.Waiting) continue;
+                wantedRunPulses.Add(conveyor.workButton.transform);
+            }
+        }
+
+        foreach (Transform button in runPulses)
+            if (button != null && button != pulseTarget && !wantedRunPulses.Contains(button)) PulseScale.End(button);
+        foreach (Transform button in wantedRunPulses) PulseScale.Begin(button);
+
+        runPulses.Clear();
+        runPulses.UnionWith(wantedRunPulses);
+    }
+
+    private void StopRunPulses()
+    {
+        foreach (Transform button in runPulses)
+            if (button != null) PulseScale.End(button);
+        runPulses.Clear();
     }
 
     private Mode GetMode(Step step)
@@ -333,6 +439,7 @@ public class TutorialManager : MonoBehaviour
             currentButton = step.button();
             if (currentButton != null)
             {
+                ScrollTo(currentButton.transform);
                 HighlightUI(currentButton.gameObject);
                 currentButton.onClick.AddListener(OnTargetClicked);
 
@@ -361,17 +468,20 @@ public class TutorialManager : MonoBehaviour
 
         if (stepIndex >= steps.Count)
         {
+            GameAnalytics.Event("tutorial_completed");
             FinishTutorial();
             return;
         }
 
         PlayerPrefs.SetInt(TUTORIAL_STEP_KEY, stepIndex);
         PlayerPrefs.Save();
+        GameAnalytics.Event("tutorial_step", ("step", stepIndex + 1), ("step_id", CurrentStepId));
     }
 
     private void FinishTutorial()
     {
         ClearHighlights();
+        StopRunPulses();
         isRunning = false;
         mode = Mode.None;
         if (overlay != null) overlay.SetActive(false);
@@ -385,6 +495,7 @@ public class TutorialManager : MonoBehaviour
     {
         if (currentButton != null) currentButton.onClick.RemoveListener(OnTargetClicked);
         currentButton = null;
+        SetPulseTarget(null);
 
         RestoreCanvases();
         RestoreRenderers();
@@ -407,7 +518,9 @@ public class TutorialManager : MonoBehaviour
         }
         else
         {
-            text = LocalizationManager.Get(step.textKey);
+            text = step.textArgs != null
+                ? LocalizationManager.Get(step.textKey, step.textArgs())
+                : LocalizationManager.Get(step.textKey);
             if (mode == Mode.Tap)
                 text += "\n<size=65%><color=#FFD95A>" + LocalizationManager.Get("tutorial_tap") + "</color></size>";
         }
@@ -543,6 +656,9 @@ public class TutorialManager : MonoBehaviour
     {
         if (step.hidePointer != null && step.hidePointer()) return null;
 
+        if (step.uiTarget != null) return step.uiTarget();
+        if (!string.IsNullOrEmpty(step.barButton)) return MetaUI.GetBarButton(step.barButton);
+
         switch (mode)
         {
             case Mode.Focus:
@@ -561,6 +677,28 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
+    // Кнопка, на яку показує стрілка, ще й «пульсує» — так одразу видно, що натискати
+    private Transform pulseTarget;
+
+    private void SetPulseTarget(Transform target)
+    {
+        if (target == pulseTarget) return;
+        if (pulseTarget != null && !runPulses.Contains(pulseTarget)) PulseScale.End(pulseTarget);
+        pulseTarget = target;
+        PulseScale.Begin(pulseTarget);
+    }
+
+    // Кнопка в світі гри (нова лінія під конвеєрами) може бути нижче екрана — прокручуємо камеру до неї
+    private static void ScrollTo(Transform target)
+    {
+        if (target == null) return;
+        Canvas canvas = target.GetComponentInParent<Canvas>();
+        if (canvas == null || canvas.rootCanvas.renderMode != RenderMode.WorldSpace) return;
+
+        CameraController cameraController = FindAnyObjectByType<CameraController>();
+        if (cameraController != null) cameraController.FocusOnY(target.position.y);
+    }
+
     private void UpdatePointer(Step step)
     {
         if (pointer == null || overlayRect == null) return;
@@ -569,6 +707,7 @@ public class TutorialManager : MonoBehaviour
         Camera cam = Camera.main;
         bool visible = target != null && target.gameObject.activeInHierarchy && cam != null;
         if (pointer.gameObject.activeSelf != visible) pointer.gameObject.SetActive(visible);
+        SetPulseTarget(visible && target is RectTransform ? target : null);
         if (!visible) return;
 
         float gap = POINTER_GAP;
@@ -588,7 +727,11 @@ public class TutorialManager : MonoBehaviour
             gap = POINTER_WORLD_GAP;
         }
 
-        Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, world);
+        // Кнопки нижньої панелі лежать на Canvas поверх екрана (Overlay) — їхні координати вже екранні
+        Canvas targetCanvas = target.GetComponentInParent<Canvas>();
+        bool overlay = targetCanvas != null && targetCanvas.rootCanvas.renderMode == RenderMode.ScreenSpaceOverlay;
+        Vector2 screen = RectTransformUtility.WorldToScreenPoint(overlay ? null : cam, world);
+        if (overlay) gap += 24f; // стрілка має бути над панеллю, а не під нею
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(overlayRect, screen, uiCamera, out Vector2 local)) return;
 
         float bob = Mathf.Abs(Mathf.Sin(Time.unscaledTime * POINTER_BOB_SPEED)) * POINTER_BOB;

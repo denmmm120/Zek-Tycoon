@@ -2,15 +2,16 @@ using UnityEngine;
 
 public class ConveyorStorage : MonoBehaviour
 {
-    [SerializeField] private int pricePerWood = 5;
+    public double PricePerWood => GameBalance.Default.woodPrice;
 
-    public int PricePerWood => pricePerWood;
-
-    public void ReceiveResources(int amount)
+    /// <summary>Зараховує гроші за здані дрова і повертає, скільки заробив гравець.</summary>
+    public double ReceiveResources(int amount)
     {
-        if (amount <= 0 || EconomyManager.Instance == null) return;
+        if (amount <= 0 || EconomyManager.Instance == null) return 0;
 
-        double earnedMoney = amount * pricePerWood * EconomyManager.Instance.IncomeMultiplier;
+        double earnedMoney = amount * PricePerWood * EconomyManager.Instance.LiveIncomeMultiplier;
         EconomyManager.Instance.AddMoney(earnedMoney);
+        IncomeRate.Register(earnedMoney);
+        return earnedMoney;
     }
 }

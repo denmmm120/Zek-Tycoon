@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 27d4b641e046e9047b3454a11188fa6d, type: 3}
+  m_Name: Card_Epic_2
+  m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
+  guardName: Ivy
+  spawnWeight: 40
+  rarity: 3
+  gemCost: 150
+  tint: {r: 0.9, g: 0.75, b: 1, a: 1}
+  animatorController: {fileID: 22100000, guid: 9a4c7e21d5b84f0c8e36b1a2f7d09c53, type: 2}
+  levels:
+  - levelNumber: 1
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    upgradeCost: 700
+    escapeChance: 0.12
+    prisonerSpeedMultiplier: 1.35
+  - levelNumber: 2
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    upgradeCost: 1400
+    escapeChance: 0.1
+    prisonerSpeedMultiplier: 1.5
+  - levelNumber: 3
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    upgradeCost: 2800
+    escapeChance: 0.08
+    prisonerSpeedMultiplier: 1.7
+  - levelNumber: 4
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    upgradeCost: 5600
+    escapeChance: 0.06
+    prisonerSpeedMultiplier: 1.9
+  - levelNumber: 5
+    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    upgradeCost: 11000
+    escapeChance: 0.05
+    prisonerSpeedMultiplier: 2.1

@@ -17,6 +17,9 @@ public class ButtonPressEffect : MonoBehaviour, IPointerDownHandler, IPointerUpH
     private bool hasNormalScale;
     private bool isPressed;
 
+    /// <summary>Додатковий масштаб від «пульсації» (туторіал показує так, яку кнопку натиснути). 1 — без неї.</summary>
+    public float Pulse { get; set; } = 1f;
+
     private void Awake()
     {
         CacheScale();
@@ -38,8 +41,15 @@ public class ButtonPressEffect : MonoBehaviour, IPointerDownHandler, IPointerUpH
 
     private void Update()
     {
-        Vector3 target = isPressed ? normalScale * pressedScale : normalScale;
+        Vector3 target = (isPressed ? normalScale * pressedScale : normalScale) * Pulse;
         if (transform.localScale == target) return;
+
+        // Пульсація задається напряму, без згладжування, інакше вона «розмазується»
+        if (!isPressed && !Mathf.Approximately(Pulse, 1f))
+        {
+            transform.localScale = target;
+            return;
+        }
 
         // unscaledDeltaTime — анімація працює навіть на паузі
         transform.localScale = Vector3.Lerp(transform.localScale, target, 1f - Mathf.Exp(-speed * Time.unscaledDeltaTime));

@@ -49,11 +49,12 @@ public class SaveSystem : MonoBehaviour
         Data = ReadFromDisk() ?? new SaveData();
         MigrateIfNeeded(Data);
 
-        if (!string.IsNullOrEmpty(Data.lastExitTime) &&
-            DateTime.TryParse(Data.lastExitTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime exit))
-        {
-            PreviousSessionExitUtc = exit.ToUniversalTime();
-        }
+        ReadPreviousExit();
+    }
+
+    private void ReadPreviousExit()
+    {
+        PreviousSessionExitUtc = TrustedTime.TryParseIso(Data.lastExitTime, out DateTime exit) ? exit : (DateTime?)null;
     }
 
     private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
@@ -106,12 +107,68 @@ public class SaveSystem : MonoBehaviour
             }
         }
 
+        DateTime now = TrustedTime.UtcNow;
         Data.version = SaveData.CurrentVersion;
-        Data.lastExitTime = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+        Data.lastExitTime = TrustedTime.ToIso(now);
+        Data.saveStamp = now.Ticks;
 
         WriteToDisk(Data);
+        TrustedTime.Save();
         isDirty = false;
         autosaveTimer = 0f;
+        CloudSave.Push();
+    }
+
+    /// <summary>
+    /// Престиж: в'язниці й гроші скидаються, а кристали, картки, досягнення, статистика й очки престижу лишаються.
+    /// Гра відкривається з першої в'язниці, туторіал повторно не показується.
+    /// </summary>
+    public void PrestigeReset()
+    {
+        isResetting = true;
+
+        Data.prisons.Clear();
+        Data.lastPrisonScene = null;
+        Data.money = GameBalance.Default.startingMoney;
+        if (EconomyManager.Instance != null)
+        {
+            EconomyManager.Instance.ResetMoneyForPrestige();
+            Data.gems = EconomyManager.Instance.gems;
+        }
+        if (OfflineEarningsManager.Instance != null) OfflineEarningsManager.Instance.CancelPending();
+
+        DateTime now = TrustedTime.UtcNow;
+        Data.lastExitTime = TrustedTime.ToIso(now);
+        Data.saveStamp = now.Ticks;
+        WriteToDisk(Data);
+        CloudSave.Push(true);
+
+        Time.timeScale = 1f;
+        SceneNavigator.ResetLastPrison();
+        SceneManager.LoadScene(FirstPrisonScene);
+    }
+
+    /// <summary>Хмарна копія новіша за локальну: підміняємо дані й перезавантажуємо гру з потрібної в'язниці.</summary>
+    public void ApplyCloudSave(SaveData cloud)
+    {
+        if (cloud == null) return;
+        isResetting = true;
+
+        MigrateIfNeeded(cloud);
+        Data = cloud;
+        ReadPreviousExit();
+        WriteToDisk(Data);
+
+        // Прогрес відновлено з хмари (наприклад, після перевстановлення) — туторіал гравцю вже не потрібен
+        if (Data.prisons.Count > 0) TutorialManager.MarkDone();
+
+        if (EconomyManager.Instance != null) EconomyManager.Instance.InitializeEconomy();
+        if (OfflineEarningsManager.Instance != null) OfflineEarningsManager.Instance.CancelPending();
+
+        string scene = !string.IsNullOrEmpty(Data.lastPrisonScene) && Application.CanStreamedLevelBeLoaded(Data.lastPrisonScene)
+            ? Data.lastPrisonScene
+            : FirstPrisonScene;
+        SceneManager.LoadScene(scene);
     }
 
     public void ResetGame()
@@ -127,11 +184,14 @@ public class SaveSystem : MonoBehaviour
         float sfx = PlayerPrefs.GetFloat(GameAudioSettings.SfxKey, 1f);
         bool hasLanguage = PlayerPrefs.HasKey(LocalizationManager.LanguageKey);
         int language = PlayerPrefs.GetInt(LocalizationManager.LanguageKey, 0);
+        int privacy = PlayerPrefs.GetInt(PrivacyConsent.AcceptedVersionKey, 0);
         PlayerPrefs.DeleteAll();
+        if (privacy > 0) PlayerPrefs.SetInt(PrivacyConsent.AcceptedVersionKey, privacy); // згоду повторно не питаємо
         TutorialManager.OnProgressReset();
         if (hasLanguage) PlayerPrefs.SetInt(LocalizationManager.LanguageKey, language);
         PlayerPrefs.SetFloat(GameAudioSettings.MusicKey, music);
         PlayerPrefs.SetFloat(GameAudioSettings.SfxKey, sfx);
+        TrustedTime.Save(); // захищений час переживає скидання прогресу
         PlayerPrefs.Save();
 
         if (EconomyManager.Instance != null) EconomyManager.Instance.InitializeEconomy();
@@ -189,6 +249,13 @@ public class SaveSystem : MonoBehaviour
     private static void MigrateIfNeeded(SaveData data)
     {
         if (data.prisons == null) data.prisons = new System.Collections.Generic.List<PrisonSaveData>();
+        if (data.stats == null) data.stats = new System.Collections.Generic.List<StatEntry>();
+        if (data.claimedAchievements == null) data.claimedAchievements = new System.Collections.Generic.List<string>();
+        if (data.ownedGuards == null) data.ownedGuards = new System.Collections.Generic.List<string>();
+        if (data.boosts == null) data.boosts = new System.Collections.Generic.List<BoostSave>();
+        if (data.ownedSkins == null) data.ownedSkins = new System.Collections.Generic.List<string>();
+        if (data.processedPurchases == null) data.processedPurchases = new System.Collections.Generic.List<string>();
+        if (data.redeemedPromoCodes == null) data.redeemedPromoCodes = new System.Collections.Generic.List<string>();
 
         // v1: усі цехи лежали в одному списку і належали першій в'язниці
         if (data.workshops != null && data.workshops.Count > 0 && data.GetPrison(FirstPrisonScene) == null)

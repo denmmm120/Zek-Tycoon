@@ -31,7 +31,12 @@ public class GuardDataSO : ScriptableObject
     [Header("Hiring")]
     [Tooltip("Вага появи під час найму. Шанс = вага / сума ваг усіх охоронців (наприклад, 67 і 33 дають 67% і 33%).")]
     [Min(0f)] public float spawnWeight = 1f;
-    
+
+    [Header("Card")]
+    public GuardRarity rarity = GuardRarity.Common;
+    [Min(0)] public int gemCost;
+    public Color tint = Color.white;
+
     [Header("Animation")]
     public RuntimeAnimatorController animatorController;
 

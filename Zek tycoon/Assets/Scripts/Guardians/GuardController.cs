@@ -24,8 +24,28 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
     private Coroutine shootRoutine;
     private TextMeshPro levelLabel;
 
-    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshLevelLabel;
-    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshLevelLabel;
+    private void OnEnable()
+    {
+        LocalizationManager.OnLanguageChanged += RefreshLevelLabel;
+        Skins.Changed += ApplySkin;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLanguageChanged -= RefreshLevelLabel;
+        Skins.Changed -= ApplySkin;
+    }
+
+    // Скін охоронців: відтінок поверх кольору картки і, якщо задано, власний аніматор
+    private void ApplySkin()
+    {
+        if (Data == null) return;
+        if (spriteRenderer != null) spriteRenderer.color = Data.tint * GuardSkins.Tint;
+
+        RuntimeAnimatorController controller = GuardSkins.Animator != null ? GuardSkins.Animator : Data.animatorController;
+        if (animator != null && controller != null && animator.runtimeAnimatorController != controller)
+            animator.runtimeAnimatorController = controller;
+    }
 
     private void RefreshLevelLabel()
     {
@@ -41,10 +61,6 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
         if (data == null) return;
         Data = data;
         CurrentLevelIndex = 0;
-        if (animator != null && data.animatorController != null)
-        {
-            animator.runtimeAnimatorController = data.animatorController;
-        }
         UpdateVisuals();
         if (shootRoutine != null) StopCoroutine(shootRoutine);
         shootRoutine = StartCoroutine(ShootRoutine());
@@ -82,6 +98,7 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
         {
             spriteRenderer.sprite = CurrentLevel.worldSprite;
         }
+        ApplySkin();
 
         if (levelLabel == null) levelLabel = LevelLabel.Create(transform, spriteRenderer);
         RefreshLevelLabel();

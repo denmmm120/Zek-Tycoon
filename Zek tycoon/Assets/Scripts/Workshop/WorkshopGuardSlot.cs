@@ -41,23 +41,39 @@ public class WorkshopGuardSlot : MonoBehaviour
 
     private void Start()
     {
-        if (hireButton != null) hireButton.onClick.AddListener(OnHireButtonClicked);
+        if (hireButton != null)
+        {
+            hireButton.onClick.AddListener(OnHireButtonClicked);
+            AffordableTint.Attach(hireButton, AffordableTint.Money(() =>
+                GuardHire.Instance != null && workshop != null ? GuardHire.Instance.GetHireCost(workshop) : double.MaxValue));
+        }
         RefreshSlotState();
     }
 
+    // Кнопка відкриває вікно вибору охоронця
     private void OnHireButtonClicked()
     {
-        if (GuardHire.Instance == null || workshop == null) return;
+        if (GuardHire.Instance == null || workshop == null || workshop.HasGuard) return;
+        MetaUI.Open(new GuardPickerWindow(this));
+    }
+
+    /// <summary>Наймає обраного у вікні охоронця.</summary>
+    public bool Hire(GuardDataSO guard)
+    {
+        if (GuardHire.Instance == null || workshop == null) return false;
 
         Transform spawnPoint = guardSpawnPoint != null ? guardSpawnPoint
             : workshop.guardSP != null ? workshop.guardSP : workshop.transform;
 
-        if (!GuardHire.Instance.TryHireGuard(workshop, spawnPoint)) return;
+        if (!GuardHire.Instance.TryHireGuard(workshop, spawnPoint, guard)) return false;
 
         // Після найму ціна наступного охоронця зростає — оновлюємо всі слоти, а не лише свій
         if (WorkshopManager.Instance != null) WorkshopManager.Instance.RefreshGuardSlots();
         else RefreshSlotState();
+        return true;
     }
+
+    public Workshop Workshop => workshop;
 
     public void RefreshSlotState()
     {
@@ -66,7 +82,7 @@ public class WorkshopGuardSlot : MonoBehaviour
         if (hirePanel != null) hirePanel.SetActive(!workshop.HasGuard);
 
         if (hireCostText != null && GuardHire.Instance != null && !workshop.HasGuard)
-            hireCostText.text = LocalizationManager.Get("ui_hire_guard",
+            hireCostText.text = LocalizationManager.Get("ui_hire_guard_from",
                 NumberFormatter.Format(GuardHire.Instance.GetHireCost(workshop)));
     }
 }

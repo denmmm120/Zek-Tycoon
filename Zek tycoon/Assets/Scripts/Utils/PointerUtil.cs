@@ -2,17 +2,40 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem;
+#endif
 
-/// <summary>Перевірка, чи палець / курсор зараз над елементом UI (кнопка, панель, повзунок).</summary>
+/// <summary>
+/// Палець / курсор: позиція, натискання і перевірка, чи він зараз над елементом UI (кнопка, панель, повзунок).
+/// Працює через нову систему вводу (Input System). Pointer.current — це і миша в редакторі, і палець на телефоні.
+/// </summary>
 public static class PointerUtil
 {
     private static readonly List<RaycastResult> results = new List<RaycastResult>();
     private static PointerEventData eventData;
     private static EventSystem eventDataOwner;
 
+#if ENABLE_INPUT_SYSTEM
     /// <summary>Позиція пальця (на телефоні) або курсора на екрані.</summary>
+    public static Vector2 ScreenPosition => Pointer.current != null ? Pointer.current.position.ReadValue() : Vector2.zero;
+
+    /// <summary>Палець торкнувся екрана / натиснуто кнопку миші саме в цьому кадрі.</summary>
+    public static bool PressedThisFrame => Pointer.current != null && Pointer.current.press.wasPressedThisFrame;
+
+    /// <summary>Палець відпустили саме в цьому кадрі.</summary>
+    public static bool ReleasedThisFrame => Pointer.current != null && Pointer.current.press.wasReleasedThisFrame;
+
+    /// <summary>Палець зараз на екрані / кнопка миші затиснута.</summary>
+    public static bool IsPressed => Pointer.current != null && Pointer.current.press.isPressed;
+#else
     public static Vector2 ScreenPosition =>
         Input.touchCount > 0 ? Input.GetTouch(0).position : (Vector2)Input.mousePosition;
+
+    public static bool PressedThisFrame => Input.GetMouseButtonDown(0);
+    public static bool ReleasedThisFrame => Input.GetMouseButtonUp(0);
+    public static bool IsPressed => Input.GetMouseButton(0);
+#endif
 
     public static bool IsOverUI() => IsOverUI(ScreenPosition);
 

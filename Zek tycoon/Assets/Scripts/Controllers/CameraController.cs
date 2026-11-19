@@ -22,11 +22,8 @@ public class CameraController : MonoBehaviour
         cam = Camera.main;
         targetPosition = transform.position;
     }
-
-    // Карту не тягнемо, якщо палець на кнопці / панелі / повзунку або відкриті налаштування
     private static bool IsDragBlocked()
     {
-        // Затемнення туторіалу закриває весь екран, але скролити крізь нього можна
         return SettingsUI.IsOpen || PointerUtil.IsOverUI(PointerUtil.ScreenPosition, TutorialManager.OverlayRoot);
     }
 
@@ -34,21 +31,20 @@ public class CameraController : MonoBehaviour
     {
         if (cam == null) return;
 
-        // Не тягнемо камеру, якщо палець почав рух на кнопці/панелі
-        if (Input.GetMouseButtonDown(0))
+        if (PointerUtil.PressedThisFrame)
         {
             isDragging = !IsDragBlocked();
             if (isDragging)
             {
                 isMovingToTarget = false;
-                dragOrigin = cam.ScreenToWorldPoint(Input.mousePosition);
+                dragOrigin = cam.ScreenToWorldPoint(PointerUtil.ScreenPosition);
             }
         }
-        if (Input.GetMouseButtonUp(0) || SettingsUI.IsOpen) isDragging = false;
+        if (PointerUtil.ReleasedThisFrame || SettingsUI.IsOpen) isDragging = false;
 
-        if (isDragging && Input.GetMouseButton(0))
+        if (isDragging && PointerUtil.IsPressed)
         {
-            Vector3 currentMousePos = cam.ScreenToWorldPoint(Input.mousePosition);
+            Vector3 currentMousePos = cam.ScreenToWorldPoint(PointerUtil.ScreenPosition);
             Vector3 difference = dragOrigin - currentMousePos;
 
             Vector3 newPosition = transform.position;
@@ -61,7 +57,7 @@ public class CameraController : MonoBehaviour
 
             transform.position = newPosition;
 
-            dragOrigin = cam.ScreenToWorldPoint(Input.mousePosition);
+            dragOrigin = cam.ScreenToWorldPoint(PointerUtil.ScreenPosition);
             targetPosition = transform.position;
         }
         else if (isMovingToTarget)
@@ -78,6 +74,22 @@ public class CameraController : MonoBehaviour
                 isMovingToTarget = false;
             }
         }
+    }
+
+    /// <summary>Плавно прокручує камеру по вертикалі так, щоб точка була на екрані (якщо вона зараз поза ним).</summary>
+    public void FocusOnY(float worldY)
+    {
+        Camera view = cam != null ? cam : Camera.main;
+        if (view != null && view.orthographic)
+        {
+            float halfHeight = view.orthographicSize;
+            float margin = halfHeight * 0.3f;
+            float centerY = isMovingToTarget ? targetPosition.y : transform.position.y;
+            if (worldY > centerY - halfHeight + margin && worldY < centerY + halfHeight - margin) return;
+        }
+
+        targetPosition = new Vector3(targetPosition.x, Mathf.Clamp(worldY, minY, maxY), transform.position.z);
+        isMovingToTarget = true;
     }
 
     public void MoveToPosition(Vector3 worldPosition, bool immediate)
