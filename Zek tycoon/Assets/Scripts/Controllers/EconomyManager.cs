@@ -7,8 +7,6 @@ public class EconomyManager : MonoBehaviour
     public static EconomyManager Instance { get; private set; }
 
     [Header("Starting Values")]
-    [SerializeField] private double startingMoney = 5;
-    [SerializeField] private int startingGems = 10;
     [SerializeField] private int startingPrisoners = 1;
 
     [Header("UI")]
@@ -21,8 +19,14 @@ public class EconomyManager : MonoBehaviour
     public int gems { get; private set; }
     public int totalPrisoners { get; private set; }
 
-    /// <summary>Множник доходу поточної в'язниці (з PrisonDataSO).</summary>
+    /// <summary>Множник доходу поточної в'язниці (з GameBalance).</summary>
     public float IncomeMultiplier { get; private set; } = 1.0f;
+
+    /// <summary>Множник для доходу без гравця (офлайн): в'язниця × престиж.</summary>
+    public double PassiveIncomeMultiplier => IncomeMultiplier * Prestige.Multiplier;
+
+    /// <summary>Множник для доходу під час гри: в'язниця × престиж × активні бусти.</summary>
+    public double LiveIncomeMultiplier => PassiveIncomeMultiplier * Boosts.GetMultiplier(BoostType.Income);
 
     public event Action OnBalanceChanged;
 
@@ -48,10 +52,6 @@ public class EconomyManager : MonoBehaviour
 
     private void Update()
     {
-        // У поточній в'язниці гроші дають лише зеки, коли приносять дрова на склад.
-        // Інші в'язниці накопичують дохід, і гравець отримує його, коли заходить у них (WorkshopManager).
-
-        // Оновлюємо текст не щокадру, а кілька разів на секунду — менше сміття для GC на телефоні
         uiTimer += Time.unscaledDeltaTime;
         if (uiTimer >= uiRefreshInterval)
         {
@@ -60,10 +60,6 @@ public class EconomyManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Рахує всіх зеків гравця: у поточній в'язниці — зі сцени, в інших — зі збереження.
-    /// Зеки в ще не куплених цехах не враховуються.
-    /// </summary>
     private void RecountPrisoners()
     {
         if (SaveSystem.Instance == null || SaveSystem.Instance.Data == null) return;
@@ -101,8 +97,8 @@ public class EconomyManager : MonoBehaviour
 
     public void InitializeEconomy()
     {
-        money = startingMoney;
-        gems = startingGems;
+        money = GameBalance.Default.startingMoney;
+        gems = GameBalance.Default.startingGems;
         totalPrisoners = startingPrisoners;
 
         SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.LoadGame() : null;
@@ -117,13 +113,11 @@ public class EconomyManager : MonoBehaviour
         RefreshUI();
     }
 
-    // Дрібні зміни (продаж дров) — збережуться автозбереженням.
     private void MarkDirty()
     {
         if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
     }
 
-    // Покупки — зберігаємо одразу, щоб не втратити витрачене.
     private void SaveNow()
     {
         if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
@@ -134,8 +128,18 @@ public class EconomyManager : MonoBehaviour
         if (amount <= 0) return;
 
         money += amount;
+        Prestige.AddEarned(amount);
+        MetaProgress.Add(StatId.MoneyEarned, amount);
         OnBalanceChanged?.Invoke();
         MarkDirty();
+    }
+
+    /// <summary>Престиж: гроші повертаються до стартових, кристали лишаються.</summary>
+    public void ResetMoneyForPrestige()
+    {
+        money = GameBalance.Default.startingMoney;
+        OnBalanceChanged?.Invoke();
+        RefreshUI();
     }
 
     public bool TrySpendMoney(double amount)

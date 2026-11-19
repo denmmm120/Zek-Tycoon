@@ -11,14 +11,10 @@ public class ConveyorManager : MonoBehaviour
 {
     public static ConveyorManager Instance { get; private set; }
 
-    [Header("Економіка")]
-    [Tooltip("Ціна першого конвеєра. Кожен наступний дорожчий у priceGrowth разів.")]
-    [SerializeField, UnityEngine.Serialization.FormerlySerializedAs("currentPrice")]
-    private double basePrice = 50.0;
-    [SerializeField] private double priceGrowth = 1.5;
-    [Tooltip("Скільки конвеєрів може бути в одному цеху разом із початковим")]
-    [SerializeField] private int maxConveyors = 5;
+    [Header("Економіка (ціни — у GameBalance)")]
     public TextMeshProUGUI priceText;
+
+    private static int MaxConveyors => Mathf.Max(1, GameBalance.Default.maxConveyorsPerWorkshop);
 
     [Header("Кнопка розблокування")]
     public GameObject buyButton;
@@ -64,6 +60,8 @@ public class ConveyorManager : MonoBehaviour
     private void Start()
     {
         StylePriceText();
+        if (buyButton != null)
+            AffordableTint.Attach(buyButton.transform, AffordableTint.Money(() => GetPrice(CurrentWorkshop)));
         Refresh();
     }
 
@@ -119,7 +117,7 @@ public class ConveyorManager : MonoBehaviour
     public bool CanBuyMore(Workshop workshop)
     {
         WorkshopLines state = GetLines(workshop);
-        return state != null && state.last != null && workshop.IsUnlocked && workshop.conveyors.Count < maxConveyors;
+        return state != null && state.last != null && workshop.IsUnlocked && workshop.conveyors.Count < MaxConveyors;
     }
 
     /// <summary>Ціна наступного конвеєра в указаному цеху (для туторіалу).</summary>
@@ -129,7 +127,9 @@ public class ConveyorManager : MonoBehaviour
     {
         // Ціна залежить від в'язниці (її множник цін) і від цеху: у дорожчому цеху конвеєр коштує більше
         double workshopFactor = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetWorkshopCostFactor(workshop) : 1.0;
-        double price = basePrice * Math.Pow(priceGrowth, GetBought(workshop)) * PrisonConfigurator.CostMultiplier * workshopFactor;
+        GameBalance balance = GameBalance.Default;
+        double price = balance.conveyorBasePrice * Math.Pow(balance.conveyorPriceGrowth, GetBought(workshop)) *
+                       PrisonConfigurator.CostMultiplier * workshopFactor;
         return Math.Round(price);
     }
 
@@ -149,6 +149,15 @@ public class ConveyorManager : MonoBehaviour
 
         SpawnConveyor(workshop);
         Refresh();
+
+        MetaProgress.Add(StatId.ConveyorsBought);
+        GameAnalytics.Event("conveyor_bought",
+            ("prison", UnityEngine.SceneManagement.SceneManager.GetActiveScene().name),
+            ("workshop", WorkshopManager.Instance != null ? WorkshopManager.Instance.CurrentIndex + 1 : 0),
+            ("lines", workshop.conveyors.Count));
+        WorkshopLines state = GetLines(workshop);
+        Feedback.Purchase(state != null ? state.last : null);
+
         if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
@@ -158,7 +167,7 @@ public class ConveyorManager : MonoBehaviour
         WorkshopLines state = GetLines(workshop);
         if (state == null) return;
 
-        while (state.bought < count && state.last != null && workshop.conveyors.Count < maxConveyors)
+        while (state.bought < count && state.last != null && workshop.conveyors.Count < MaxConveyors)
             if (!SpawnConveyor(workshop)) break;
 
         Refresh();

@@ -37,18 +37,53 @@ public class PrisonSaveData
 }
 
 [Serializable]
+public class StatEntry
+{
+    public string id;
+    public double value;
+}
+
+[Serializable]
+public class BoostSave
+{
+    public string id;
+    public long endTicks;
+}
+
+[Serializable]
 public class SaveData
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public int version = CurrentVersion;
     public double money;
     public int gems;
     public int totalPrisoners;
     public string lastExitTime;
+    /// <summary>Мітка часу збереження (захищений час, ticks) — за нею хмара вирішує, яке збереження новіше.</summary>
+    public long saveStamp;
     /// <summary>В'язниця, в якій гравець був востаннє — з неї гра відкривається наступного разу.</summary>
     public string lastPrisonScene;
     public List<PrisonSaveData> prisons = new List<PrisonSaveData>();
+
+    public List<StatEntry> stats = new List<StatEntry>();
+    public List<string> claimedAchievements = new List<string>();
+    public List<string> ownedGuards = new List<string>();
+    public List<BoostSave> boosts = new List<BoostSave>();
+
+    public int prestigePoints;
+    public double earnedSincePrestige;
+
+    public string lastDailyClaimDate;
+    public int dailyStreak;
+
+    public List<string> ownedSkins = new List<string>();
+    public string equippedSkin;
+    public string equippedGuardSkin;
+    /// <summary>Уже використані промокоди (у нижньому регістрі).</summary>
+    public List<string> redeemedPromoCodes = new List<string>();
+    /// <summary>Оброблені покупки (ID транзакцій) — щоб повторна доставка не видала нагороду двічі.</summary>
+    public List<string> processedPurchases = new List<string>();
 
     /// <summary>Старий формат (v1): цехи без прив'язки до в'язниці. Читається лише для міграції.</summary>
     public List<WorkshopSaveData> workshops = new List<WorkshopSaveData>();

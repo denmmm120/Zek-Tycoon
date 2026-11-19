@@ -205,7 +205,7 @@ public class SfxClickListener : MonoBehaviour
 {
     private void Update()
     {
-        if (!Input.GetMouseButtonDown(0)) return;
+        if (!PointerUtil.PressedThisFrame) return;
 
         GameObject top = PointerUtil.GetTopUI(PointerUtil.ScreenPosition);
         if (top == null) return;

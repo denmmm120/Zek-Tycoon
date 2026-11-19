@@ -1,36 +1,25 @@
 using UnityEngine;
-using TMPro;
-using UnityEngine.UI;
 
+/// <summary>
+/// Покращення зека. Сама панель — вікно ZekUpgradeWindow у спільному стилі вікон;
+/// стара панель у сцені лишається прихованою.
+/// </summary>
 public class ZekUpgradeUI : MonoBehaviour
 {
     public static ZekUpgradeUI Instance { get; private set; }
 
-    /// <summary>База рівнів зеків поточної сцени (потрібна для відновлення збереження).</summary>
-    public static ZekLevelsData Database => Instance != null ? Instance.database : null;
+    /// <summary>База рівнів зеків (з GameBalance; запасний варіант — з інспектора).</summary>
+    public static ZekLevelsData Database =>
+        GameBalance.Default.zekLevels != null ? GameBalance.Default.zekLevels : Instance != null ? Instance.database : null;
 
-    /// <summary>Чи відкрита зараз панель покращення зека.</summary>
-    public static bool IsOpen =>
-        Instance != null && Instance.panelUpgradePrisoners != null && Instance.panelUpgradePrisoners.activeInHierarchy;
+    /// <summary>Чи відкрите зараз вікно покращення зека.</summary>
+    public static bool IsOpen => MetaUI.Current is ZekUpgradeWindow;
 
-    [Header("Головний об'єкт панелі")]
+    [Header("Стара панель сцени (ховається)")]
     public GameObject panelUpgradePrisoners;
 
-    [Header("UI Тексти")]
-    public TextMeshProUGUI textLevel;
-    public TextMeshProUGUI textName;
-    public TextMeshProUGUI textInfo;
-    public TextMeshProUGUI textCost;
-    [SerializeField] private Image zekIcon;
-    [SerializeField] private Button upgradeButton;
-
-    [Header("База даних")]
+    [Header("База даних (запасна, основна — у GameBalance)")]
     public ZekLevelsData database;
-
-    [Tooltip("Стрілки перемикання цехів — ховаються, поки відкрита панель")]
-    [SerializeField] private GameObject[] arrows;
-
-    private ZekWorker selectedZek;
 
     private void Awake()
     {
@@ -43,80 +32,41 @@ public class ZekUpgradeUI : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    private void OnEnable() => LocalizationManager.OnLanguageChanged += UpdateUI;
-    private void OnDisable() => LocalizationManager.OnLanguageChanged -= UpdateUI;
-
-
     public void OpenPanel(ZekWorker zek)
     {
-        if (zek == null || database == null || database.MaxLevel == 0)
-        {
-            Debug.LogWarning("[ZekUpgradeUI] Не задано базу рівнів зеків");
-            return;
-        }
-
-        selectedZek = zek;
-        UpdateUI();
-        if (panelUpgradePrisoners != null) panelUpgradePrisoners.SetActive(true);
-        SetArrowsActive(false);
+        if (zek == null || Database == null || Database.MaxLevel == 0) return;
+        MetaUI.Open(new ZekUpgradeWindow(zek));
     }
 
     public void ClosePanel()
     {
-        if (panelUpgradePrisoners != null) panelUpgradePrisoners.SetActive(false);
-        SetArrowsActive(true);
-        selectedZek = null;
+        if (IsOpen) MetaUI.Close();
     }
 
-    private double GetUpgradeCost()
-    {
-        return database.levels[selectedZek.level].upgradeCost * PrisonConfigurator.CostMultiplier;
-    }
-
+    /// <summary>Залишено для старих кнопок у сценах: покращує зека з відкритого вікна.</summary>
     public void BuyUpgrade()
     {
-        if (selectedZek == null || database == null || selectedZek.level >= database.MaxLevel) return;
-
-        if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(GetUpgradeCost()))
-        {
-            selectedZek.SetLevel(selectedZek.level + 1, database);
-            UpdateUI();
-            if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
-        }
-        else
-        {
-            Debug.Log("Недостатньо грошей для прокачки!");
-        }
+        if (MetaUI.Current is ZekUpgradeWindow window) TryUpgrade(window.Zek);
     }
 
-    private void UpdateUI()
+    public static bool CanUpgrade(ZekWorker zek)
     {
-        if (selectedZek == null || database == null || database.MaxLevel == 0) return;
-
-        int currentIndex = Mathf.Clamp(selectedZek.level - 1, 0, database.MaxLevel - 1);
-        var currentStats = database.levels[currentIndex];
-
-        if (textLevel != null) textLevel.text = LocalizationManager.Get("zek_level", selectedZek.level);
-        if (textName != null) textName.text = currentStats.levelName;
-        if (zekIcon != null && currentStats.icon != null) zekIcon.sprite = currentStats.icon;
-
-        if (textInfo != null)
-        {
-            textInfo.text = LocalizationManager.Get("zek_info",
-                currentStats.moveSpeed, currentStats.woodCapacity, currentStats.chopDuration);
-        }
-
-        bool canUpgrade = selectedZek.level < database.MaxLevel;
-        if (textCost != null)
-            textCost.text = canUpgrade
-                ? LocalizationManager.Get("zek_cost", NumberFormatter.Format(GetUpgradeCost()))
-                : LocalizationManager.Get("ui_max");
-        if (upgradeButton != null) upgradeButton.interactable = canUpgrade;
+        ZekLevelsData db = Database;
+        return zek != null && db != null && zek.level < db.MaxLevel;
     }
 
-    private void SetArrowsActive(bool active)
+    public static double GetUpgradeCost(ZekWorker zek) =>
+        CanUpgrade(zek) ? Database.levels[zek.level].upgradeCost * PrisonConfigurator.CostMultiplier : 0;
+
+    public static bool TryUpgrade(ZekWorker zek)
     {
-        if (arrows == null) return;
-        foreach (var a in arrows) if (a != null) a.SetActive(active);
+        if (!CanUpgrade(zek) || EconomyManager.Instance == null) return false;
+        if (!EconomyManager.Instance.TrySpendMoney(GetUpgradeCost(zek))) return false;
+
+        zek.SetLevel(zek.level + 1, Database);
+        MetaProgress.Add(StatId.ZekUpgrades);
+        Feedback.Purchase(zek.transform);
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
+        return true;
     }
 }

@@ -1,0 +1,147 @@
+using System;
+using System.Collections;
+using System.Globalization;
+using UnityEngine;
+using UnityEngine.Networking;
+
+/// <summary>
+/// Час, який не накручується переведенням годинника на телефоні.
+///  - Раз на запуск / повернення з фону звіряємо час із сервером (заголовок Date у відповіді).
+///  - Між звірками рахуємо час від монотонного годинника системи (Android: elapsedRealtime),
+///    який не змінюється, коли гравець переводить дату. Він обнуляється лише після перезавантаження телефону.
+///  - Без звірки й після перезавантаження беремо час пристрою, але не даємо йому піти назад.
+/// </summary>
+public static class TrustedTime
+{
+    private const string AnchorUtcKey = "TrustedTime_AnchorUtc";
+    private const string AnchorElapsedKey = "TrustedTime_AnchorElapsed";
+    private const string MaxSeenKey = "TrustedTime_MaxSeen";
+    private const int RequestTimeoutSeconds = 6;
+
+    private static bool loaded;
+    private static long anchorUtcTicks;
+    private static long anchorElapsedMs;
+    private static long maxSeenTicks;
+    private static bool syncing;
+
+    /// <summary>Чи вдалося звірити час із сервером у цьому сеансі.</summary>
+    public static bool IsSynced { get; private set; }
+
+    public static event Action Synced;
+
+    public static DateTime UtcNow
+    {
+        get
+        {
+            Load();
+            long elapsed = ElapsedMs();
+            DateTime now;
+            if (anchorUtcTicks > 0 && elapsed >= anchorElapsedMs)
+            {
+                now = new DateTime(anchorUtcTicks + (elapsed - anchorElapsedMs) * TimeSpan.TicksPerMillisecond, DateTimeKind.Utc);
+            }
+            else
+            {
+                now = DateTime.UtcNow;
+                if (now.Ticks < maxSeenTicks) now = new DateTime(maxSeenTicks, DateTimeKind.Utc);
+            }
+
+            if (now.Ticks > maxSeenTicks) maxSeenTicks = now.Ticks;
+            return now;
+        }
+    }
+
+    /// <summary>Сьогоднішня дата за місцевим часом гравця (для щоденної нагороди).</summary>
+    public static DateTime LocalToday
+    {
+        get
+        {
+            DateTime utc = UtcNow;
+            return (utc + TimeZoneInfo.Local.GetUtcOffset(DateTime.UtcNow)).Date;
+        }
+    }
+
+    public static string ToIso(DateTime utc) => utc.ToString("o", CultureInfo.InvariantCulture);
+
+    public static bool TryParseIso(string value, out DateTime utc)
+    {
+        if (!string.IsNullOrEmpty(value) &&
+            DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime parsed))
+        {
+            utc = parsed.ToUniversalTime();
+            return true;
+        }
+        utc = default;
+        return false;
+    }
+
+    public static void Save()
+    {
+        Load();
+        PlayerPrefs.SetString(AnchorUtcKey, anchorUtcTicks.ToString(CultureInfo.InvariantCulture));
+        PlayerPrefs.SetString(AnchorElapsedKey, anchorElapsedMs.ToString(CultureInfo.InvariantCulture));
+        PlayerPrefs.SetString(MaxSeenKey, maxSeenTicks.ToString(CultureInfo.InvariantCulture));
+    }
+
+    public static IEnumerator Sync(string url)
+    {
+        if (syncing || string.IsNullOrEmpty(url)) yield break;
+        syncing = true;
+
+        long sentAt = ElapsedMs();
+        using (UnityWebRequest request = UnityWebRequest.Head(url))
+        {
+            request.timeout = RequestTimeoutSeconds;
+            yield return request.SendWebRequest();
+
+            long receivedAt = ElapsedMs();
+            string header = request.GetResponseHeader("Date");
+            if (!string.IsNullOrEmpty(header) &&
+                DateTime.TryParseExact(header, "r", CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out DateTime server))
+            {
+                Load();
+                long halfTrip = Math.Max(0, receivedAt - sentAt) / 2;
+                anchorUtcTicks = server.Ticks + halfTrip * TimeSpan.TicksPerMillisecond;
+                anchorElapsedMs = receivedAt;
+                IsSynced = true;
+                Save();
+                PlayerPrefs.Save();
+                Synced?.Invoke();
+            }
+        }
+
+        syncing = false;
+    }
+
+    private static void Load()
+    {
+        if (loaded) return;
+        loaded = true;
+        long.TryParse(PlayerPrefs.GetString(AnchorUtcKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out anchorUtcTicks);
+        long.TryParse(PlayerPrefs.GetString(AnchorElapsedKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out anchorElapsedMs);
+        long.TryParse(PlayerPrefs.GetString(MaxSeenKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out maxSeenTicks);
+    }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+    private static AndroidJavaClass systemClock;
+
+    private static long ElapsedMs()
+    {
+        try
+        {
+            if (systemClock == null) systemClock = new AndroidJavaClass("android.os.SystemClock");
+            return systemClock.CallStatic<long>("elapsedRealtime");
+        }
+        catch (Exception)
+        {
+            return MonotonicMs();
+        }
+    }
+#else
+    private static long ElapsedMs() => MonotonicMs();
+#endif
+
+    private static long MonotonicMs() =>
+        System.Diagnostics.Stopwatch.GetTimestamp() / Math.Max(1, System.Diagnostics.Stopwatch.Frequency / 1000);
+}

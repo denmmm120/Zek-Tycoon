@@ -40,6 +40,8 @@ public class WorkshopManager : MonoBehaviour
     public Workshop CurrentWorkshop =>
         HasWorkshops && currentIndex >= 0 && currentIndex < workshops.Length ? workshops[currentIndex] : null;
 
+    public int CurrentIndex => currentIndex;
+
     /// <summary>Перший цех в'язниці (у ньому проходить туторіал).</summary>
     public Workshop FirstWorkshop => HasWorkshops ? workshops[0] : null;
 
@@ -52,7 +54,7 @@ public class WorkshopManager : MonoBehaviour
     }
 
     // У сцені достатньо одного цеху. Решта створюються його копіями — стільки, скільки цін
-    // записано в PrisonDataSO.workshopCosts. Щоб додати цех, досить дописати туди ще одну ціну.
+    // записано в GameBalance → Prisons → Workshop Costs. Щоб додати цех, досить дописати туди ще одну ціну.
     private void BuildWorkshops()
     {
         var list = new List<Workshop>();
@@ -68,12 +70,12 @@ public class WorkshopManager : MonoBehaviour
 
         PrisonConfigurator configurator = FindAnyObjectByType<PrisonConfigurator>();
         PrisonDataSO data = configurator != null ? configurator.Data : null;
-        double[] costs = data != null ? data.workshopCosts : null;
+        double[] costs = GameBalance.Default.GetPrison(SceneName).workshopCosts;
 
         if (list.Count > 0 && costs != null && costs.Length > 0)
         {
             Workshop template = list[0];
-            float spacing = data.workshopSpacing > 0f ? data.workshopSpacing : 7.5f;
+            float spacing = data != null && data.workshopSpacing > 0f ? data.workshopSpacing : 7.5f;
 
             while (list.Count < costs.Length)
             {
@@ -104,9 +106,16 @@ public class WorkshopManager : MonoBehaviour
     {
         if (cameraController == null) cameraController = FindAnyObjectByType<CameraController>();
 
-        if (buyWorkshopButton != null) buyWorkshopButton.onClick.AddListener(TryBuyCurrentWorkshop);
+        if (buyWorkshopButton != null)
+        {
+            buyWorkshopButton.onClick.AddListener(TryBuyCurrentWorkshop);
+            AffordableTint.Attach(buyWorkshopButton, AffordableTint.Money(() =>
+                CurrentWorkshop != null ? CurrentWorkshop.WorkshopCost : double.MaxValue));
+        }
         if (leftArrowButton != null) leftArrowButton.onClick.AddListener(ShowPreviousWorkshop);
         if (rightArrowButton != null) rightArrowButton.onClick.AddListener(ShowNextWorkshop);
+        WorkshopTitleStyle.Apply(workshopTitleText as TextMeshProUGUI);
+        WorkshopPanelStyle.Apply(globalBuyPanel, buyWorkshopButton, buyCostText);
 
         LoadOrInitWorkshops();
         MoveCameraToCurrentWorkshop(true);
@@ -167,11 +176,19 @@ public class WorkshopManager : MonoBehaviour
         // Поки в'язницю не куплено (її перший цех), інші цехи в ній недоступні
         if (!IsPrisonOwned && currentIndex != 0) return;
 
+        bool isPrisonPurchase = !IsPrisonOwned && currentIndex == 0;
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(currentWorkshop.WorkshopCost))
         {
             currentWorkshop.UnlockWorkshop();
             RefreshUI();
             RefreshGuardSlots();
+
+            MetaProgress.Add(StatId.WorkshopsBought);
+            if (isPrisonPurchase) MetaProgress.Add(StatId.PrisonsBought);
+            GameAnalytics.Event(isPrisonPurchase ? "prison_bought" : "workshop_unlocked",
+                ("prison", SceneName), ("workshop", currentIndex + 1));
+            Feedback.Purchase(currentWorkshop.transform);
+
             if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
         }
     }
@@ -250,14 +267,13 @@ public class WorkshopManager : MonoBehaviour
 
         // Для старих збережень без часу візиту беремо час виходу з гри
         DateTime? lastVisit = null;
-        if (!string.IsNullOrEmpty(prison.lastVisitTime) &&
-            DateTime.TryParse(prison.lastVisitTime, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTime parsed))
-            lastVisit = parsed.ToUniversalTime();
+        if (TrustedTime.TryParseIso(prison.lastVisitTime, out DateTime parsed))
+            lastVisit = parsed;
         else if (SaveSystem.Instance != null)
             lastVisit = SaveSystem.Instance.PreviousSessionExitUtc;
 
         if (!lastVisit.HasValue) yield break;
-        TimeSpan timeAway = DateTime.UtcNow - lastVisit.Value;
+        TimeSpan timeAway = TrustedTime.UtcNow - lastVisit.Value;
 
         // Чекаємо кадр, щоб EconomyManager встиг завантажити баланс
         yield return null;
@@ -347,6 +363,15 @@ public class WorkshopManager : MonoBehaviour
         workshop.SetGuard(guard);
     }
 
+    /// <summary>Чи вже працює цей охоронець у якомусь цеху цієї в'язниці.</summary>
+    public bool IsGuardWorking(GuardDataSO guard)
+    {
+        if (guard == null || !HasWorkshops) return false;
+        foreach (var workshop in workshops)
+            if (workshop != null && workshop.HasGuard && workshop.AssignedGuard.Data == guard) return true;
+        return false;
+    }
+
     /// <summary>Скільки охоронців зараз найнято в цій в'язниці (від цього залежить ціна наступного).</summary>
     public int CountGuards()
     {
@@ -383,7 +408,7 @@ public class WorkshopManager : MonoBehaviour
         var prison = new PrisonSaveData
         {
             sceneName = SceneName,
-            lastVisitTime = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)
+            lastVisitTime = TrustedTime.ToIso(TrustedTime.UtcNow)
         };
 
         for (int i = 0; i < workshops.Length; i++)

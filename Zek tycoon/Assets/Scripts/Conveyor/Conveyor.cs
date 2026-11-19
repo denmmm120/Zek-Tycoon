@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -62,10 +63,97 @@ public class Conveyor : MonoBehaviour
             if (workButton.GetComponent<ButtonPressEffect>() == null)
                 workButton.AddComponent<ButtonPressEffect>();
 
-            // На новій картинці кнопки напис уже намальований — текст поверх неї не потрібен
-            foreach (var label in workButton.GetComponentsInChildren<TMPro.TMP_Text>(true))
-                label.gameObject.SetActive(false);
+            SetupRunLabel();
         }
+    }
+
+    // ---------- Напис на кнопці запуску (перекладається) ----------
+
+    private const string RUN_LABEL = "RunLabel";
+    private const string RUN_BLANK_SPRITE = "UI/RunButtonBlank";
+    private static Sprite runBlankSprite;
+    private TextMeshProUGUI runLabel;
+
+    private static Sprite RunBlankSprite
+    {
+        get
+        {
+            if (runBlankSprite == null)
+            {
+                Sprite[] sprites = Resources.LoadAll<Sprite>(RUN_BLANK_SPRITE);
+                if (sprites != null && sprites.Length > 0) runBlankSprite = sprites[0];
+            }
+            return runBlankSprite;
+        }
+    }
+
+    /// <summary>
+    /// Ставить на кнопку чисту картинку (без намальованого «RUN») і перекладений напис поверх неї.
+    /// Якщо чистої картинки немає — лишається стара з намальованим словом.
+    /// </summary>
+    private void SetupRunLabel()
+    {
+        foreach (var label in workButton.GetComponentsInChildren<TMP_Text>(true))
+            if (label.name != RUN_LABEL) label.gameObject.SetActive(false);
+
+        Image image = workButton.GetComponent<Image>();
+        Sprite blank = RunBlankSprite;
+        if (image == null || blank == null) return;
+        image.sprite = blank;
+
+        if (runLabel == null)
+        {
+            Transform existing = workButton.transform.Find(RUN_LABEL);
+            runLabel = existing != null ? existing.GetComponent<TextMeshProUGUI>() : null;
+        }
+
+        if (runLabel == null)
+        {
+            var go = new GameObject(RUN_LABEL, typeof(RectTransform));
+            go.layer = workButton.layer;
+            go.transform.SetParent(workButton.transform, false);
+            runLabel = go.AddComponent<TextMeshProUGUI>();
+        }
+
+        // Видима частина кнопки — по центру картинки; напис займає її середину
+        RectTransform rect = runLabel.rectTransform;
+        RectTransform buttonRect = workButton.transform as RectTransform;
+        float height = buttonRect != null ? buttonRect.rect.height : 8f;
+        float width = buttonRect != null ? buttonRect.rect.width : 16f;
+        rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(Mathf.Min(width, height * 1.18f) * 0.74f, height * BUTTON_VISIBLE_HEIGHT * 0.62f);
+
+        TMP_FontAsset font = WorkshopTitleStyle.Font;
+        if (font != null) runLabel.font = font;
+        runLabel.enableAutoSizing = true;
+        runLabel.fontSizeMin = 0.1f;
+        runLabel.fontSizeMax = 100f;
+        runLabel.alignment = TextAlignmentOptions.Center;
+        runLabel.textWrappingMode = TextWrappingModes.NoWrap;
+        runLabel.color = new Color32(196, 82, 10, 255);
+        runLabel.raycastTarget = false;
+        runLabel.margin = Vector4.zero;
+        runLabel.gameObject.SetActive(true);
+
+        UpdateRunLabel();
+    }
+
+    private void UpdateRunLabel()
+    {
+        if (runLabel != null) runLabel.text = LocalizationManager.Get("ui_run");
+    }
+
+    private void OnEnable()
+    {
+        LocalizationManager.OnLanguageChanged += UpdateRunLabel;
+        UpdateRunLabel();
+    }
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLanguageChanged -= UpdateRunLabel;
     }
 
     // Зек — це об'єкт зі спрайтом і колайдером, який не є деревом чи складом

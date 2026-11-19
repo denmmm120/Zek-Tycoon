@@ -1,6 +1,10 @@
 using System.Collections.Generic;
 using UnityEngine;
 
+/// <summary>
+/// Найм охоронців у цехах. Гравець сам обирає охоронця зі своїх: базові (Анжела, Піт) можуть працювати
+/// в будь-якій кількості цехів, а кожен куплений за кристали — лише в одному цеху на в'язницю.
+/// </summary>
 public class GuardHire : MonoBehaviour
 {
     public static GuardHire Instance { get; private set; }
@@ -8,13 +12,6 @@ public class GuardHire : MonoBehaviour
     [Header("Available Guards")]
     [SerializeField] private GuardDataSO[] availableGuardDatas;
     [SerializeField] private GuardController guardPrefab;
-
-    [Header("Hire Price")]
-    [Tooltip("У скільки разів дорожчає найм за кожного вже найнятого охоронця в цій в'язниці")]
-    [SerializeField, Min(1f)] private float hireCostGrowth = 1.5f;
-
-    // Охоронець, якого пропонують у кожному цеху. Обирається заздалегідь, щоб гравець бачив ціну до покупки.
-    private readonly Dictionary<Workshop, GuardDataSO> candidates = new Dictionary<Workshop, GuardDataSO>();
 
     private void Awake()
     {
@@ -27,72 +24,68 @@ public class GuardHire : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    public GuardDataSO GetCandidate(Workshop workshop)
-    {
-        if (workshop == null || availableGuardDatas == null || availableGuardDatas.Length == 0) return null;
+    /// <summary>Усі охоронці гравця: базові + куплені картки.</summary>
+    public List<GuardDataSO> GetOwnedGuards() => GuardCards.GetHirePool(availableGuardDatas);
 
-        if (!candidates.TryGetValue(workshop, out GuardDataSO candidate) || candidate == null)
-        {
-            candidate = PickRandomGuard();
-            candidates[workshop] = candidate;
-        }
-        return candidate;
+    /// <summary>Базового охоронця можна ставити в скільки завгодно цехів.</summary>
+    public bool IsUnlimited(GuardDataSO guard)
+    {
+        if (guard == null) return false;
+        if (GuardCards.IsStarter(guard)) return true;
+        if (availableGuardDatas != null)
+            foreach (var starter in availableGuardDatas)
+                if (starter == guard) return true;
+        return false;
     }
 
-    // Випадковий охоронець з урахуванням ваги появи (GuardDataSO.spawnWeight)
-    private GuardDataSO PickRandomGuard()
+    /// <summary>Чи можна найняти цього охоронця в поточній в'язниці (куплений охоронець — лише один на в'язницю).</summary>
+    public bool IsAvailable(GuardDataSO guard)
     {
-        float totalWeight = 0f;
-        foreach (var data in availableGuardDatas)
-            if (data != null) totalWeight += Mathf.Max(0f, data.spawnWeight);
-
-        // Ваги не задані — усі рівноймовірні
-        if (totalWeight <= 0f) return availableGuardDatas[Random.Range(0, availableGuardDatas.Length)];
-
-        float roll = Random.value * totalWeight;
-        GuardDataSO last = null;
-        foreach (var data in availableGuardDatas)
-        {
-            if (data == null || data.spawnWeight <= 0f) continue;
-            last = data;
-            roll -= data.spawnWeight;
-            if (roll < 0f) return data;
-        }
-        return last;
+        if (guard == null || !GuardCards.IsOwned(guard) && !IsUnlimited(guard)) return false;
+        if (IsUnlimited(guard)) return true;
+        return WorkshopManager.Instance == null || !WorkshopManager.Instance.IsGuardWorking(guard);
     }
 
-    public double GetHireCost(Workshop workshop)
+    public double GetHireCost(Workshop workshop, GuardDataSO guard)
     {
-        GuardDataSO candidate = GetCandidate(workshop);
-        if (candidate == null) return 0;
+        if (guard == null) return 0;
 
-        double cost = candidate.GetLevelData(0).upgradeCost * PrisonConfigurator.CostMultiplier;
+        double cost = guard.GetLevelData(0).upgradeCost * PrisonConfigurator.CostMultiplier;
 
         // Кожен наступний охоронець дорожчий, а в дорожчому цеху охоронець коштує більше
         WorkshopManager manager = WorkshopManager.Instance;
         if (manager != null)
         {
-            cost *= System.Math.Pow(Mathf.Max(1f, hireCostGrowth), manager.CountGuards());
+            cost *= System.Math.Pow(System.Math.Max(1.0, GameBalance.Default.guardHireCostGrowth), manager.CountGuards());
             cost *= manager.GetWorkshopCostFactor(workshop);
         }
         return System.Math.Round(cost);
     }
 
-    public bool TryHireGuard(Workshop workshop, Transform spawnPoint)
+    /// <summary>Найдешевший охоронець, якого зараз можна найняти в цьому цеху (для кнопки і туторіалу).</summary>
+    public double GetHireCost(Workshop workshop)
     {
-        if (workshop == null || spawnPoint == null || guardPrefab == null) return false;
-        if (workshop.HasGuard || !workshop.IsUnlocked) return false;
+        double cheapest = double.MaxValue;
+        foreach (var guard in GetOwnedGuards())
+            if (IsAvailable(guard)) cheapest = System.Math.Min(cheapest, GetHireCost(workshop, guard));
+        return cheapest == double.MaxValue ? 0 : cheapest;
+    }
 
-        GuardDataSO guardData = GetCandidate(workshop);
-        if (guardData == null) return false;
+    public bool TryHireGuard(Workshop workshop, Transform spawnPoint, GuardDataSO guardData)
+    {
+        if (workshop == null || spawnPoint == null || guardPrefab == null || guardData == null) return false;
+        if (workshop.HasGuard || !workshop.IsUnlocked || !IsAvailable(guardData)) return false;
 
-        if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendMoney(GetHireCost(workshop)))
+        if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendMoney(GetHireCost(workshop, guardData)))
             return false;
 
         GuardController newGuard = Instantiate(guardPrefab, spawnPoint.position, spawnPoint.rotation, spawnPoint);
         newGuard.Initialize(guardData);
         workshop.SetGuard(newGuard);
-        candidates.Remove(workshop);
+
+        MetaProgress.Add(StatId.GuardsHired);
+        GameAnalytics.Event("guard_hired", ("guard", guardData.name), ("rarity", guardData.rarity.ToString()));
+        Feedback.Purchase(newGuard.transform);
 
         if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
         return true;
@@ -100,13 +93,13 @@ public class GuardHire : MonoBehaviour
 
     public GuardDataSO GetGuardDataByName(string guardName)
     {
-        if (availableGuardDatas == null || string.IsNullOrEmpty(guardName)) return null;
+        if (string.IsNullOrEmpty(guardName)) return null;
 
-        foreach (var guardData in availableGuardDatas)
-        {
-            if (guardData != null && guardData.name == guardName)
-                return guardData;
-        }
-        return null;
+        if (availableGuardDatas != null)
+            foreach (var guardData in availableGuardDatas)
+                if (guardData != null && guardData.name == guardName)
+                    return guardData;
+
+        return GameBalance.Default.FindGuard(guardName);
     }
 }

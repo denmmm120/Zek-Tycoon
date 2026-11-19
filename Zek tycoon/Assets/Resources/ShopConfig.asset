@@ -1,0 +1,140 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f7a9c2e5b8d4a16b0e4c7d9a2f5b8e1, type: 3}
+  m_Name: ShopConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ShopConfig
+  products:
+  - id: gems_80
+    kind: 0
+    gems: 80
+    coinsHours: 0
+    minCoins: 0
+    skinId:
+    fallbackPrice: $0.99
+    badgeKey:
+  - id: gems_500
+    kind: 0
+    gems: 500
+    coinsHours: 0
+    minCoins: 0
+    skinId:
+    fallbackPrice: $4.99
+    badgeKey: shop_badge_popular
+  - id: gems_1200
+    kind: 0
+    gems: 1200
+    coinsHours: 0
+    minCoins: 0
+    skinId:
+    fallbackPrice: $9.99
+    badgeKey: shop_badge_best
+  - id: coins_small
+    kind: 1
+    gems: 0
+    coinsHours: 2
+    minCoins: 5000
+    skinId:
+    fallbackPrice: $0.99
+    badgeKey:
+  - id: coins_big
+    kind: 1
+    gems: 0
+    coinsHours: 12
+    minCoins: 50000
+    skinId:
+    fallbackPrice: $4.99
+    badgeKey: shop_badge_best
+  - id: skin_gold
+    kind: 2
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: gold
+    fallbackPrice: $2.99
+    badgeKey:
+  - id: skin_neon
+    kind: 2
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: neon
+    fallbackPrice: $1.99
+    badgeKey:
+  - id: skin_shadow
+    kind: 2
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: shadow
+    fallbackPrice: $1.99
+    badgeKey:
+  - id: guard_skin_gold
+    kind: 2
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: guard_gold
+    fallbackPrice: $2.99
+    badgeKey:
+  - id: guard_skin_spec
+    kind: 2
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: guard_spec
+    fallbackPrice: $1.99
+    badgeKey:
+  skins:
+  - id: gold
+    nameKey: skin_gold
+    tint: {r: 1, g: 0.84, b: 0.3, a: 1}
+    animations: {fileID: 0}
+  - id: neon
+    nameKey: skin_neon
+    tint: {r: 0.45, g: 1, b: 0.85, a: 1}
+    animations: {fileID: 0}
+  - id: shadow
+    nameKey: skin_shadow
+    tint: {r: 0.45, g: 0.45, b: 0.6, a: 1}
+    animations: {fileID: 0}
+  - id: guard_gold
+    target: 1
+    nameKey: skin_guard_gold
+    tint: {r: 1, g: 0.84, b: 0.3, a: 1}
+    animations: {fileID: 0}
+    guardAnimator: {fileID: 0}
+  - id: guard_spec
+    target: 1
+    nameKey: skin_guard_spec
+    tint: {r: 0.5, g: 0.6, b: 0.85, a: 1}
+    animations: {fileID: 0}
+    guardAnimator: {fileID: 0}
+  - id: guard_camo
+    target: 1
+    nameKey: skin_guard_camo
+    tint: {r: 0.6, g: 0.8, b: 0.45, a: 1}
+    animations: {fileID: 0}
+    guardAnimator: {fileID: 0}
+  promoCodes:
+  - code: ZEKSTART
+    gems: 50
+    coins: 10000
+    coinsHours: 0
+    skinIds: []
+    validUntil:
+  - code: CAMO2026
+    gems: 0
+    coins: 0
+    coinsHours: 1
+    skinIds:
+    - guard_camo
+    validUntil: 2026-12-31

@@ -55,8 +55,8 @@ MonoBehaviour:
     sceneText: 
   - key: ui_run
     english: "RUN"
-    ukrainian: "\u041f\u0420\u0410\u0426\u042e\u0419"
-    spanish: "TRABAJA"
+    ukrainian: "\u0412\u041f\u0415\u0420\u0415\u0414"
+    spanish: "\u00a1VAMOS!"
     sceneText: 
   - key: ui_skip
     english: "Skip"
@@ -144,9 +144,9 @@ MonoBehaviour:
     spanish: "Nivel {0}"
     sceneText: 
   - key: guard_stats
-    english: "Escape chance: {0} \u2794 <color=green>{1}</color>\nSpeed: x{2} \u2794 <color=green>x{3}</color>"
-    ukrainian: "\u0428\u0430\u043d\u0441 \u0432\u0442\u0435\u0447\u0456: {0} \u2794 <color=green>{1}</color>\n\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: x{2} \u2794 <color=green>x{3}</color>"
-    spanish: "Prob. de fuga: {0} \u2794 <color=green>{1}</color>\nVelocidad: x{2} \u2794 <color=green>x{3}</color>"
+    english: "Escape chance: {0} \u00bb <color=green>{1}</color>\nSpeed: x{2} \u00bb <color=green>x{3}</color>"
+    ukrainian: "\u0428\u0430\u043d\u0441 \u0432\u0442\u0435\u0447\u0456: {0} \u00bb <color=green>{1}</color>\n\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: x{2} \u00bb <color=green>x{3}</color>"
+    spanish: "Prob. de fuga: {0} \u00bb <color=green>{1}</color>\nVelocidad: x{2} \u00bb <color=green>x{3}</color>"
     sceneText: 
   - key: guard_stats_max
     english: "MAX LEVEL\nEscape: {0}\nSpeed: x{1}"
@@ -262,4 +262,794 @@ MonoBehaviour:
     english: "Escaped!"
     ukrainian: "\u0412\u0442\u0456\u043a!"
     spanish: "\u00a1Escap\u00f3!"
+    sceneText: 
+  - key: meta_achievements
+    english: "Awards"
+    ukrainian: "\u041d\u0430\u0433\u043e\u0440\u043e\u0434\u0438"
+    spanish: "Logros"
+    sceneText: 
+  - key: meta_cards
+    english: "Guards"
+    ukrainian: "\u041e\u0445\u043e\u0440\u043e\u043d\u0446\u0456"
+    spanish: "Guardias"
+    sceneText: 
+  - key: meta_boosts
+    english: "Boosts"
+    ukrainian: "\u0411\u0443\u0441\u0442\u0438"
+    spanish: "Mejoras"
+    sceneText: 
+  - key: meta_prestige
+    english: "Prestige"
+    ukrainian: "\u041f\u0440\u0435\u0441\u0442\u0438\u0436"
+    spanish: "Prestigio"
+    sceneText: 
+  - key: meta_daily
+    english: "Daily"
+    ukrainian: "\u0429\u043e\u0434\u043d\u044f"
+    spanish: "Diario"
+    sceneText: 
+  - key: title_achievements
+    english: "Achievements"
+    ukrainian: "\u0414\u043e\u0441\u044f\u0433\u043d\u0435\u043d\u043d\u044f"
+    spanish: "Logros"
+    sceneText: 
+  - key: title_cards
+    english: "Guard Cards"
+    ukrainian: "\u041a\u0430\u0440\u0442\u043a\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432"
+    spanish: "Cartas de guardias"
+    sceneText: 
+  - key: title_boosts
+    english: "Boosts"
+    ukrainian: "\u0411\u0443\u0441\u0442\u0438"
+    spanish: "Mejoras temporales"
+    sceneText: 
+  - key: title_prestige
+    english: "Prestige"
+    ukrainian: "\u041f\u0440\u0435\u0441\u0442\u0438\u0436"
+    spanish: "Prestigio"
+    sceneText: 
+  - key: title_daily
+    english: "Daily Reward"
+    ukrainian: "\u0429\u043e\u0434\u0435\u043d\u043d\u0430 \u043d\u0430\u0433\u043e\u0440\u043e\u0434\u0430"
+    spanish: "Recompensa diaria"
+    sceneText: 
+  - key: ach_ConveyorsBought
+    english: "Buy {0} conveyors"
+    ukrainian: "\u041a\u0443\u043f\u0438 {0} \u043a\u043e\u043d\u0432\u0435\u0454\u0440\u0456\u0432"
+    spanish: "Compra {0} cintas"
+    sceneText: 
+  - key: ach_GuardsHired
+    english: "Hire {0} guards"
+    ukrainian: "\u041d\u0430\u0439\u043c\u0438 {0} \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432"
+    spanish: "Contrata {0} guardias"
+    sceneText: 
+  - key: ach_ZekUpgrades
+    english: "Upgrade prisoners {0} times"
+    ukrainian: "\u041f\u043e\u043a\u0440\u0430\u0449 \u0437\u0435\u043a\u0456\u0432 {0} \u0440\u0430\u0437\u0456\u0432"
+    spanish: "Mejora presos {0} veces"
+    sceneText: 
+  - key: ach_GuardUpgrades
+    english: "Upgrade guards {0} times"
+    ukrainian: "\u041f\u043e\u043a\u0440\u0430\u0449 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432 {0} \u0440\u0430\u0437\u0456\u0432"
+    spanish: "Mejora guardias {0} veces"
+    sceneText: 
+  - key: ach_WorkshopsBought
+    english: "Open {0} workshops"
+    ukrainian: "\u0412\u0456\u0434\u043a\u0440\u0438\u0439 {0} \u0446\u0435\u0445\u0456\u0432"
+    spanish: "Abre {0} talleres"
+    sceneText: 
+  - key: ach_PrisonsBought
+    english: "Buy {0} prisons"
+    ukrainian: "\u041a\u0443\u043f\u0438 {0} \u0432'\u044f\u0437\u043d\u0438\u0446\u044c"
+    spanish: "Compra {0} prisiones"
+    sceneText: 
+  - key: ach_MoneyEarned
+    english: "Earn ${0}"
+    ukrainian: "\u0417\u0430\u0440\u043e\u0431\u0456 ${0}"
+    spanish: "Gana ${0}"
+    sceneText: 
+  - key: ach_Escapes
+    english: "See {0} escapes"
+    ukrainian: "\u041f\u043e\u0431\u0430\u0447 {0} \u0432\u0442\u0435\u0447"
+    spanish: "Presencia {0} fugas"
+    sceneText: 
+  - key: ach_Prestiges
+    english: "Prestige {0} times"
+    ukrainian: "\u0417\u0440\u043e\u0431\u0438 \u043f\u0440\u0435\u0441\u0442\u0438\u0436 {0} \u0440\u0430\u0437"
+    spanish: "Haz prestigio {0} veces"
+    sceneText: 
+  - key: ach_AdsWatched
+    english: "Watch {0} ads"
+    ukrainian: "\u041f\u0435\u0440\u0435\u0433\u043b\u044f\u043d\u044c {0} \u0440\u0435\u043a\u043b\u0430\u043c"
+    spanish: "Mira {0} anuncios"
+    sceneText: 
+  - key: ach_DailyClaims
+    english: "Claim {0} daily rewards"
+    ukrainian: "\u0417\u0430\u0431\u0435\u0440\u0438 {0} \u0449\u043e\u0434\u0435\u043d\u043d\u0438\u0445 \u043d\u0430\u0433\u043e\u0440\u043e\u0434"
+    spanish: "Reclama {0} recompensas diarias"
+    sceneText: 
+  - key: ach_BoostsUsed
+    english: "Use {0} boosts"
+    ukrainian: "\u0412\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u0439 {0} \u0431\u0443\u0441\u0442\u0456\u0432"
+    spanish: "Usa {0} mejoras"
+    sceneText: 
+  - key: ach_CardsBought
+    english: "Collect {0} guard cards"
+    ukrainian: "\u0417\u0431\u0435\u0440\u0438 {0} \u043a\u0430\u0440\u0442\u043e\u043a \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432"
+    spanish: "Consigue {0} cartas de guardias"
+    sceneText: 
+  - key: ui_claim
+    english: "Claim"
+    ukrainian: "\u0417\u0430\u0431\u0440\u0430\u0442\u0438"
+    spanish: "Reclamar"
+    sceneText: 
+  - key: ui_claimed
+    english: "Claimed"
+    ukrainian: "\u041e\u0442\u0440\u0438\u043c\u0430\u043d\u043e"
+    spanish: "Reclamado"
+    sceneText: 
+  - key: ui_owned
+    english: "Owned"
+    ukrainian: "\u041a\u0443\u043f\u043b\u0435\u043d\u043e"
+    spanish: "Comprado"
+    sceneText: 
+  - key: ui_base
+    english: "Base"
+    ukrainian: "\u0411\u0430\u0437\u043e\u0432\u0456"
+    spanish: "B\u00e1sicos"
+    sceneText: 
+  - key: ui_ad
+    english: "Watch ad"
+    ukrainian: "\u0420\u0435\u043a\u043b\u0430\u043c\u0430"
+    spanish: "Anuncio"
+    sceneText: 
+  - key: ui_active
+    english: "Active {0}"
+    ukrainian: "\u0414\u0456\u0454 {0}"
+    spanish: "Activo {0}"
+    sceneText: 
+  - key: rarity_Common
+    english: "Common"
+    ukrainian: "\u0417\u0432\u0438\u0447\u0430\u0439\u043d\u0456"
+    spanish: "Comunes"
+    sceneText: 
+  - key: rarity_Uncommon
+    english: "Uncommon"
+    ukrainian: "\u041d\u0435\u0437\u0432\u0438\u0447\u0430\u0439\u043d\u0456"
+    spanish: "Poco comunes"
+    sceneText: 
+  - key: rarity_Rare
+    english: "Rare"
+    ukrainian: "\u0420\u0456\u0434\u043a\u0456\u0441\u043d\u0456"
+    spanish: "Raros"
+    sceneText: 
+  - key: rarity_Epic
+    english: "Epic"
+    ukrainian: "\u0415\u043f\u0456\u0447\u043d\u0456"
+    spanish: "\u00c9picos"
+    sceneText: 
+  - key: rarity_Legendary
+    english: "Legendary"
+    ukrainian: "\u041b\u0435\u0433\u0435\u043d\u0434\u0430\u0440\u043d\u0456"
+    spanish: "Legendarios"
+    sceneText: 
+  - key: cards_hint
+    english: "Bought guards can be chosen when you hire a guard in a workshop: each one in only one workshop per prison. Angela and Pit can work anywhere."
+    ukrainian: "\u041a\u0443\u043f\u043b\u0435\u043d\u0438\u0445 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432 \u043c\u043e\u0436\u043d\u0430 \u043e\u0431\u0440\u0430\u0442\u0438 \u043f\u0456\u0434 \u0447\u0430\u0441 \u043d\u0430\u0439\u043c\u0443 \u0432 \u0446\u0435\u0445\u0443: \u043a\u043e\u0436\u043d\u043e\u0433\u043e \u2014 \u043b\u0438\u0448\u0435 \u0432 \u043e\u0434\u0438\u043d \u0446\u0435\u0445 \u043d\u0430 \u0432'\u044f\u0437\u043d\u0438\u0446\u044e. \u0410\u043d\u0436\u0435\u043b\u0430 \u0456 \u041f\u0456\u0442 \u043c\u043e\u0436\u0443\u0442\u044c \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438 \u0434\u0435 \u0437\u0430\u0432\u0433\u043e\u0434\u043d\u043e."
+    spanish: "Los guardias comprados se pueden elegir al contratar en un taller: cada uno solo en un taller por prisi\u00f3n. Angela y Pit pueden trabajar en cualquier lugar."
+    sceneText: 
+  - key: card_stats
+    english: "Escape: {0} \u00bb {1}\nSpeed: x{2} \u00bb x{3}"
+    ukrainian: "\u0412\u0442\u0435\u0447\u0430: {0} \u00bb {1}\n\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: x{2} \u00bb x{3}"
+    spanish: "Fuga: {0} \u00bb {1}\nVelocidad: x{2} \u00bb x{3}"
+    sceneText: 
+  - key: boosts_hint
+    english: "Boosts work for a limited time. Buying the same boost again adds more time."
+    ukrainian: "\u0411\u0443\u0441\u0442\u0438 \u0434\u0456\u044e\u0442\u044c \u043e\u0431\u043c\u0435\u0436\u0435\u043d\u0438\u0439 \u0447\u0430\u0441. \u041f\u043e\u0432\u0442\u043e\u0440\u043d\u0430 \u043f\u043e\u043a\u0443\u043f\u043a\u0430 \u0442\u043e\u0433\u043e \u0441\u0430\u043c\u043e\u0433\u043e \u0431\u0443\u0441\u0442\u0443 \u0434\u043e\u0434\u0430\u0454 \u0447\u0430\u0441\u0443."
+    spanish: "Las mejoras duran un tiempo limitado. Comprar la misma otra vez a\u00f1ade m\u00e1s tiempo."
+    sceneText: 
+  - key: boost_income_x2
+    english: "Income x2"
+    ukrainian: "\u0414\u043e\u0445\u0456\u0434 x2"
+    spanish: "Ingresos x2"
+    sceneText: 
+  - key: boost_speed_x2
+    english: "Prisoner speed x2"
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c \u0437\u0435\u043a\u0456\u0432 x2"
+    spanish: "Velocidad de presos x2"
+    sceneText: 
+  - key: boost_no_escapes
+    english: "No escapes"
+    ukrainian: "\u0411\u0435\u0437 \u0432\u0442\u0435\u0447"
+    spanish: "Sin fugas"
+    sceneText: 
+  - key: boost_income_x5
+    english: "Income x5"
+    ukrainian: "\u0414\u043e\u0445\u0456\u0434 x5"
+    spanish: "Ingresos x5"
+    sceneText: 
+  - key: boost_short_income_x2
+    english: "$ x2"
+    ukrainian: "$ x2"
+    spanish: "$ x2"
+    sceneText: 
+  - key: boost_short_speed_x2
+    english: "Speed x2"
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a. x2"
+    spanish: "Vel. x2"
+    sceneText: 
+  - key: boost_short_no_escapes
+    english: "No escapes"
+    ukrainian: "\u0411\u0435\u0437 \u0432\u0442\u0435\u0447"
+    spanish: "Sin fugas"
+    sceneText: 
+  - key: boost_short_income_x5
+    english: "$ x5"
+    ukrainian: "$ x5"
+    spanish: "$ x5"
+    sceneText: 
+  - key: boost_duration
+    english: "{0} min"
+    ukrainian: "{0} \u0445\u0432"
+    spanish: "{0} min"
+    sceneText: 
+  - key: prestige_info
+    english: "Reset all prisons and money to get prestige points. Each point gives +{0}% income forever. Gems, guard cards and achievements stay."
+    ukrainian: "\u0421\u043a\u0438\u043d\u044c \u0443\u0441\u0456 \u0432'\u044f\u0437\u043d\u0438\u0446\u0456 \u0439 \u0433\u0440\u043e\u0448\u0456, \u0449\u043e\u0431 \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043e\u0447\u043a\u0438 \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443. \u041a\u043e\u0436\u043d\u0435 \u043e\u0447\u043a\u043e \u043d\u0430\u0437\u0430\u0432\u0436\u0434\u0438 \u0434\u0430\u0454 +{0}% \u0434\u043e\u0445\u043e\u0434\u0443. \u041a\u0440\u0438\u0441\u0442\u0430\u043b\u0438, \u043a\u0430\u0440\u0442\u043a\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432 \u0456 \u0434\u043e\u0441\u044f\u0433\u043d\u0435\u043d\u043d\u044f \u0437\u0430\u043b\u0438\u0448\u0430\u0442\u044c\u0441\u044f."
+    spanish: "Reinicia todas las prisiones y el dinero para obtener puntos de prestigio. Cada punto da +{0}% de ingresos para siempre. Las gemas, cartas y logros se mantienen."
+    sceneText: 
+  - key: prestige_current
+    english: "Prestige points: {0}\nIncome bonus: x{1}"
+    ukrainian: "\u041e\u0447\u043a\u0438 \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443: {0}\n\u0411\u043e\u043d\u0443\u0441 \u0434\u043e\u0445\u043e\u0434\u0443: x{1}"
+    spanish: "Puntos de prestigio: {0}\nBonus de ingresos: x{1}"
+    sceneText: 
+  - key: prestige_earned
+    english: "Earned since last prestige: ${0}"
+    ukrainian: "\u0417\u0430\u0440\u043e\u0431\u043b\u0435\u043d\u043e \u0437 \u043c\u0438\u043d\u0443\u043b\u043e\u0433\u043e \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443: ${0}"
+    spanish: "Ganado desde el \u00faltimo prestigio: ${0}"
+    sceneText: 
+  - key: prestige_next
+    english: "Next point at: ${0}"
+    ukrainian: "\u041d\u0430\u0441\u0442\u0443\u043f\u043d\u0435 \u043e\u0447\u043a\u043e: ${0}"
+    spanish: "Siguiente punto: ${0}"
+    sceneText: 
+  - key: prestige_pending
+    english: "You will get: {0} points (income x{1})"
+    ukrainian: "\u041e\u0442\u0440\u0438\u043c\u0430\u0454\u0448: {0} \u043e\u0447\u043e\u043a (\u0434\u043e\u0445\u0456\u0434 x{1})"
+    spanish: "Obtendr\u00e1s: {0} puntos (ingresos x{1})"
+    sceneText: 
+  - key: prestige_button
+    english: "Prestige +{0}"
+    ukrainian: "\u041f\u0440\u0435\u0441\u0442\u0438\u0436 +{0}"
+    spanish: "Prestigio +{0}"
+    sceneText: 
+  - key: prestige_confirm
+    english: "Tap again to confirm"
+    ukrainian: "\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0449\u043e\u0431 \u043f\u0456\u0434\u0442\u0432\u0435\u0440\u0434\u0438\u0442\u0438"
+    spanish: "Toca otra vez para confirmar"
+    sceneText: 
+  - key: prestige_locked
+    english: "Earn more to prestige"
+    ukrainian: "\u0417\u0430\u0440\u043e\u0431\u0456 \u0431\u0456\u043b\u044c\u0448\u0435 \u0434\u043b\u044f \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443"
+    spanish: "Gana m\u00e1s para el prestigio"
+    sceneText: 
+  - key: daily_info
+    english: "Log in every day for gems. Miss a day and the streak starts over."
+    ukrainian: "\u0417\u0430\u0445\u043e\u0434\u044c \u0449\u043e\u0434\u043d\u044f \u043f\u043e \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438. \u041f\u0440\u043e\u043f\u0443\u0441\u0442\u0438\u0448 \u0434\u0435\u043d\u044c \u2014 \u0441\u0435\u0440\u0456\u044f \u043f\u043e\u0447\u043d\u0435\u0442\u044c\u0441\u044f \u0441\u043f\u043e\u0447\u0430\u0442\u043a\u0443."
+    spanish: "Entra cada d\u00eda para ganar gemas. Si faltas un d\u00eda, la racha empieza de nuevo."
+    sceneText: 
+  - key: daily_day
+    english: "Day {0}"
+    ukrainian: "\u0414\u0435\u043d\u044c {0}"
+    spanish: "D\u00eda {0}"
+    sceneText: 
+  - key: daily_come_back
+    english: "Come back tomorrow!"
+    ukrainian: "\u041f\u043e\u0432\u0435\u0440\u0442\u0430\u0439\u0441\u044f \u0437\u0430\u0432\u0442\u0440\u0430!"
+    spanish: "\u00a1Vuelve ma\u00f1ana!"
+    sceneText: 
+  - key: income_per_sec
+    english: "+${0}/s"
+    ukrainian: "+${0}/\u0441"
+    spanish: "+${0}/s"
+    sceneText: 
+  - key: toast_no_gems
+    english: "Not enough gems"
+    ukrainian: "\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043d\u044c\u043e \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432"
+    spanish: "No hay suficientes gemas"
+    sceneText: 
+  - key: toast_not_done
+    english: "Not completed yet"
+    ukrainian: "\u0429\u0435 \u043d\u0435 \u0432\u0438\u043a\u043e\u043d\u0430\u043d\u043e"
+    spanish: "A\u00fan no completado"
+    sceneText: 
+  - key: toast_gems
+    english: "+{0} gems"
+    ukrainian: "+{0} \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432"
+    spanish: "+{0} gemas"
+    sceneText: 
+  - key: toast_card_bought
+    english: "{0} joined your guards!"
+    ukrainian: "{0} \u0442\u0435\u043f\u0435\u0440 \u0441\u0435\u0440\u0435\u0434 \u0432\u0430\u0448\u0438\u0445 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432!"
+    spanish: "\u00a1{0} se uni\u00f3 a tus guardias!"
+    sceneText: 
+  - key: ads_not_ready
+    english: "Ad is not ready yet, try again later"
+    ukrainian: "\u0420\u0435\u043a\u043b\u0430\u043c\u0430 \u0449\u0435 \u043d\u0435 \u0433\u043e\u0442\u043e\u0432\u0430, \u0441\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u0456\u0437\u043d\u0456\u0448\u0435"
+    spanish: "El anuncio a\u00fan no est\u00e1 listo, int\u00e9ntalo m\u00e1s tarde"
+    sceneText: 
+  - key: notif_offline_title
+    english: "Storage is full!"
+    ukrainian: "\u0421\u043a\u043b\u0430\u0434 \u043f\u043e\u0432\u043d\u0438\u0439!"
+    spanish: "\u00a1El almac\u00e9n est\u00e1 lleno!"
+    sceneText: 
+  - key: notif_offline_text
+    english: "Your prisoners have earned the maximum offline income. Come and collect it!"
+    ukrainian: "\u0417\u0435\u043a\u0438 \u0437\u0430\u0440\u043e\u0431\u0438\u043b\u0438 \u043c\u0430\u043a\u0441\u0438\u043c\u0443\u043c \u043e\u0444\u043b\u0430\u0439\u043d-\u0434\u043e\u0445\u043e\u0434\u0443. \u0417\u0430\u0445\u043e\u0434\u044c \u0456 \u0437\u0430\u0431\u0438\u0440\u0430\u0439!"
+    spanish: "Tus presos han ganado el m\u00e1ximo de ingresos sin conexi\u00f3n. \u00a1Ven a recogerlos!"
+    sceneText: 
+  - key: notif_daily_title
+    english: "Daily reward is waiting"
+    ukrainian: "\u041d\u0430 \u0442\u0435\u0431\u0435 \u0447\u0435\u043a\u0430\u0454 \u0449\u043e\u0434\u0435\u043d\u043d\u0430 \u043d\u0430\u0433\u043e\u0440\u043e\u0434\u0430"
+    spanish: "Tu recompensa diaria te espera"
+    sceneText: 
+  - key: notif_daily_text
+    english: "Log in to keep your streak going!"
+    ukrainian: "\u0417\u0430\u0445\u043e\u0434\u044c, \u0449\u043e\u0431 \u043d\u0435 \u043f\u0435\u0440\u0435\u0440\u0432\u0430\u0442\u0438 \u0441\u0435\u0440\u0456\u044e!"
+    spanish: "\u00a1Entra para mantener tu racha!"
+    sceneText: 
+  - key: ui_hire_guard_from
+    english: "Hire Guard from {0}$"
+    ukrainian: "\u041d\u0430\u0439\u043d\u044f\u0442\u0438 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f \u0432\u0456\u0434 {0}$"
+    spanish: "Contratar guardia desde {0}$"
+    sceneText: 
+  - key: title_pick_guard
+    english: "Choose a Guard"
+    ukrainian: "\u041e\u0431\u0435\u0440\u0456\u0442\u044c \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u044f"
+    spanish: "Elige un guardia"
+    sceneText: 
+  - key: picker_hint
+    english: "Each bought guard can work in only one workshop of a prison. Angela and Pit can work anywhere."
+    ukrainian: "\u041a\u043e\u0436\u0435\u043d \u043a\u0443\u043f\u043b\u0435\u043d\u0438\u0439 \u043e\u0445\u043e\u0440\u043e\u043d\u0435\u0446\u044c \u043c\u043e\u0436\u0435 \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438 \u043b\u0438\u0448\u0435 \u0432 \u043e\u0434\u043d\u043e\u043c\u0443 \u0446\u0435\u0445\u0443 \u0432'\u044f\u0437\u043d\u0438\u0446\u0456. \u0410\u043d\u0436\u0435\u043b\u0430 \u0456 \u041f\u0456\u0442 \u043c\u043e\u0436\u0443\u0442\u044c \u043f\u0440\u0430\u0446\u044e\u0432\u0430\u0442\u0438 \u0434\u0435 \u0437\u0430\u0432\u0433\u043e\u0434\u043d\u043e."
+    spanish: "Cada guardia comprado solo puede trabajar en un taller por prisi\u00f3n. Angela y Pit pueden trabajar en cualquier lugar."
+    sceneText: 
+  - key: picker_stats
+    english: "Escape: {0}   Speed: x{1}\nLevels: {2}"
+    ukrainian: "\u0412\u0442\u0435\u0447\u0430: {0}   \u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: x{1}\n\u0420\u0456\u0432\u043d\u0456\u0432: {2}"
+    spanish: "Fuga: {0}   Velocidad: x{1}\nNiveles: {2}"
+    sceneText: 
+  - key: picker_more
+    english: "Get more guards"
+    ukrainian: "\u0411\u0456\u043b\u044c\u0448\u0435 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432"
+    spanish: "M\u00e1s guardias"
+    sceneText: 
+  - key: guard_busy
+    english: "Already works\nin this prison"
+    ukrainian: "\u0412\u0436\u0435 \u043f\u0440\u0430\u0446\u044e\u0454\n\u0432 \u0446\u0456\u0439 \u0432'\u044f\u0437\u043d\u0438\u0446\u0456"
+    spanish: "Ya trabaja\nen esta prisi\u00f3n"
+    sceneText: 
+  - key: toast_no_money
+    english: "Not enough money"
+    ukrainian: "\u041d\u0435\u0434\u043e\u0441\u0442\u0430\u0442\u043d\u044c\u043e \u0433\u0440\u043e\u0448\u0435\u0439"
+    spanish: "No hay suficiente dinero"
+    sceneText: 
+  - key: title_guard
+    english: "Guard"
+    ukrainian: "\u041e\u0445\u043e\u0440\u043e\u043d\u0435\u0446\u044c"
+    spanish: "Guardia"
+    sceneText: 
+  - key: title_zek
+    english: "Prisoner"
+    ukrainian: "\u0417\u0435\u043a"
+    spanish: "Preso"
+    sceneText: 
+  - key: title_offline
+    english: "While you were away"
+    ukrainian: "\u041f\u043e\u043a\u0438 \u0432\u0430\u0441 \u043d\u0435 \u0431\u0443\u043b\u043e"
+    spanish: "Mientras no estabas"
+    sceneText: 
+  - key: ui_upgrade_for
+    english: "Upgrade  {0}"
+    ukrainian: "\u041f\u043e\u043a\u0440\u0430\u0449\u0438\u0442\u0438  {0}"
+    spanish: "Mejorar  {0}"
+    sceneText: 
+  - key: guard_fire_confirm
+    english: "Tap again to fire"
+    ukrainian: "\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0449\u0435 \u0440\u0430\u0437, \u0449\u043e\u0431 \u0437\u0432\u0456\u043b\u044c\u043d\u0438\u0442\u0438"
+    spanish: "Toca otra vez para despedir"
+    sceneText: 
+  - key: ui_vibration
+    english: "Vibration: {0}"
+    ukrainian: "\u0412\u0456\u0431\u0440\u0430\u0446\u0456\u044f: {0}"
+    spanish: "Vibraci\u00f3n: {0}"
+    sceneText: 
+  - key: ui_on
+    english: "On"
+    ukrainian: "\u0423\u0432\u0456\u043c\u043a."
+    spanish: "S\u00ed"
+    sceneText: 
+  - key: ui_off
+    english: "Off"
+    ukrainian: "\u0412\u0438\u043c\u043a."
+    spanish: "No"
+    sceneText: 
+  - key: ui_reset_confirm
+    english: "Tap again to reset ALL progress"
+    ukrainian: "\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0449\u0435 \u0440\u0430\u0437 \u2014 \u0441\u043a\u0438\u043d\u0443\u0442\u0438 \u0412\u0415\u0421\u042c \u043f\u0440\u043e\u0433\u0440\u0435\u0441"
+    spanish: "Toca otra vez para borrar TODO el progreso"
+    sceneText: 
+  - key: gp_connect
+    english: "Save progress to Google Play"
+    ukrainian: "\u0417\u0431\u0435\u0440\u0456\u0433\u0430\u0442\u0438 \u043f\u0440\u043e\u0433\u0440\u0435\u0441 \u0443 Google Play"
+    spanish: "Guardar progreso en Google Play"
+    sceneText: 
+  - key: gp_connected
+    english: "Google Play: {0} (connected)"
+    ukrainian: "Google Play: {0} (\u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043e)"
+    spanish: "Google Play: {0} (conectado)"
+    sceneText: 
+  - key: gp_connecting
+    english: "Connecting to Google Play..."
+    ukrainian: "\u041f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043d\u044f \u0434\u043e Google Play..."
+    spanish: "Conectando con Google Play..."
+    sceneText: 
+  - key: toast_gp_linked
+    english: "Done! Your progress is now saved to your Google account"
+    ukrainian: "\u0413\u043e\u0442\u043e\u0432\u043e! \u041f\u0440\u043e\u0433\u0440\u0435\u0441 \u0442\u0435\u043f\u0435\u0440 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u0442\u044c\u0441\u044f \u0443 \u0432\u0430\u0448\u043e\u043c\u0443 Google-\u0430\u043a\u0430\u0443\u043d\u0442\u0456"
+    spanish: "\u00a1Listo! Tu progreso ahora se guarda en tu cuenta de Google"
+    sceneText: 
+  - key: toast_gp_restored
+    english: "Progress restored from your Google account"
+    ukrainian: "\u041f\u0440\u043e\u0433\u0440\u0435\u0441 \u0432\u0456\u0434\u043d\u043e\u0432\u043b\u0435\u043d\u043e \u0437 \u0432\u0430\u0448\u043e\u0433\u043e Google-\u0430\u043a\u0430\u0443\u043d\u0442\u0430"
+    spanish: "Progreso restaurado desde tu cuenta de Google"
+    sceneText: 
+  - key: toast_gp_already
+    english: "Google Play is already connected"
+    ukrainian: "Google Play \u0443\u0436\u0435 \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0435\u043d\u043e"
+    spanish: "Google Play ya est\u00e1 conectado"
+    sceneText: 
+  - key: toast_gp_cancelled
+    english: "Google Play sign-in was cancelled"
+    ukrainian: "\u0412\u0445\u0456\u0434 \u0443 Google Play \u0441\u043a\u0430\u0441\u043e\u0432\u0430\u043d\u043e"
+    spanish: "Se cancel\u00f3 el inicio de sesi\u00f3n en Google Play"
+    sceneText: 
+  - key: toast_gp_failed
+    english: "Could not connect to Google Play. Check your internet and try again"
+    ukrainian: "\u041d\u0435 \u0432\u0434\u0430\u043b\u043e\u0441\u044f \u043f\u0456\u0434\u043a\u043b\u044e\u0447\u0438\u0442\u0438\u0441\u044f \u0434\u043e Google Play. \u041f\u0435\u0440\u0435\u0432\u0456\u0440\u0442\u0435 \u0456\u043d\u0442\u0435\u0440\u043d\u0435\u0442 \u0456 \u0441\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u0449\u0435 \u0440\u0430\u0437"
+    spanish: "No se pudo conectar con Google Play. Revisa tu conexi\u00f3n e int\u00e9ntalo de nuevo"
+    sceneText: 
+  - key: toast_gp_unavailable
+    english: "Google Play Games is not available on this device"
+    ukrainian: "Google Play Games \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0438\u0439 \u043d\u0430 \u0446\u044c\u043e\u043c\u0443 \u043f\u0440\u0438\u0441\u0442\u0440\u043e\u0457"
+    spanish: "Google Play Games no est\u00e1 disponible en este dispositivo"
+    sceneText: 
+  - key: ui_locked
+    english: "LOCKED"
+    ukrainian: "\u0417\u0410\u0427\u0418\u041d\u0415\u041d\u041e"
+    spanish: "CERRADO"
+    sceneText: 
+  - key: tutorial_achievements
+    english: "Awards: buy conveyors, hire guards, upgrade prisoners \u2014 and collect gems for it."
+    ukrainian: "\u041d\u0430\u0433\u043e\u0440\u043e\u0434\u0438: \u043a\u0443\u043f\u0443\u0439 \u043a\u043e\u043d\u0432\u0435\u0454\u0440\u0438, \u043d\u0430\u0439\u043c\u0430\u0439 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432, \u043f\u043e\u043a\u0440\u0430\u0449\u0443\u0439 \u0437\u0435\u043a\u0456\u0432 \u2014 \u0456 \u0437\u0430\u0431\u0438\u0440\u0430\u0439 \u0437\u0430 \u0446\u0435 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438."
+    spanish: "Logros: compra cintas, contrata guardias, mejora presos y recibe gemas por ello."
+    sceneText: 
+  - key: tutorial_boosts
+    english: "Boosts: for gems or an ad you get x2 income, faster prisoners or no escapes for a few minutes. Gems also buy new guards."
+    ukrainian: "\u0411\u0443\u0441\u0442\u0438: \u0437\u0430 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438 \u0430\u0431\u043e \u0440\u0435\u043a\u043b\u0430\u043c\u0443 \u2014 \u0434\u043e\u0445\u0456\u0434 x2, \u0448\u0432\u0438\u0434\u0448\u0456 \u0437\u0435\u043a\u0438 \u0447\u0438 \u0436\u043e\u0434\u043d\u0438\u0445 \u0432\u0442\u0435\u0447 \u043d\u0430 \u043a\u0456\u043b\u044c\u043a\u0430 \u0445\u0432\u0438\u043b\u0438\u043d. \u0417\u0430 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438 \u0442\u0430\u043a\u043e\u0436 \u043a\u0443\u043f\u0443\u044e\u0442\u044c\u0441\u044f \u043d\u043e\u0432\u0456 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456."
+    spanish: "Mejoras: por gemas o un anuncio obtienes ingresos x2, presos m\u00e1s r\u00e1pidos o ninguna fuga durante unos minutos. Las gemas tambi\u00e9n compran nuevos guardias."
+    sceneText: 
+  - key: tutorial_prestige
+    english: "Prestige: when you earn a lot, reset prisons and money for prestige points. Each point gives +{0}% income forever."
+    ukrainian: "\u041f\u0440\u0435\u0441\u0442\u0438\u0436: \u043a\u043e\u043b\u0438 \u0437\u0430\u0440\u043e\u0431\u0438\u0448 \u0431\u0430\u0433\u0430\u0442\u043e, \u0441\u043a\u0438\u043d\u044c \u0432'\u044f\u0437\u043d\u0438\u0446\u0456 \u0439 \u0433\u0440\u043e\u0448\u0456 \u0437\u0430 \u043e\u0447\u043a\u0438 \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443. \u041a\u043e\u0436\u043d\u0435 \u043e\u0447\u043a\u043e \u043d\u0430\u0437\u0430\u0432\u0436\u0434\u0438 \u0434\u0430\u0454 +{0}% \u0434\u043e\u0445\u043e\u0434\u0443."
+    spanish: "Prestigio: cuando ganes mucho, reinicia prisiones y dinero a cambio de puntos de prestigio. Cada punto da +{0}% de ingresos para siempre."
+    sceneText: 
+  - key: meta_shop
+    english: "Shop"
+    ukrainian: "\u041c\u0430\u0433\u0430\u0437\u0438\u043d"
+    spanish: "Tienda"
+    sceneText: 
+  - key: title_shop
+    english: "Shop"
+    ukrainian: "\u041c\u0430\u0433\u0430\u0437\u0438\u043d"
+    spanish: "Tienda"
+    sceneText: 
+  - key: shop_section_gems
+    english: "Gems"
+    ukrainian: "\u041a\u0440\u0438\u0441\u0442\u0430\u043b\u0438"
+    spanish: "Gemas"
+    sceneText: 
+  - key: shop_section_coins
+    english: "Coins"
+    ukrainian: "\u041c\u043e\u043d\u0435\u0442\u0438"
+    spanish: "Monedas"
+    sceneText: 
+  - key: shop_section_skins
+    english: "Skins"
+    ukrainian: "\u0421\u043a\u0456\u043d\u0438"
+    spanish: "Aspectos"
+    sceneText: 
+  - key: shop_gems_desc
+    english: "For guards and boosts"
+    ukrainian: "\u041d\u0430 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432 \u0456 \u0431\u0443\u0441\u0442\u0438"
+    spanish: "Para guardias y mejoras"
+    sceneText: 
+  - key: shop_coins_desc
+    english: "{0} h of your income"
+    ukrainian: "{0} \u0433\u043e\u0434 \u0432\u0430\u0448\u043e\u0433\u043e \u0434\u043e\u0445\u043e\u0434\u0443"
+    spanish: "{0} h de tus ingresos"
+    sceneText: 
+  - key: shop_skins_hint
+    english: "Skins change the look of all your prisoners or guards. Bought skins stay with you forever."
+    ukrainian: "\u0421\u043a\u0456\u043d \u0437\u043c\u0456\u043d\u044e\u0454 \u0432\u0438\u0433\u043b\u044f\u0434 \u0443\u0441\u0456\u0445 \u0442\u0432\u043e\u0457\u0445 \u0437\u0435\u043a\u0456\u0432 \u0430\u0431\u043e \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432. \u041a\u0443\u043f\u043b\u0435\u043d\u0456 \u0441\u043a\u0456\u043d\u0438 \u0437\u0430\u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u043d\u0430\u0437\u0430\u0432\u0436\u0434\u0438."
+    spanish: "Un aspecto cambia la apariencia de todos tus presos o guardias. Los aspectos comprados son tuyos para siempre."
+    sceneText: 
+  - key: skin_default
+    english: "Classic"
+    ukrainian: "\u041a\u043b\u0430\u0441\u0438\u0447\u043d\u0438\u0439"
+    spanish: "Cl\u00e1sico"
+    sceneText: 
+  - key: skin_gold
+    english: "Golden prisoner"
+    ukrainian: "\u0417\u043e\u043b\u043e\u0442\u0438\u0439 \u0437\u0435\u043a"
+    spanish: "Preso dorado"
+    sceneText: 
+  - key: skin_neon
+    english: "Neon prisoner"
+    ukrainian: "\u041d\u0435\u043e\u043d\u043e\u0432\u0438\u0439 \u0437\u0435\u043a"
+    spanish: "Preso ne\u00f3n"
+    sceneText: 
+  - key: skin_shadow
+    english: "Shadow prisoner"
+    ukrainian: "\u0422\u0456\u043d\u044c\u043e\u0432\u0438\u0439 \u0437\u0435\u043a"
+    spanish: "Preso sombra"
+    sceneText: 
+  - key: shop_equip
+    english: "Wear"
+    ukrainian: "\u041e\u0434\u044f\u0433\u043d\u0443\u0442\u0438"
+    spanish: "Usar"
+    sceneText: 
+  - key: shop_equipped
+    english: "Worn"
+    ukrainian: "\u041e\u0434\u044f\u0433\u043d\u0435\u043d\u043e"
+    spanish: "En uso"
+    sceneText: 
+  - key: shop_restore
+    english: "Restore purchases"
+    ukrainian: "\u0412\u0456\u0434\u043d\u043e\u0432\u0438\u0442\u0438 \u043f\u043e\u043a\u0443\u043f\u043a\u0438"
+    spanish: "Restaurar compras"
+    sceneText: 
+  - key: shop_badge_popular
+    english: "POPULAR"
+    ukrainian: "\u041f\u041e\u041f\u0423\u041b\u042f\u0420\u041d\u0415"
+    spanish: "POPULAR"
+    sceneText: 
+  - key: shop_badge_best
+    english: "BEST VALUE"
+    ukrainian: "\u041d\u0410\u0419\u0412\u0418\u0413\u0406\u0414\u041d\u0406\u0428\u0415"
+    spanish: "MEJOR PRECIO"
+    sceneText: 
+  - key: toast_skin_unlocked
+    english: "New skin: {0}!"
+    ukrainian: "\u041d\u043e\u0432\u0438\u0439 \u0441\u043a\u0456\u043d: {0}!"
+    spanish: "\u00a1Nuevo aspecto: {0}!"
+    sceneText: 
+  - key: toast_store_unavailable
+    english: "The store is not available right now, try again later"
+    ukrainian: "\u041c\u0430\u0433\u0430\u0437\u0438\u043d \u0437\u0430\u0440\u0430\u0437 \u043d\u0435\u0434\u043e\u0441\u0442\u0443\u043f\u043d\u0438\u0439, \u0441\u043f\u0440\u043e\u0431\u0443\u0439\u0442\u0435 \u043f\u0456\u0437\u043d\u0456\u0448\u0435"
+    spanish: "La tienda no est\u00e1 disponible ahora, int\u00e9ntalo m\u00e1s tarde"
+    sceneText: 
+  - key: toast_restore_started
+    english: "Checking your purchases..."
+    ukrainian: "\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u044f\u0454\u043c\u043e \u0432\u0430\u0448\u0456 \u043f\u043e\u043a\u0443\u043f\u043a\u0438..."
+    spanish: "Comprobando tus compras..."
+    sceneText: 
+  - key: toast_purchase_failed
+    english: "The purchase did not go through"
+    ukrainian: "\u041f\u043e\u043a\u0443\u043f\u043a\u0430 \u043d\u0435 \u043f\u0440\u043e\u0439\u0448\u043b\u0430"
+    spanish: "La compra no se complet\u00f3"
+    sceneText: 
+  - key: toast_purchases_restored
+    english: "Your skins have been restored"
+    ukrainian: "\u0412\u0430\u0448\u0456 \u0441\u043a\u0456\u043d\u0438 \u0432\u0456\u0434\u043d\u043e\u0432\u043b\u0435\u043d\u043e"
+    spanish: "Tus aspectos se han restaurado"
+    sceneText: 
+  - key: zek_caught
+    english: "Caught!"
+    ukrainian: "\u0421\u043f\u0456\u0439\u043c\u0430\u043d\u043e!"
+    spanish: "\u00a1Atrapado!"
+    sceneText: 
+  - key: catch_button
+    english: "CATCH HIM! Tap fast!"
+    ukrainian: "\u041b\u041e\u0412\u0418! \u0422\u0438\u0441\u043d\u0438 \u0448\u0432\u0438\u0434\u043a\u043e!"
+    spanish: "\u00a1ATR\u00c1PALO! \u00a1Toca r\u00e1pido!"
+    sceneText: 
+  - key: toast_zek_caught
+    english: "Got him! He is back to work"
+    ukrainian: "\u0421\u043f\u0456\u0439\u043c\u0430\u043b\u0438! \u0417\u0435\u043a \u043f\u043e\u0432\u0435\u0440\u0442\u0430\u0454\u0442\u044c\u0441\u044f \u0434\u043e \u0440\u043e\u0431\u043e\u0442\u0438"
+    spanish: "\u00a1Atrapado! Vuelve al trabajo"
+    sceneText: 
+  - key: title_escape
+    english: "Escape!"
+    ukrainian: "\u0412\u0442\u0435\u0447\u0430!"
+    spanish: "\u00a1Fuga!"
+    sceneText: 
+  - key: escape_title
+    english: "A prisoner escaped!"
+    ukrainian: "\u0417\u0435\u043a \u0443\u0442\u0456\u043a!"
+    spanish: "\u00a1Un preso escap\u00f3!"
+    sceneText: 
+  - key: escape_lost_level
+    english: "Level {0} is lost: the newcomer starts from level 1"
+    ukrainian: "\u0420\u0456\u0432\u0435\u043d\u044c {0} \u0432\u0442\u0440\u0430\u0447\u0435\u043d\u043e: \u043d\u043e\u0432\u0430\u0447\u043e\u043a \u043f\u043e\u0447\u0438\u043d\u0430\u0454 \u0437 \u043f\u0435\u0440\u0448\u043e\u0433\u043e"
+    spanish: "Nivel {0} perdido: el nuevo empieza en el nivel 1"
+    sceneText: 
+  - key: escape_offer
+    english: "Watch a short ad and the guards will bring him back with his level."
+    ukrainian: "\u041f\u043e\u0434\u0438\u0432\u0438\u0441\u044c \u043a\u043e\u0440\u043e\u0442\u043a\u0443 \u0440\u0435\u043a\u043b\u0430\u043c\u0443 \u2014 \u0456 \u043e\u0445\u043e\u0440\u043e\u043d\u0430 \u043f\u043e\u0432\u0435\u0440\u043d\u0435 \u0439\u043e\u0433\u043e \u0437 \u0443\u0441\u0456\u043c \u0440\u0456\u0432\u043d\u0435\u043c."
+    spanish: "Mira un anuncio corto y los guardias lo traer\u00e1n de vuelta con su nivel."
+    sceneText: 
+  - key: escape_return_ad
+    english: "Bring him back (ad)"
+    ukrainian: "\u041f\u043e\u0432\u0435\u0440\u043d\u0443\u0442\u0438 (\u0440\u0435\u043a\u043b\u0430\u043c\u0430)"
+    spanish: "Traerlo de vuelta (anuncio)"
+    sceneText: 
+  - key: escape_skip
+    english: "Never mind"
+    ukrainian: "\u041d\u0435 \u0442\u0440\u0435\u0431\u0430"
+    spanish: "No hace falta"
+    sceneText: 
+  - key: toast_zek_returned
+    english: "The prisoner is back at level {0}!"
+    ukrainian: "\u0417\u0435\u043a \u043f\u043e\u0432\u0435\u0440\u043d\u0443\u0432\u0441\u044f \u0437 \u0440\u0456\u0432\u043d\u0435\u043c {0}!"
+    spanish: "\u00a1El preso volvi\u00f3 con nivel {0}!"
+    sceneText: 
+  - key: title_privacy
+    english: "Privacy"
+    ukrainian: "\u041a\u043e\u043d\u0444\u0456\u0434\u0435\u043d\u0446\u0456\u0439\u043d\u0456\u0441\u0442\u044c"
+    spanish: "Privacidad"
+    sceneText: 
+  - key: privacy_intro
+    english: "Welcome to Zek Tycoon! Before you play, please read our Privacy Policy."
+    ukrainian: "\u0412\u0456\u0442\u0430\u0454\u043c\u043e \u0432 Zek Tycoon! \u041f\u0435\u0440\u0435\u0434 \u0433\u0440\u043e\u044e \u043e\u0437\u043d\u0430\u0439\u043e\u043c\u0442\u0435\u0441\u044f, \u0431\u0443\u0434\u044c \u043b\u0430\u0441\u043a\u0430, \u0437 \u043d\u0430\u0448\u043e\u044e \u043f\u043e\u043b\u0456\u0442\u0438\u043a\u043e\u044e \u043a\u043e\u043d\u0444\u0456\u0434\u0435\u043d\u0446\u0456\u0439\u043d\u043e\u0441\u0442\u0456."
+    spanish: "\u00a1Bienvenido a Zek Tycoon! Antes de jugar, lee nuestra Pol\u00edtica de privacidad."
+    sceneText: 
+  - key: privacy_details
+    english: "We use analytics to improve the game, show ads only when you choose to watch them for a reward, and save your progress in the cloud. By tapping \u00abAccept and play\u00bb you agree to the Privacy Policy."
+    ukrainian: "\u041c\u0438 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u043e\u0432\u0443\u0454\u043c\u043e \u0430\u043d\u0430\u043b\u0456\u0442\u0438\u043a\u0443, \u0449\u043e\u0431 \u043f\u043e\u043a\u0440\u0430\u0449\u0443\u0432\u0430\u0442\u0438 \u0433\u0440\u0443, \u043f\u043e\u043a\u0430\u0437\u0443\u0454\u043c\u043e \u0440\u0435\u043a\u043b\u0430\u043c\u0443 \u043b\u0438\u0448\u0435 \u0442\u043e\u0434\u0456, \u043a\u043e\u043b\u0438 \u0432\u0438 \u0441\u0430\u043c\u0456 \u0432\u0438\u0440\u0456\u0448\u0443\u0454\u0442\u0435 \u043f\u043e\u0434\u0438\u0432\u0438\u0442\u0438\u0441\u044f \u0457\u0457 \u0437\u0430\u0440\u0430\u0434\u0438 \u043d\u0430\u0433\u043e\u0440\u043e\u0434\u0438, \u0456 \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454\u043c\u043e \u043f\u0440\u043e\u0433\u0440\u0435\u0441 \u0443 \u0445\u043c\u0430\u0440\u0456. \u041d\u0430\u0442\u0438\u0441\u043a\u0430\u044e\u0447\u0438 \u00ab\u041f\u0440\u0438\u0439\u043d\u044f\u0442\u0438 \u0456 \u0433\u0440\u0430\u0442\u0438\u00bb, \u0432\u0438 \u043f\u043e\u0433\u043e\u0434\u0436\u0443\u0454\u0442\u0435\u0441\u044f \u0437 \u043f\u043e\u043b\u0456\u0442\u0438\u043a\u043e\u044e \u043a\u043e\u043d\u0444\u0456\u0434\u0435\u043d\u0446\u0456\u0439\u043d\u043e\u0441\u0442\u0456."
+    spanish: "Usamos anal\u00edticas para mejorar el juego, mostramos anuncios solo cuando decides verlos a cambio de una recompensa y guardamos tu progreso en la nube. Al tocar \u00abAceptar y jugar\u00bb aceptas la Pol\u00edtica de privacidad."
+    sceneText: 
+  - key: privacy_read
+    english: "Read the Privacy Policy"
+    ukrainian: "\u041f\u0440\u043e\u0447\u0438\u0442\u0430\u0442\u0438 \u043f\u043e\u043b\u0456\u0442\u0438\u043a\u0443"
+    spanish: "Leer la pol\u00edtica"
+    sceneText: 
+  - key: privacy_accept
+    english: "Accept and play"
+    ukrainian: "\u041f\u0440\u0438\u0439\u043d\u044f\u0442\u0438 \u0456 \u0433\u0440\u0430\u0442\u0438"
+    spanish: "Aceptar y jugar"
+    sceneText: 
+  - key: tutorial_catch
+    english: "Another one is running away! Tap \u00abCATCH HIM!\u00bb fast to stop him \u2014 a caught prisoner keeps his level."
+    ukrainian: "\u0429\u0435 \u043e\u0434\u0438\u043d \u0442\u0456\u043a\u0430\u0454! \u0428\u0432\u0438\u0434\u043a\u043e \u0442\u0438\u0441\u043d\u0438 \u00ab\u041b\u041e\u0412\u0418!\u00bb, \u0449\u043e\u0431 \u0437\u0443\u043f\u0438\u043d\u0438\u0442\u0438 \u0439\u043e\u0433\u043e, \u2014 \u0441\u043f\u0456\u0439\u043c\u0430\u043d\u0438\u0439 \u0437\u0435\u043a \u0437\u0431\u0435\u0440\u0456\u0433\u0430\u0454 \u0441\u0432\u0456\u0439 \u0440\u0456\u0432\u0435\u043d\u044c."
+    spanish: "\u00a1Otro se escapa! Toca \u00ab\u00a1ATR\u00c1PALO!\u00bb r\u00e1pido para detenerlo: un preso atrapado conserva su nivel."
+    sceneText: 
+  - key: ui_back
+    english: "Back"
+    ukrainian: "\u041d\u0430\u0437\u0430\u0434"
+    spanish: "Atr\u00e1s"
+    sceneText: 
+  - key: ui_promo_code
+    english: "Promo code"
+    ukrainian: "\u041f\u0440\u043e\u043c\u043e\u043a\u043e\u0434"
+    spanish: "C\u00f3digo promocional"
+    sceneText: 
+  - key: title_promo
+    english: "PROMO CODE"
+    ukrainian: "\u041f\u0420\u041e\u041c\u041e\u041a\u041e\u0414"
+    spanish: "C\u00d3DIGO PROMOCIONAL"
+    sceneText: 
+  - key: promo_hint
+    english: "Enter a promo code to get gems, coins or skins. Each code works only once."
+    ukrainian: "\u0412\u0432\u0435\u0434\u0438 \u043f\u0440\u043e\u043c\u043e\u043a\u043e\u0434, \u0449\u043e\u0431 \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438, \u043c\u043e\u043d\u0435\u0442\u0438 \u0430\u0431\u043e \u0441\u043a\u0456\u043d\u0438. \u041a\u043e\u0436\u0435\u043d \u043a\u043e\u0434 \u0434\u0456\u0454 \u043b\u0438\u0448\u0435 \u043e\u0434\u0438\u043d \u0440\u0430\u0437."
+    spanish: "Introduce un c\u00f3digo para obtener gemas, monedas o aspectos. Cada c\u00f3digo funciona solo una vez."
+    sceneText: 
+  - key: promo_placeholder
+    english: "Enter code\u2026"
+    ukrainian: "\u0412\u0432\u0435\u0434\u0438 \u043a\u043e\u0434\u2026"
+    spanish: "Escribe el c\u00f3digo\u2026"
+    sceneText: 
+  - key: promo_redeem
+    english: "Activate"
+    ukrainian: "\u0410\u043a\u0442\u0438\u0432\u0443\u0432\u0430\u0442\u0438"
+    spanish: "Activar"
+    sceneText: 
+  - key: promo_success
+    english: "Code activated!"
+    ukrainian: "\u041a\u043e\u0434 \u0430\u043a\u0442\u0438\u0432\u043e\u0432\u0430\u043d\u043e!"
+    spanish: "\u00a1C\u00f3digo activado!"
+    sceneText: 
+  - key: promo_empty
+    english: "Enter a code first"
+    ukrainian: "\u0421\u043f\u0435\u0440\u0448\u0443 \u0432\u0432\u0435\u0434\u0438 \u043a\u043e\u0434"
+    spanish: "Primero escribe un c\u00f3digo"
+    sceneText: 
+  - key: promo_invalid
+    english: "This code doesn't exist"
+    ukrainian: "\u0422\u0430\u043a\u043e\u0433\u043e \u043a\u043e\u0434\u0443 \u043d\u0435 \u0456\u0441\u043d\u0443\u0454"
+    spanish: "Este c\u00f3digo no existe"
+    sceneText: 
+  - key: promo_used
+    english: "You have already used this code"
+    ukrainian: "\u0422\u0438 \u0432\u0436\u0435 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u0432 \u0446\u0435\u0439 \u043a\u043e\u0434"
+    spanish: "Ya has usado este c\u00f3digo"
+    sceneText: 
+  - key: promo_expired
+    english: "This code has expired"
+    ukrainian: "\u0422\u0435\u0440\u043c\u0456\u043d \u0434\u0456\u0457 \u043a\u043e\u0434\u0443 \u043c\u0438\u043d\u0443\u0432"
+    spanish: "Este c\u00f3digo ha caducado"
+    sceneText: 
+  - key: promo_not_ready
+    english: "Try again in a moment"
+    ukrainian: "\u0421\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435 \u0440\u0430\u0437 \u0437\u0430 \u043c\u0438\u0442\u044c"
+    spanish: "Int\u00e9ntalo de nuevo en un momento"
+    sceneText: 
+  - key: title_wardrobe
+    english: "SKINS"
+    ukrainian: "\u0421\u041a\u0406\u041d\u0418"
+    spanish: "ASPECTOS"
+    sceneText: 
+  - key: meta_wardrobe
+    english: "Skins"
+    ukrainian: "\u0421\u043a\u0456\u043d\u0438"
+    spanish: "Aspectos"
+    sceneText: 
+  - key: wardrobe_tab_zeks
+    english: "Prisoners"
+    ukrainian: "\u0417\u0435\u043a\u0438"
+    spanish: "Presos"
+    sceneText: 
+  - key: wardrobe_tab_guards
+    english: "Guards"
+    ukrainian: "\u041e\u0445\u043e\u0440\u043e\u043d\u0446\u0456"
+    spanish: "Guardias"
+    sceneText: 
+  - key: wardrobe_empty
+    english: "No skins here yet"
+    ukrainian: "\u0422\u0443\u0442 \u043f\u043e\u043a\u0438 \u043d\u0435\u043c\u0430\u0454 \u0441\u043a\u0456\u043d\u0456\u0432"
+    spanish: "A\u00fan no hay aspectos aqu\u00ed"
+    sceneText: 
+  - key: wardrobe_hint
+    english: "Get new skins in the shop or with promo codes."
+    ukrainian: "\u041d\u043e\u0432\u0456 \u0441\u043a\u0456\u043d\u0438 \u043c\u043e\u0436\u043d\u0430 \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u0432 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0456 \u0430\u0431\u043e \u0437\u0430 \u043f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u043e\u043c."
+    spanish: "Consigue aspectos nuevos en la tienda o con c\u00f3digos promocionales."
+    sceneText: 
+  - key: wardrobe_to_shop
+    english: "To shop"
+    ukrainian: "\u0423 \u043c\u0430\u0433\u0430\u0437\u0438\u043d"
+    spanish: "A la tienda"
+    sceneText: 
+  - key: wardrobe_locked
+    english: "Promo code only"
+    ukrainian: "\u041b\u0438\u0448\u0435 \u0437\u0430 \u043f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u043e\u043c"
+    spanish: "Solo con c\u00f3digo"
+    sceneText: 
+  - key: shop_open_wardrobe
+    english: "My skins"
+    ukrainian: "\u041c\u043e\u0457 \u0441\u043a\u0456\u043d\u0438"
+    spanish: "Mis aspectos"
+    sceneText: 
+  - key: skin_guard_gold
+    english: "Golden guard"
+    ukrainian: "\u0417\u043e\u043b\u043e\u0442\u0438\u0439 \u043e\u0445\u043e\u0440\u043e\u043d\u0435\u0446\u044c"
+    spanish: "Guardia dorado"
+    sceneText: 
+  - key: skin_guard_spec
+    english: "Special forces"
+    ukrainian: "\u0421\u043f\u0435\u0446\u043d\u0430\u0437"
+    spanish: "Fuerzas especiales"
+    sceneText: 
+  - key: skin_guard_camo
+    english: "Camouflage"
+    ukrainian: "\u041a\u0430\u043c\u0443\u0444\u043b\u044f\u0436"
+    spanish: "Camuflaje"
     sceneText: 

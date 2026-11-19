@@ -22,14 +22,11 @@ public static class ZekTycoonProjectTools
         { nameof(EconomyManager), new[] { "tMoney" } },
         { nameof(WorkshopManager), new[] { "workshops", "globalBuyPanel", "guardPrefab" } },
         { nameof(GuardHire), new[] { "availableGuardDatas", "guardPrefab" } },
-        { nameof(GuardUpgradeUI), new[] { "panelObject", "upgradeButton", "closeButton" } },
-        { nameof(ZekUpgradeUI), new[] { "panelUpgradePrisoners", "database" } },
         { nameof(ConveyorManager), new[] { "conveyorPrefab", "parentWorkshop" } },
         { nameof(PrisonConfigurator), new[] { "currentPrisonData" } },
         { nameof(Conveyor), new[] { "worker" } },
         { nameof(ZekWorker), new[] { "treePoint", "storagePoint" } },
         { nameof(Workshop), new[] { "guardSP" } },
-        { nameof(SettingsUI), new[] { "settingsPanel" } },
         { nameof(TutorialManager), new[] { "overlay", "hintText" } },
     };
 
@@ -205,14 +202,14 @@ public static class ZekTycoonProjectTools
 
     /// <summary>
     /// Залишає в кожній сцені лише перший цех. Решта цехів створюються з нього під час запуску —
-    /// їх кількість і ціни беруться з PrisonDataSO.workshopCosts.
+    /// їх кількість і ціни беруться з GameBalance → Prisons → Workshop Costs.
     /// </summary>
     [MenuItem("Tools/Zek Tycoon/Remove Extra Workshops From Scenes", priority = 3)]
     public static void RemoveExtraWorkshops()
     {
         if (!EditorUtility.DisplayDialog("Zek Tycoon",
                 "У кожній сцені залишиться тільки перший цех, решту буде видалено зі сцен.\n" +
-                "Під час гри цехи створюються з першого за списком цін у даних в'язниці (Workshop Costs).",
+                "Під час гри цехи створюються з першого за списком цін у GameBalance → Prisons → Workshop Costs.",
                 "Видалити зайві", "Скасувати"))
             return;
         if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

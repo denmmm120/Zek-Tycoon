@@ -33,7 +33,12 @@ public class PersistentUI : MonoBehaviour
         // Панель переживає зміну сцени, а SettingsUI у кожній сцені свій.
         // Тому кнопка щоразу звертається до SettingsUI поточної сцени, а не до того, що був у першій.
         if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
+
+        // Вигляд як у вікон гри: темна панель, плашки з іконками, кольорові кнопки
+        mapButtonFrame = TopBarStyle.Apply(transform, settingsButton, mapButton);
     }
+
+    private GameObject mapButtonFrame;
 
     private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
     private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
@@ -55,15 +60,15 @@ public class PersistentUI : MonoBehaviour
 
     private static void OpenSettings()
     {
-        // У сценах без власного SettingsUI (карта) відкривається запасна панель, що живе між сценами
-        SettingsUI settings = SettingsUI.Current;
-        if (settings != null) settings.OpenSettings();
+        // Вікно налаштувань живе між сценами, тож відкривається і в'язницях, і на карті
+        SettingsUI.Open();
     }
 
     /// <summary>Показує / ховає кнопку переходу на карту (ховається, поки відкриті налаштування).</summary>
     public void SetMapButtonVisible(bool visible)
     {
-        if (mapButton != null) mapButton.SetActive(visible);
+        if (mapButtonFrame != null) mapButtonFrame.SetActive(visible);
+        else if (mapButton != null) mapButton.SetActive(visible);
     }
 
     private T FindChild<T>(string childName) where T : Component

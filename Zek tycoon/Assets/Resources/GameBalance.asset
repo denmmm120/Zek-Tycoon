@@ -1,0 +1,222 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5b1e7c2a9d3f4e8b8a6c0d2e4f1a3b57, type: 3}
+  m_Name: GameBalance
+  m_EditorClassIdentifier: Assembly-CSharp::GameBalance
+  startingMoney: 0
+  startingGems: 10
+  conveyorBasePrice: 50
+  conveyorPriceGrowth: 1.5
+  maxConveyorsPerWorkshop: 5
+  woodPrice: 5
+  guardHireCostGrowth: 1.5
+  zekLevels: {fileID: 11400000, guid: bf6d14c165ca4470180ab5463b7c7021, type: 2}
+  escapeCheckInterval: 30
+  escapeRunSpeedMultiplier: 1.2
+  escapeReturnDelay: 3
+  catchTapsRequired: 7
+  catchProgressDecay: 0.6
+  escapeOfferCooldown: 90
+  prisons:
+  - sceneName: Prison_1
+    incomeMultiplier: 1
+    costMultiplier: 1
+    baseEscapeChance: 0.2
+    workshopCosts:
+    - 500
+    - 1000
+    - 5000
+    - 50000
+  - sceneName: Prison_2
+    incomeMultiplier: 5
+    costMultiplier: 100
+    baseEscapeChance: 0.2
+    workshopCosts:
+    - 500
+    - 1000
+    - 5000
+    - 50000
+  - sceneName: Prison_3
+    incomeMultiplier: 2
+    costMultiplier: 100
+    baseEscapeChance: 0.2
+    workshopCosts:
+    - 500
+    - 1000
+    - 5000
+    - 50000
+  maxOfflineHours: 2
+  offlineEarningsMultiplier: 0.5
+  minSecondsAway: 30
+  offlineDoubleGemsCost: 10
+  prestigeBaseEarnings: 1000000
+  prestigeExponent: 0.5
+  prestigeBonusPerPoint: 0.1
+  dailyGems:
+  - 2
+  - 3
+  - 5
+  - 5
+  - 8
+  - 10
+  - 20
+  boosts:
+  - id: income_x2
+    type: 0
+    multiplier: 2
+    durationSeconds: 120
+    gemCost: 5
+    allowAd: 1
+  - id: speed_x2
+    type: 1
+    multiplier: 2
+    durationSeconds: 120
+    gemCost: 5
+    allowAd: 1
+  - id: no_escapes
+    type: 2
+    multiplier: 1
+    durationSeconds: 300
+    gemCost: 8
+    allowAd: 1
+  - id: income_x5
+    type: 0
+    multiplier: 5
+    durationSeconds: 300
+    gemCost: 25
+    allowAd: 0
+  achievements:
+  - id: conveyors_5
+    stat: 0
+    target: 5
+    gems: 5
+  - id: conveyors_15
+    stat: 0
+    target: 15
+    gems: 10
+  - id: conveyors_40
+    stat: 0
+    target: 40
+    gems: 25
+  - id: guards_1
+    stat: 1
+    target: 1
+    gems: 3
+  - id: guards_5
+    stat: 1
+    target: 5
+    gems: 10
+  - id: guards_15
+    stat: 1
+    target: 15
+    gems: 25
+  - id: zek_upgrades_10
+    stat: 2
+    target: 10
+    gems: 5
+  - id: zek_upgrades_50
+    stat: 2
+    target: 50
+    gems: 15
+  - id: zek_upgrades_200
+    stat: 2
+    target: 200
+    gems: 40
+  - id: guard_upgrades_5
+    stat: 3
+    target: 5
+    gems: 5
+  - id: guard_upgrades_25
+    stat: 3
+    target: 25
+    gems: 20
+  - id: workshops_3
+    stat: 4
+    target: 3
+    gems: 5
+  - id: workshops_8
+    stat: 4
+    target: 8
+    gems: 15
+  - id: prisons_1
+    stat: 5
+    target: 1
+    gems: 15
+  - id: prisons_2
+    stat: 5
+    target: 2
+    gems: 30
+  - id: money_1k
+    stat: 6
+    target: 1000
+    gems: 3
+  - id: money_100k
+    stat: 6
+    target: 100000
+    gems: 10
+  - id: money_10m
+    stat: 6
+    target: 10000000
+    gems: 30
+  - id: money_1b
+    stat: 6
+    target: 1000000000
+    gems: 75
+  - id: escapes_10
+    stat: 7
+    target: 10
+    gems: 5
+  - id: escapes_50
+    stat: 7
+    target: 50
+    gems: 15
+  - id: prestige_1
+    stat: 8
+    target: 1
+    gems: 50
+  - id: ads_5
+    stat: 9
+    target: 5
+    gems: 10
+  - id: daily_7
+    stat: 10
+    target: 7
+    gems: 20
+  - id: boosts_10
+    stat: 11
+    target: 10
+    gems: 10
+  - id: cards_1
+    stat: 12
+    target: 1
+    gems: 10
+  - id: cards_5
+    stat: 12
+    target: 5
+    gems: 40
+  starterGuards:
+  - {fileID: 11400000, guid: 3ea5ee505fc6b504cb8f1c889f12d042, type: 2}
+  - {fileID: 11400000, guid: e4025439e513e3341afe9ee6d3107f49, type: 2}
+  guardCards:
+  - {fileID: 11400000, guid: c32b0cc3a76b448294b753deff336a90, type: 2}
+  - {fileID: 11400000, guid: bf8482d2c7f24d39bb6ff3c9c29123ee, type: 2}
+  - {fileID: 11400000, guid: f146eec7631343eaa28f7add943d85d9, type: 2}
+  - {fileID: 11400000, guid: 4eddd7ac7e354e3baccef401e8afcac3, type: 2}
+  - {fileID: 11400000, guid: 8283e8a587f94c44a3e2774946b063e1, type: 2}
+  - {fileID: 11400000, guid: 2c6f31d61d004a39a7c55305abe880fe, type: 2}
+  - {fileID: 11400000, guid: 407d8f94a5234e53941472b41992bed6, type: 2}
+  - {fileID: 11400000, guid: e54d83d825f94905bdfc8df8b72ed674, type: 2}
+  - {fileID: 11400000, guid: a91097b1deda4fedbed162092f9acee7, type: 2}
+  - {fileID: 11400000, guid: dcf786aac1de40fd809e250aef6593ac, type: 2}
+  timeServerUrl: https://www.google.com
+  privacyPolicyUrl: 
+  privacyPolicyVersion: 1

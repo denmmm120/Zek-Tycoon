@@ -16,30 +16,30 @@ MonoBehaviour:
   - levelName: Level 1
     upgradeCost: 0
     moveSpeed: 2.5
-    woodCapacity: 5
+    woodCapacity: 1
     chopDuration: 2
-    ImageIcon: {fileID: 0}
+    icon: {fileID: 0}
   - levelName: Leves 2
     upgradeCost: 50
     moveSpeed: 3
-    woodCapacity: 10
+    woodCapacity: 3
     chopDuration: 1.8
-    ImageIcon: {fileID: 0}
+    icon: {fileID: 0}
   - levelName: Leves 3
     upgradeCost: 200
     moveSpeed: 4
-    woodCapacity: 13
+    woodCapacity: 5
     chopDuration: 1.5
-    ImageIcon: {fileID: 0}
+    icon: {fileID: 0}
   - levelName: Leves 4
     upgradeCost: 500
     moveSpeed: 6
-    woodCapacity: 18
+    woodCapacity: 10
     chopDuration: 1.4
-    ImageIcon: {fileID: 0}
+    icon: {fileID: 0}
   - levelName: Leves 5
     upgradeCost: 1000
     moveSpeed: 9
-    woodCapacity: 20
+    woodCapacity: 15
     chopDuration: 1.2
-    ImageIcon: {fileID: 0}
+    icon: {fileID: 0}
