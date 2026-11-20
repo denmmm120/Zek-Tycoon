@@ -21,10 +21,12 @@ public class CameraController : MonoBehaviour
     {
         cam = Camera.main;
         targetPosition = transform.position;
+        CancelClickOnDrag.AttachToAllWorldCanvases();
+        CancelClickOnDrag.ApplyDragThreshold();
     }
     private static bool IsDragBlocked()
     {
-        return SettingsUI.IsOpen || PointerUtil.IsOverUI(PointerUtil.ScreenPosition, TutorialManager.OverlayRoot);
+        return SettingsUI.IsOpen || PointerUtil.IsOverScreenUI(PointerUtil.ScreenPosition, TutorialManager.OverlayRoot);
     }
 
     void Update()

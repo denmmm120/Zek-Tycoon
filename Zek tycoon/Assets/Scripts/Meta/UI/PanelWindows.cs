@@ -40,7 +40,7 @@ public class GuardUpgradeWindow : MetaWindow
         UIFactory.HeaderCard(content, current.uiIcon != null ? current.uiIcon : current.worldSprite, data.tint, rarityColor, 260f,
             out RectTransform info);
 
-        TextMeshProUGUI name = UIFactory.Label(info, data.guardName, 46f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+        TextMeshProUGUI name = UIFactory.Label(info, data.DisplayName, 46f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
         UIFactory.Size(name, -1, 64f);
         TextMeshProUGUI rarity = UIFactory.Label(info, starter ? L("ui_base") : L("rarity_" + data.rarity), 30f, rarityColor,
             TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
@@ -148,8 +148,8 @@ public class ZekUpgradeWindow : MetaWindow
         if (zek == null) return;
 
         SpriteRenderer sprite = zek.GetComponent<SpriteRenderer>();
-        Sprite icon = ZekAnimationSet.Default != null && ZekAnimationSet.Default.idle != null && ZekAnimationSet.Default.idle.Length > 0
-            ? ZekAnimationSet.Default.idle[0]
+        Sprite icon = ZekAnimationSet.Default != null && ZekAnimationSet.Default.icon != null
+            ? ZekAnimationSet.Default.icon
             : sprite != null ? sprite.sprite : null;
 
         UIFactory.HeaderCard(content, icon, Color.white, UIFactory.Gold, 260f, out RectTransform header);
@@ -257,8 +257,8 @@ public class EscapeOfferWindow : MetaWindow
     public override void Build(RectTransform content)
     {
         SpriteRenderer sprite = zek != null ? zek.GetComponent<SpriteRenderer>() : null;
-        Sprite icon = ZekSkins.Animations != null && ZekSkins.Animations.idle != null && ZekSkins.Animations.idle.Length > 0
-            ? ZekSkins.Animations.idle[0]
+        Sprite icon = ZekSkins.Animations != null && ZekSkins.Animations.icon != null
+            ? ZekSkins.Animations.icon
             : sprite != null ? sprite.sprite : null;
 
         UIFactory.HeaderCard(content, icon, ZekSkins.Tint, UIFactory.Red, 240f, out RectTransform info);
@@ -319,11 +319,18 @@ public class SettingsWindow : MetaWindow
 
         TextMeshProUGUI languageTitle = UIFactory.Label(content, L("ui_language"), 34f, UIFactory.TextMuted, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
         UIFactory.Size(languageTitle, -1, 60f);
-        RectTransform languages = UIFactory.HRow(content, 14f, new RectOffset(), TextAnchor.MiddleCenter);
-        languages.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
-        UIFactory.Size(languages, -1, 100f);
+        RectTransform languages = null;
+        int inRow = 0;
         foreach (GameLanguage language in Enum.GetValues(typeof(GameLanguage)))
         {
+            if (languages == null || inRow == 4)
+            {
+                languages = UIFactory.HRow(content, 14f, new RectOffset(), TextAnchor.MiddleCenter);
+                languages.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
+                UIFactory.Size(languages, -1, 100f);
+                inRow = 0;
+            }
+            inRow++;
             GameLanguage captured = language;
             bool selected = language == LocalizationManager.CurrentLanguage;
             Button button = UIFactory.Button(languages, LocalizationManager.GetLanguageName(language),

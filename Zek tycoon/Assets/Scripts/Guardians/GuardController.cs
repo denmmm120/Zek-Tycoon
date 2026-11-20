@@ -7,7 +7,7 @@ using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(Collider2D))]
 [RequireComponent(typeof(Animator))]
-public class GuardController : MonoBehaviour, IPointerClickHandler
+public class GuardController : MonoBehaviour, IPointerDownHandler, IPointerClickHandler
 {
     [SerializeField] private SpriteRenderer spriteRenderer;
     [SerializeField] private Animator animator;
@@ -76,8 +76,22 @@ public class GuardController : MonoBehaviour, IPointerClickHandler
             Sfx.PlayShot(transform.position);
         }
     }
+    private Vector2 pressPosition;
+    private bool pressValid;
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        pressPosition = eventData.position;
+        pressValid = !SettingsUI.IsOpen && !MetaUI.IsWindowOpen;
+    }
+
     public void OnPointerClick(PointerEventData eventData)
     {
+        if (!pressValid) return;
+        pressValid = false;
+        if ((eventData.position - pressPosition).magnitude > Screen.height * CancelClickOnDrag.TAP_MAX_MOVE) return;
+        if (SettingsUI.IsOpen || MetaUI.IsWindowOpen) return;
+
         if (GuardUpgradeUI.Instance != null)
         {
             GuardUpgradeUI.Instance.ShowPanel(this);

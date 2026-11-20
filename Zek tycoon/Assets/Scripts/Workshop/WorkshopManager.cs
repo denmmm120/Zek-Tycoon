@@ -99,8 +99,30 @@ public class WorkshopManager : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    private void OnEnable() => LocalizationManager.OnLanguageChanged += RefreshUI;
-    private void OnDisable() => LocalizationManager.OnLanguageChanged -= RefreshUI;
+    private void OnEnable()
+    {
+        LocalizationManager.OnLanguageChanged += RefreshUI;
+        PlayerLevel.Changed += OnPlayerLevelChanged;
+    }
+
+    private void OnDisable()
+    {
+        LocalizationManager.OnLanguageChanged -= RefreshUI;
+        PlayerLevel.Changed -= OnPlayerLevelChanged;
+    }
+
+    private int shownLevel = -1;
+
+    private void OnPlayerLevelChanged()
+    {
+        int level = PlayerLevel.Level;
+        if (level == shownLevel) return;
+        shownLevel = level;
+        RefreshUI();
+    }
+
+    public int GetRequiredLevel(int workshopIndex) =>
+        GameBalance.Default.GetPrison(SceneName).GetRequiredLevel(workshopIndex);
 
     private void Start()
     {
@@ -177,6 +199,14 @@ public class WorkshopManager : MonoBehaviour
         if (!IsPrisonOwned && currentIndex != 0) return;
 
         bool isPrisonPurchase = !IsPrisonOwned && currentIndex == 0;
+
+        int requiredLevel = GetRequiredLevel(currentIndex);
+        if (!PlayerLevel.Meets(requiredLevel))
+        {
+            MetaUI.Toast(LocalizationManager.Get("toast_need_level", requiredLevel));
+            return;
+        }
+
         if (EconomyManager.Instance != null && EconomyManager.Instance.TrySpendMoney(currentWorkshop.WorkshopCost))
         {
             currentWorkshop.UnlockWorkshop();
@@ -213,12 +243,17 @@ public class WorkshopManager : MonoBehaviour
         // У некупленій в'язниці перший цех продається як сама в'язниця, а решта чекають на її купівлю
         bool needsPrison = !IsPrisonOwned;
         bool isPrisonPurchase = needsPrison && currentIndex == 0;
-        if (buyWorkshopButton != null) buyWorkshopButton.interactable = !needsPrison || isPrisonPurchase;
+        int requiredLevel = GetRequiredLevel(currentIndex);
+        bool levelLocked = !PlayerLevel.Meets(requiredLevel);
+        shownLevel = PlayerLevel.Level;
+        if (buyWorkshopButton != null) buyWorkshopButton.interactable = (!needsPrison || isPrisonPurchase) && !levelLocked;
 
         if (buyCostText != null)
         {
             string cost = NumberFormatter.Format(currentWorkshop.WorkshopCost);
-            buyCostText.text = isPrisonPurchase ? LocalizationManager.Get("ui_buy_prison", cost)
+            buyCostText.text = levelLocked && (!needsPrison || isPrisonPurchase)
+                ? LocalizationManager.Get("ui_requires_level", requiredLevel, cost)
+                : isPrisonPurchase ? LocalizationManager.Get("ui_buy_prison", cost)
                 : needsPrison ? LocalizationManager.Get("ui_buy_prison_first")
                 : LocalizationManager.Get("ui_buy_workshop", cost);
         }
@@ -383,6 +418,9 @@ public class WorkshopManager : MonoBehaviour
     }
 
     /// <summary>У скільки разів цех дорожчий за найдешевший цех в'язниці (1 для найдешевшого).</summary>
+    public static double FactorOf(Workshop target) =>
+        Instance != null ? Instance.GetWorkshopCostFactor(target) : 1.0;
+
     public double GetWorkshopCostFactor(Workshop target)
     {
         if (target == null || !HasWorkshops) return 1;

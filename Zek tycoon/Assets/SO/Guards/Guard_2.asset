@@ -14,22 +14,25 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
   guardName: Pit
   spawnWeight: 33
+  rarity: 0
+  gemCost: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
   animatorController: {fileID: 22100000, guid: 9a4c7e21d5b84f0c8e36b1a2f7d09c53, type: 2}
   levels:
   - levelNumber: 1
-    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    uiIcon: {fileID: -8293813903329758408, guid: 16b3ebda05fcd4d91810a2d7f9fb2438, type: 3}
     worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
     upgradeCost: 100
     escapeChance: 0.18
     prisonerSpeedMultiplier: 1
   - levelNumber: 2
-    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    uiIcon: {fileID: -8293813903329758408, guid: 16b3ebda05fcd4d91810a2d7f9fb2438, type: 3}
     worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
     upgradeCost: 200
     escapeChance: 0.15
     prisonerSpeedMultiplier: 1.1
   - levelNumber: 3
-    uiIcon: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
+    uiIcon: {fileID: -8293813903329758408, guid: 16b3ebda05fcd4d91810a2d7f9fb2438, type: 3}
     worldSprite: {fileID: -8090036900739639128, guid: 8bdfc42177797d1448415a4a7016d076, type: 3}
     upgradeCost: 500
     escapeChance: 0.1

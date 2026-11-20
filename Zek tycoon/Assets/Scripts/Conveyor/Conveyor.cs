@@ -18,6 +18,7 @@ public class Conveyor : MonoBehaviour
     private void Awake()
     {
         AutoSetup();
+        CancelClickOnDrag.AttachToWorldCanvases(gameObject);
     }
 
     /// <summary>
@@ -98,8 +99,8 @@ public class Conveyor : MonoBehaviour
 
         Image image = workButton.GetComponent<Image>();
         Sprite blank = RunBlankSprite;
-        if (image == null || blank == null) return;
-        image.sprite = blank;
+        bool oldArt = image != null && blank != null;
+        if (oldArt) image.sprite = blank;
 
         if (runLabel == null)
         {
@@ -123,7 +124,10 @@ public class Conveyor : MonoBehaviour
         rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
         rect.anchoredPosition = Vector2.zero;
-        rect.sizeDelta = new Vector2(Mathf.Min(width, height * 1.18f) * 0.74f, height * BUTTON_VISIBLE_HEIGHT * 0.62f);
+        float side = Mathf.Min(width, height);
+        rect.sizeDelta = oldArt
+            ? new Vector2(Mathf.Min(width, height * 1.18f) * 0.74f, height * BUTTON_VISIBLE_HEIGHT * 0.62f)
+            : new Vector2(side * 0.68f, side * 0.4f);
 
         TMP_FontAsset font = WorkshopTitleStyle.Font;
         if (font != null) runLabel.font = font;

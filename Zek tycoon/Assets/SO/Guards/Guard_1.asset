@@ -14,34 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GuardDataSO
   guardName: Angella
   spawnWeight: 67
+  rarity: 0
+  gemCost: 0
+  tint: {r: 1, g: 1, b: 1, a: 1}
   animatorController: {fileID: 22100000, guid: 11de0f2a0e3d12548b54663eb83d7476, type: 2}
   levels:
   - levelNumber: 1
-    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    uiIcon: {fileID: 1475263866651434559, guid: 90057e7bdcb06400eb7cb11bb778e3c8, type: 3}
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 100
     escapeChance: 0.18
     prisonerSpeedMultiplier: 1
   - levelNumber: 2
-    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    uiIcon: {fileID: 1475263866651434559, guid: 90057e7bdcb06400eb7cb11bb778e3c8, type: 3}
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 200
     escapeChance: 0.15
-    prisonerSpeedMultiplier: 10
+    prisonerSpeedMultiplier: 1.1
   - levelNumber: 3
-    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    uiIcon: {fileID: 1475263866651434559, guid: 90057e7bdcb06400eb7cb11bb778e3c8, type: 3}
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 500
     escapeChance: 0.1
     prisonerSpeedMultiplier: 1.2
   - levelNumber: 4
-    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    uiIcon: {fileID: 1475263866651434559, guid: 90057e7bdcb06400eb7cb11bb778e3c8, type: 3}
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 500
     escapeChance: 0.1
     prisonerSpeedMultiplier: 1.3
   - levelNumber: 5
-    uiIcon: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
+    uiIcon: {fileID: 1475263866651434559, guid: 90057e7bdcb06400eb7cb11bb778e3c8, type: 3}
     worldSprite: {fileID: -692831362877993863, guid: f8f0a89b51ed6704ba21b44a8296fe1a, type: 3}
     upgradeCost: 1000
     escapeChance: 0.1

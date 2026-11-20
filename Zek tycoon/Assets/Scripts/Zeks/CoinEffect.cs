@@ -1,52 +1,68 @@
 using UnityEngine;
 
-/// <summary>Монетка, що крутиться, піднімається над складом і зникає. Створюється, коли зек здав дрова.</summary>
 public class CoinEffect : MonoBehaviour
 {
-    private const float DURATION = 0.9f;
-    private const float RISE = 0.7f;      // наскільки піднімається
-    private const float SIZE = 0.45f;     // висота монетки в одиницях світу
+    private const float MIN_DURATION = 0.9f;
+    private const float FADE_PART = 0.3f;
+    private const float SIZE = 0.45f;
 
     private SpriteRenderer spriteRenderer;
-    private Sprite[] frames;
-    private float fps;
+    private float duration;
     private float time;
-    private Vector3 startPosition;
 
     public static void Play(Vector3 position, int sortingLayerId, int sortingOrder)
     {
         ZekAnimationSet set = ZekAnimationSet.Default;
-        if (set == null || set.coin == null || set.coin.Length == 0) return;
+        if (set == null || set.coinController == null) return;
 
-        var go = new GameObject("CoinEffect");
-        go.transform.position = position;
+        var root = new GameObject("CoinEffect");
+        root.transform.position = position;
 
-        var effect = go.AddComponent<CoinEffect>();
-        effect.frames = set.coin;
-        effect.fps = Mathf.Max(1f, set.coinFps);
-        effect.startPosition = position;
+        var visual = new GameObject("Coin");
+        visual.transform.SetParent(root.transform, false);
 
-        effect.spriteRenderer = go.AddComponent<SpriteRenderer>();
-        effect.spriteRenderer.sprite = set.coin[0];
+        var effect = root.AddComponent<CoinEffect>();
+        effect.spriteRenderer = visual.AddComponent<SpriteRenderer>();
         effect.spriteRenderer.sortingLayerID = sortingLayerId;
         effect.spriteRenderer.sortingOrder = sortingOrder;
 
-        float spriteHeight = set.coin[0] != null ? set.coin[0].bounds.size.y : 1f;
-        if (spriteHeight > 0f) go.transform.localScale = Vector3.one * (SIZE / spriteHeight);
+        Animator animator = visual.AddComponent<Animator>();
+        animator.runtimeAnimatorController = set.coinController;
+        FireTrigger(animator);
+        animator.Update(0f);
+
+        effect.duration = Mathf.Max(MIN_DURATION, LongestClip(set.coinController));
+
+        Sprite sprite = effect.spriteRenderer.sprite;
+        float spriteHeight = sprite != null ? sprite.bounds.size.y : 1f;
+        if (spriteHeight > 0f) root.transform.localScale = Vector3.one * (SIZE / spriteHeight);
+    }
+
+    private static void FireTrigger(Animator animator)
+    {
+        foreach (AnimatorControllerParameter parameter in animator.parameters)
+        {
+            if (parameter.type != AnimatorControllerParameterType.Trigger) continue;
+            animator.SetTrigger(parameter.nameHash);
+            return;
+        }
+    }
+
+    private static float LongestClip(RuntimeAnimatorController controller)
+    {
+        float longest = 0f;
+        foreach (AnimationClip clip in controller.animationClips)
+            if (clip != null && clip.length > longest) longest = clip.length;
+        return longest;
     }
 
     private void Update()
     {
         time += Time.deltaTime;
-        float t = Mathf.Clamp01(time / DURATION);
+        float t = Mathf.Clamp01(time / duration);
 
-        Sprite frame = frames[(int)(time * fps) % frames.Length];
-        if (frame != null) spriteRenderer.sprite = frame;
-
-        // Швидко злітає і сповільнюється; в останній третині розчиняється
-        transform.position = startPosition + Vector3.up * (RISE * (1f - (1f - t) * (1f - t)));
         Color color = spriteRenderer.color;
-        color.a = t < 0.66f ? 1f : Mathf.InverseLerp(1f, 0.66f, t);
+        color.a = t < 1f - FADE_PART ? 1f : Mathf.InverseLerp(1f, 1f - FADE_PART, t);
         spriteRenderer.color = color;
 
         if (t >= 1f) Destroy(gameObject);

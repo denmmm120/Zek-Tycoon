@@ -86,6 +86,10 @@ public class LocalizationManager : MonoBehaviour
                 AddTextLookup(entry.english, entry);
                 AddTextLookup(entry.ukrainian, entry);
                 AddTextLookup(entry.spanish, entry);
+                AddTextLookup(entry.german, entry);
+                AddTextLookup(entry.italian, entry);
+                AddTextLookup(entry.polish, entry);
+                AddTextLookup(entry.chinese, entry);
                 AddTextLookup(entry.sceneText, entry);
             }
         }
@@ -113,6 +117,12 @@ public class LocalizationManager : MonoBehaviour
         {
             case SystemLanguage.Ukrainian: return GameLanguage.Ukrainian;
             case SystemLanguage.Spanish: return GameLanguage.Spanish;
+            case SystemLanguage.German: return GameLanguage.German;
+            case SystemLanguage.Italian: return GameLanguage.Italian;
+            case SystemLanguage.Polish: return GameLanguage.Polish;
+            case SystemLanguage.Chinese:
+            case SystemLanguage.ChineseSimplified:
+            case SystemLanguage.ChineseTraditional: return GameLanguage.Chinese;
             default: return GameLanguage.English;
         }
     }
@@ -126,6 +136,10 @@ public class LocalizationManager : MonoBehaviour
         {
             case GameLanguage.Ukrainian: return "Українська";
             case GameLanguage.Spanish: return "Español";
+            case GameLanguage.German: return "Deutsch";
+            case GameLanguage.Italian: return "Italiano";
+            case GameLanguage.Polish: return "Polski";
+            case GameLanguage.Chinese: return "中文";
             default: return "English";
         }
     }

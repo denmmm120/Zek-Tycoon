@@ -60,4 +60,14 @@ public class GuardDataSO : ScriptableObject
     }
 
     public int MaxLevel => levels != null ? levels.Count : 0;
+
+    public string DisplayName
+    {
+        get
+        {
+            string key = "guard_name_" + name;
+            string value = LocalizationManager.Get(key);
+            return string.IsNullOrEmpty(value) || value == key ? guardName : value;
+        }
+    }
 }

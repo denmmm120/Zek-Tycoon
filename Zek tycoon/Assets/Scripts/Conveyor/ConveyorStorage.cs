@@ -2,7 +2,16 @@ using UnityEngine;
 
 public class ConveyorStorage : MonoBehaviour
 {
-    public double PricePerWood => GameBalance.Default.woodPrice;
+    private Workshop workshop;
+
+    public double PricePerWood
+    {
+        get
+        {
+            if (workshop == null) workshop = GetComponentInParent<Workshop>();
+            return GameBalance.Default.woodPrice * WorkshopManager.FactorOf(workshop);
+        }
+    }
 
     /// <summary>Зараховує гроші за здані дрова і повертає, скільки заробив гравець.</summary>
     public double ReceiveResources(int amount)
@@ -12,6 +21,8 @@ public class ConveyorStorage : MonoBehaviour
         double earnedMoney = amount * PricePerWood * EconomyManager.Instance.LiveIncomeMultiplier;
         EconomyManager.Instance.AddMoney(earnedMoney);
         IncomeRate.Register(earnedMoney);
+        if (workshop == null) workshop = GetComponentInParent<Workshop>();
+        PlayerLevel.OnWoodDelivered(amount, workshop);
         return earnedMoney;
     }
 }

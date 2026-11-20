@@ -21,6 +21,7 @@ public class Workshop : MonoBehaviour
     public double WorkshopCost => workshopCost * PrisonConfigurator.CostMultiplier;
     /// <summary>Ціна цеху без множника в'язниці (для порівняння цехів між собою).</summary>
     public double BaseCost => workshopCost;
+    public int Index => workshopIndex;
 
     public GuardController AssignedGuard { get; private set; }
 

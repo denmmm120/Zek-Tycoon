@@ -71,7 +71,13 @@ public static class PointerUtil
     /// Те саме, але елементи всередині passThrough (наприклад, затемнення туторіалу) за UI не вважаються —
     /// окрім кнопок та інших інтерактивних елементів усередині нього.
     /// </summary>
-    public static bool IsOverUI(Vector2 screenPosition, Transform passThrough)
+    public static bool IsOverUI(Vector2 screenPosition, Transform passThrough) =>
+        IsOverUI(screenPosition, passThrough, true);
+
+    public static bool IsOverScreenUI(Vector2 screenPosition, Transform passThrough) =>
+        IsOverUI(screenPosition, passThrough, false);
+
+    private static bool IsOverUI(Vector2 screenPosition, Transform passThrough, bool includeWorldSpace)
     {
         EventSystem eventSystem = EventSystem.current;
         if (eventSystem == null) return false;
@@ -89,6 +95,12 @@ public static class PointerUtil
         foreach (RaycastResult result in results)
         {
             if (!(result.module is GraphicRaycaster)) continue;
+
+            if (!includeWorldSpace && result.gameObject != null)
+            {
+                Canvas canvas = result.gameObject.GetComponentInParent<Canvas>();
+                if (canvas != null && canvas.rootCanvas.renderMode == RenderMode.WorldSpace) continue;
+            }
 
             if (passThrough != null && result.gameObject != null &&
                 result.gameObject.transform.IsChildOf(passThrough) &&

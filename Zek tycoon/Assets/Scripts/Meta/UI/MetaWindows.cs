@@ -191,7 +191,7 @@ public class CardsWindow : MetaWindow
         icon.color = guard.tint;
         UIFactory.Size(icon, -1, 180f);
 
-        TextMeshProUGUI name = UIFactory.Label(column, guard.guardName, 38f, UIFactory.Text, TextAlignmentOptions.Center, FontStyles.Bold);
+        TextMeshProUGUI name = UIFactory.Label(column, guard.DisplayName, 38f, UIFactory.Text, TextAlignmentOptions.Center, FontStyles.Bold);
         UIFactory.Size(name, -1, 52f);
 
         TextMeshProUGUI stats = UIFactory.Label(column,
@@ -225,7 +225,7 @@ public class CardsWindow : MetaWindow
         if (!GuardCards.Buy(guard)) return;
 
         Feedback.Purchase(buyButtons.Find(b => b.guard == guard).button?.transform.parent);
-        MetaUI.Toast(L("toast_card_bought", guard.guardName));
+        MetaUI.Toast(L("toast_card_bought", guard.DisplayName));
         MetaUI.Rebuild();
     }
 }
@@ -291,7 +291,7 @@ public class GuardPickerWindow : MetaWindow
         UIFactory.Size(info, -1, -1, 1f);
 
         string rarity = unlimited ? L("ui_base") : L("rarity_" + guard.rarity);
-        TextMeshProUGUI name = UIFactory.Label(info, guard.guardName + "  <size=70%><color=#" +
+        TextMeshProUGUI name = UIFactory.Label(info, guard.DisplayName + "  <size=70%><color=#" +
             ColorUtility.ToHtmlStringRGB(frameColor) + ">" + rarity + "</color></size>",
             36f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
         UIFactory.Size(name, -1, 60f);
