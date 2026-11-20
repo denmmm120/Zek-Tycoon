@@ -94,7 +94,7 @@ public static class MetaProgress
 
         Data.claimedAchievements.Add(def.id);
         EconomyManager.Instance.AddGems(def.gems);
-        GameAnalytics.Event("achievement_claimed", ("id", def.id), ("gems", def.gems));
+        GameAnalytics.Event("achievement_claimed", ("achievement_id", def.id), ("gems", def.gems));
         PlayerLevel.AddXp(GameBalance.Default.xpAchievement);
         Changed?.Invoke();
         return true;

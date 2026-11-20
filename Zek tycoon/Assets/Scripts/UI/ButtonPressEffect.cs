@@ -28,7 +28,7 @@ public class ButtonPressEffect : MonoBehaviour, IPointerDownHandler, IPointerUpH
     private void CacheScale()
     {
         if (hasNormalScale) return;
-        normalScale = transform.localScale;
+        normalScale = RestScale.Of(transform);
         hasNormalScale = true;
     }
 

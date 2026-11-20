@@ -23,7 +23,8 @@ public class ConveyorManager : MonoBehaviour
     public GameObject conveyorPrefab;
     [Tooltip("Останній конвеєр першого цеху — від нього рахується, де стоїть кнопка купівлі")]
     public Transform lastConveyor;
-    public float verticalOffset = 1.8f;
+    [Tooltip("Відстань між лініями конвеєрів. Менше 2.5 — наступна лінія налазить на попередню")]
+    public float verticalOffset = 2.5f;
 
     [Header("Батьківський об'єкт (перший цех)")]
     public Transform parentWorkshop;

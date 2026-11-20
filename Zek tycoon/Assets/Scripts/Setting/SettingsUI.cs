@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 public class SettingsUI : MonoBehaviour
 {
     private const string DefaultPrivacyUrl =
-        "https://img.magnific.com/free-photo/view-adorable-persian-domestic-cat_23-2151773871.jpg?semt=ais_hybrid&w=740&q=80";
+        "https://anastasiisush.github.io/Policy/";
 
     /// <summary>SettingsUI поточної сцени (на карті його немає).</summary>
     public static SettingsUI Instance { get; private set; }

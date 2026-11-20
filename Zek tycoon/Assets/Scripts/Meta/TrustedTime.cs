@@ -16,6 +16,9 @@ public static class TrustedTime
     private const string AnchorUtcKey = "TrustedTime_AnchorUtc";
     private const string AnchorElapsedKey = "TrustedTime_AnchorElapsed";
     private const string MaxSeenKey = "TrustedTime_MaxSeen";
+    // Версія годинника: якщо змінилось джерело монотонного часу (iOS), старий «якір» несумісний і відкидається
+    private const string ClockVersionKey = "TrustedTime_ClockVersion";
+    private const int ClockVersion = 2;
     private const int RequestTimeoutSeconds = 6;
 
     private static bool loaded;
@@ -81,6 +84,7 @@ public static class TrustedTime
         PlayerPrefs.SetString(AnchorUtcKey, anchorUtcTicks.ToString(CultureInfo.InvariantCulture));
         PlayerPrefs.SetString(AnchorElapsedKey, anchorElapsedMs.ToString(CultureInfo.InvariantCulture));
         PlayerPrefs.SetString(MaxSeenKey, maxSeenTicks.ToString(CultureInfo.InvariantCulture));
+        PlayerPrefs.SetInt(ClockVersionKey, ClockVersion);
     }
 
     public static IEnumerator Sync(string url)
@@ -121,6 +125,13 @@ public static class TrustedTime
         long.TryParse(PlayerPrefs.GetString(AnchorUtcKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out anchorUtcTicks);
         long.TryParse(PlayerPrefs.GetString(AnchorElapsedKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out anchorElapsedMs);
         long.TryParse(PlayerPrefs.GetString(MaxSeenKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out maxSeenTicks);
+
+        // Якір, збережений зі старим годинником, рахує час інакше — до наступної звірки з сервером беремо час пристрою
+        if (PlayerPrefs.GetInt(ClockVersionKey, 0) != ClockVersion)
+        {
+            anchorUtcTicks = 0;
+            anchorElapsedMs = 0;
+        }
     }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -137,6 +148,26 @@ public static class TrustedTime
         {
             return MonotonicMs();
         }
+    }
+#elif UNITY_IOS && !UNITY_EDITOR
+    // Stopwatch на iOS зупиняється, поки телефон спить або гра у фоні, — офлайн-час виходив «0 хв».
+    // CLOCK_MONOTONIC на iOS продовжує йти і під час сну, як elapsedRealtime на Android.
+    private const int ClockMonotonic = 6; // _CLOCK_MONOTONIC у <time.h> Darwin
+
+    [System.Runtime.InteropServices.DllImport("__Internal")]
+    private static extern ulong clock_gettime_nsec_np(int clockId);
+
+    private static long ElapsedMs()
+    {
+        try
+        {
+            ulong nanoseconds = clock_gettime_nsec_np(ClockMonotonic);
+            if (nanoseconds > 0) return (long)(nanoseconds / 1000000UL);
+        }
+        catch (Exception)
+        {
+        }
+        return MonotonicMs();
     }
 #else
     private static long ElapsedMs() => MonotonicMs();

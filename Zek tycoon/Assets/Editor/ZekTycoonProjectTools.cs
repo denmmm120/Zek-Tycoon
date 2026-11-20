@@ -14,8 +14,7 @@ public static class ZekTycoonProjectTools
 {
     // Тимчасове посилання на політику конфіденційності. Замініть на справжнє перед релізом!
     private const string PrivacyPolicyUrl =
-        "https://img.magnific.com/free-photo/view-adorable-persian-domestic-cat_23-2151773871.jpg?semt=ais_hybrid&w=740&q=80";
-
+        "https://anastasiisush.github.io/Policy/";
     // Поля, без яких скрипт не працюватиме. Решта полів — необов'язкові.
     private static readonly Dictionary<string, string[]> RequiredFields = new Dictionary<string, string[]>
     {

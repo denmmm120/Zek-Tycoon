@@ -68,6 +68,62 @@ public class Conveyor : MonoBehaviour
         }
     }
 
+    // ---------- Сіра платформа на всю ширину екрана ----------
+
+    private const string PLATFORM_PREFIX = "Float";
+    private SpriteRenderer platform;
+    private float fittedAspect = -1f;
+    private float fittedSize = -1f;
+
+    private void Start()
+    {
+        FitPlatformToScreen();
+    }
+
+    // Екран міг змінитися (поворот, інше вікно в редакторі) — підганяємо платформу заново
+    private void LateUpdate()
+    {
+        Camera cam = Camera.main;
+        if (cam != null && (!Mathf.Approximately(cam.aspect, fittedAspect) || !Mathf.Approximately(cam.orthographicSize, fittedSize)))
+            FitPlatformToScreen();
+    }
+
+    /// <summary>
+    /// Розтягує нижню сіру платформу конвеєра від лівого до правого краю екрана.
+    /// Камера завжди стоїть по центру цеху, тож платформа центрується по цеху.
+    /// </summary>
+    private void FitPlatformToScreen()
+    {
+        Camera cam = Camera.main;
+        if (cam == null || !cam.orthographic) return;
+
+        if (platform == null)
+        {
+            foreach (SpriteRenderer sprite in GetComponentsInChildren<SpriteRenderer>(true))
+                if (sprite.name == PLATFORM_PREFIX || sprite.name.StartsWith(PLATFORM_PREFIX + " ("))
+                {
+                    platform = sprite;
+                    break;
+                }
+        }
+        if (platform == null || platform.sprite == null) return;
+
+        fittedAspect = cam.aspect;
+        fittedSize = cam.orthographicSize;
+
+        Workshop workshop = GetComponentInParent<Workshop>();
+        float centerX = workshop != null ? workshop.transform.position.x : cam.transform.position.x;
+        float width = cam.orthographicSize * cam.aspect * 2f + 0.2f; // трохи більше екрана, щоб краї не просвічували
+
+        Transform t = platform.transform;
+        float spriteWidth = platform.sprite.bounds.size.x;
+        float parentScale = t.parent != null ? Mathf.Abs(t.parent.lossyScale.x) : 1f;
+        if (spriteWidth <= 0f || parentScale <= 0f) return;
+
+        t.localScale = new Vector3(width / (spriteWidth * parentScale), t.localScale.y, t.localScale.z);
+        t.position = new Vector3(centerX, t.position.y, t.position.z);
+    }
+
     // ---------- Напис на кнопці запуску (перекладається) ----------
 
     private const string RUN_LABEL = "RunLabel";

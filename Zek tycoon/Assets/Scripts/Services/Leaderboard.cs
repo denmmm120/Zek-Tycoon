@@ -73,7 +73,21 @@ public static class Leaderboard
 
     public static bool HasChosenName => PlayerPrefs.GetInt(NameChosenKey, 0) == 1;
 
-    public static double CurrentScore => Math.Floor(Math.Max(IncomeRate.PerSecond, ShopRewards.TotalAutomatedIncome()));
+    public static double CurrentScore => Math.Floor(IncomeRate.TotalPerSecond);
+
+    /// <summary>
+    /// Що відправляємо в таблицю: найкращий дохід за секунду + рівень гравця / 1000 у дробовій частині.
+    /// Таблиця «Keep best score» приймає лише більший результат (і лише тоді оновлює рівень у метаданих).
+    /// Дробова частина росте з кожним рівнем, тож новий рівень завжди потрапляє в таблицю. На екрані показується ціла частина.
+    /// </summary>
+    private static double SubmitScore
+    {
+        get
+        {
+            double best = Math.Max(MetaProgress.Get(StatId.MaxIncomePerSecond), CurrentScore);
+            return Math.Floor(Math.Max(0, best)) + Math.Min(PlayerLevel.Level, 999) / 1000.0;
+        }
+    }
 
     public static string PlayerName
     {
@@ -117,7 +131,7 @@ public static class Leaderboard
 
     public static void Tick()
     {
-        if (!IsAvailable || submitting || WorkshopManager.Instance == null) return;
+        if (!IsAvailable || submitting) return;
         if (Time.unscaledTime - lastSubmitTime < SubmitInterval) return;
         Submit();
     }
@@ -126,9 +140,9 @@ public static class Leaderboard
     {
 #if ZEK_UGS_LEADERBOARDS && ZEK_UGS_AUTH
         if (!IsAvailable || submitting) return;
-        double score = CurrentScore;
+        double score = SubmitScore;
         lastSubmitTime = Time.unscaledTime;
-        if (score <= 0 || Math.Abs(score - lastSubmittedScore) < 0.5) return;
+        if (score < 1 || Math.Abs(score - lastSubmittedScore) < 0.0005) return;
 
         submitting = true;
         try
@@ -195,8 +209,8 @@ public static class Leaderboard
                 await AuthenticationService.Instance.GetPlayerNameAsync();
 
             lastSubmittedScore = -1;
-            double score = CurrentScore;
-            if (score > 0 && WorkshopManager.Instance != null)
+            double score = SubmitScore;
+            if (score >= 1)
             {
                 try
                 {
@@ -251,7 +265,7 @@ public static class Leaderboard
     {
         rank = entry.Rank + 1,
         name = CleanName(entry.PlayerName),
-        score = entry.Score,
+        score = Math.Floor(entry.Score), // дробова частина — службова (рівень), на екрані не потрібна
         isMe = entry.PlayerId == myId,
         level = ParseLevel(entry.Metadata)
     };

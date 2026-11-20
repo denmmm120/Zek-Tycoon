@@ -96,7 +96,7 @@ public class WardrobeWindow : MetaWindow
 
         if (!any) Paragraph(content, L("wardrobe_empty"), 30f).alignment = TextAlignmentOptions.Center;
 
-        Paragraph(content, L("wardrobe_hint"), 26f).alignment = TextAlignmentOptions.Center;
+        Paragraph(content, L(BuildFlavor.ShopEnabled ? "wardrobe_hint" : "wardrobe_hint_promo"), 26f).alignment = TextAlignmentOptions.Center;
     }
 
     private void AddTab(RectTransform row, SkinTarget target, string labelKey)
@@ -129,7 +129,7 @@ public class WardrobeWindow : MetaWindow
             return;
         }
 
-        if (ShopConfig.Default.GetSkinProduct(skin.id) != null)
+        if (BuildFlavor.ShopEnabled && ShopConfig.Default.GetSkinProduct(skin.id) != null)
         {
             Button shop = UIFactory.Button(row, L("wardrobe_to_shop"), UIFactory.Gold, () =>
             {

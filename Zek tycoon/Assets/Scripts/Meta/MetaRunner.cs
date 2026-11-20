@@ -49,7 +49,7 @@ public class MetaRunner : MonoBehaviour
     {
         StartCoroutine(TrustedTime.Sync(GameBalance.Default.timeServerUrl));
 
-        Store.Initialize();
+        if (BuildFlavor.ShopEnabled) Store.Initialize();
         GameNotifications.Initialize();
         GameNotifications.OnResumed();
         StartServices();
@@ -86,7 +86,7 @@ public class MetaRunner : MonoBehaviour
         consentServicesStarted = true;
         PrivacyConsent.Accepted -= StartConsentServices;
 
-        Ads.Initialize();
+        if (BuildFlavor.AdsEnabled) Ads.Initialize();
 #if ZEK_UGS_ANALYTICS || ZEK_UGS_CLOUDSAVE
         if (!await UgsServices.InitializeAsync()) return;
 #else
@@ -158,14 +158,7 @@ public class MetaRunner : MonoBehaviour
 
     private static double TotalOfflineIncome()
     {
-        SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
-        if (data == null) return 0;
-
-        string current = SceneManager.GetActiveScene().name;
-        double total = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
-        foreach (var prison in data.prisons)
-            if (prison != null && prison.sceneName != current) total += prison.automatedIncomePerSecond;
-        return total;
+        return IncomeRate.AutomatedPerSecond;
     }
 
     // Де гравець зупинився: в'язниця, скільки цехів відкрито, скільки грошей

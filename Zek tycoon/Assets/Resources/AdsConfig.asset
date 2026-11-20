@@ -16,5 +16,5 @@ MonoBehaviour:
   androidRewardedAdUnitId: r3eohs6moz2ml04g
   iosAppKey: 29b430bbd
   iosRewardedAdUnitId: 34qhamcptlkmzyoh
-  validateIntegration: 1
+  validateIntegration: 0
   grantRewardInEditor: 1
