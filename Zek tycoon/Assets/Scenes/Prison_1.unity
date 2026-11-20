@@ -493,7 +493,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SettingsUI
   settingsPanel: {fileID: 0}
-  privacyPolicyUrl: https://img.magnific.com/free-photo/view-adorable-persian-domestic-cat_23-2151773871.jpg?semt=ais_hybrid&w=740&q=80
+  privacyPolicyUrl: 
 --- !u!1 &526871271
 GameObject:
   m_ObjectHideFlags: 0

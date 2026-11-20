@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: 0969ae5d5f10d4a9bba7538fbcf05d48
+guid: 4859763777b28fe429c80cf5a92935b5
 SpriteAtlasImporter:
   externalObjects: {}
   textureSettings:
     serializedVersion: 2
-    anisoLevel: 0
-    compressionQuality: 0
-    maxTextureSize: 0
+    anisoLevel: 1
+    compressionQuality: 50
+    maxTextureSize: 2048
     textureCompression: 0
     filterMode: 1
     generateMipMaps: 0

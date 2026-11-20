@@ -2254,3 +2254,8 @@ MonoBehaviour:
     polish: "\u017belazna Dama"
     chinese: "\u94c1\u5a18\u5b50"
     sceneText: 
+  - key: wardrobe_hint_promo
+    english: "Get new skins with promo codes."
+    ukrainian: "\u041d\u043e\u0432\u0456 \u0441\u043a\u0456\u043d\u0438 \u043c\u043e\u0436\u043d\u0430 \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u0437\u0430 \u043f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u043e\u043c."
+    spanish: "Consigue aspectos nuevos con c\u00f3digos promocionales."
+    sceneText: 

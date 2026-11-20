@@ -14,7 +14,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Map.unity
     guid: f772a406af551b9478a395206cdc1083
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/ComingSoon.unity
     guid: 9bfda3facaea1b34eb7561b8781942a5
   - enabled: 1
@@ -23,5 +23,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Prison_3.unity
     guid: b071cea289a9bdc4785c1e9d10bd8937
+  - enabled: 1
+    path: Assets/Scenes/Prison_4.unity
+    guid: e8603b169b054f75ada23050afb4c134
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 2bcd2660ca9b64942af0de543d8d7100, type: 3}

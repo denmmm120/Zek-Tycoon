@@ -17,7 +17,8 @@ MonoBehaviour:
   conveyorBasePrice: 50
   conveyorPriceGrowth: 1.5
   maxConveyorsPerWorkshop: 5
-  woodPrice: 5
+  woodPrice: 4
+  workshopIncomeExponent: 0.75
   guardHireCostGrowth: 1.5
   zekLevels: {fileID: 11400000, guid: bf6d14c165ca4470180ab5463b7c7021, type: 2}
   escapeCheckInterval: 30
@@ -25,7 +26,24 @@ MonoBehaviour:
   escapeReturnDelay: 3
   catchTapsRequired: 7
   catchProgressDecay: 0.6
-  escapeOfferCooldown: 90
+  escapeOfferCooldown: 0
+  escapeReturnGemsPerLevel: 2
+  maxPlayerLevel: 100
+  levelBaseXp: 200
+  levelXpGrowth: 1.28
+  levelUpGems: 2
+  xpPerWood: 0.6
+  xpWoodWorkshopBonus: 0.1
+  xpWoodPrisonBonus: 0.25
+  xpConveyorBought: 10
+  xpZekUpgrade: 5
+  xpGuardHired: 20
+  xpGuardUpgrade: 10
+  xpWorkshopBought: 50
+  xpPrisonBought: 150
+  xpZekCaught: 15
+  xpAchievement: 25
+  xpDailyClaim: 10
   prisons:
   - sceneName: Prison_1
     incomeMultiplier: 1
@@ -36,11 +54,7 @@ MonoBehaviour:
     - 1000
     - 5000
     - 50000
-    workshopLevels:
-    - 1
-    - 3
-    - 6
-    - 10
+    workshopLevels: 0100000003000000060000000a000000i
   - sceneName: Prison_2
     incomeMultiplier: 5
     costMultiplier: 100
@@ -50,11 +64,7 @@ MonoBehaviour:
     - 1000
     - 5000
     - 50000
-    workshopLevels:
-    - 13
-    - 16
-    - 19
-    - 22
+    workshopLevels: 0d000000100000001300000016000000i
   - sceneName: Prison_3
     incomeMultiplier: 2
     costMultiplier: 100
@@ -64,11 +74,17 @@ MonoBehaviour:
     - 1000
     - 5000
     - 50000
-    workshopLevels:
-    - 25
-    - 28
-    - 32
-    - 36
+    workshopLevels: 190000001c0000002000000024000000i
+  - sceneName: Prison_4
+    incomeMultiplier: 10
+    costMultiplier: 500
+    baseEscapeChance: 0.2
+    workshopCosts:
+    - 500
+    - 1000
+    - 5000
+    - 50000
+    workshopLevels: 280000002c0000003000000034000000i
   maxOfflineHours: 2
   offlineEarningsMultiplier: 0.5
   minSecondsAway: 30
@@ -76,14 +92,7 @@ MonoBehaviour:
   prestigeBaseEarnings: 1000000
   prestigeExponent: 0.5
   prestigeBonusPerPoint: 0.1
-  dailyGems:
-  - 2
-  - 3
-  - 5
-  - 5
-  - 8
-  - 10
-  - 20
+  dailyGems: 02000000030000000500000005000000080000000a00000014000000i
   boosts:
   - id: income_x2
     type: 0
@@ -170,6 +179,10 @@ MonoBehaviour:
     stat: 5
     target: 2
     gems: 30
+  - id: prisons_3
+    stat: 5
+    target: 3
+    gems: 50
   - id: money_1k
     stat: 6
     target: 1000
@@ -233,5 +246,5 @@ MonoBehaviour:
   - {fileID: 11400000, guid: a91097b1deda4fedbed162092f9acee7, type: 2}
   - {fileID: 11400000, guid: dcf786aac1de40fd809e250aef6593ac, type: 2}
   timeServerUrl: https://www.google.com
-  privacyPolicyUrl: 
+  privacyPolicyUrl: https://anastasiisush.github.io/Policy/
   privacyPolicyVersion: 1

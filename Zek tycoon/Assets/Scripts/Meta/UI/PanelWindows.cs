@@ -254,6 +254,11 @@ public class EscapeOfferWindow : MetaWindow
 
     public override string TitleKey => "title_escape";
 
+    // Щоб не закрити пропозицію випадковим дотиком — лише хрестиком або кнопкою «Ні»
+    public override bool CloseOnOutsideTap => false;
+
+    private int GemCost => Mathf.Max(1, GameBalance.Default.escapeReturnGemsPerLevel * lostLevel);
+
     public override void Build(RectTransform content)
     {
         SpriteRenderer sprite = zek != null ? zek.GetComponent<SpriteRenderer>() : null;
@@ -269,8 +274,16 @@ public class EscapeOfferWindow : MetaWindow
 
         Paragraph(content, L("escape_offer"), 32f, UIFactory.Text);
 
-        adButton = UIFactory.Button(content, L("escape_return_ad"), UIFactory.Green, OnWatchAd, 38f);
-        UIFactory.Size(adButton, -1, 130f);
+        if (BuildFlavor.AdsEnabled)
+        {
+            adButton = UIFactory.Button(content, L("escape_return_ad"), UIFactory.Green, OnWatchAd, 38f);
+            UIFactory.Size(adButton, -1, 130f);
+        }
+
+        int gemCost = GemCost;
+        Button gems = UIFactory.PriceButton(content, UIFactory.GemIcon, gemCost.ToString(), UIFactory.Blue, OnPayGems, 38f);
+        UIFactory.Size(gems, -1, 130f);
+        AffordableTint.Attach(gems, AffordableTint.Gems(() => gemCost));
 
         Button skip = UIFactory.Button(content, L("escape_skip"), UIFactory.Gray, MetaUI.Close, 32f);
         UIFactory.Size(skip, -1, 100f);
@@ -281,11 +294,27 @@ public class EscapeOfferWindow : MetaWindow
         Ads.ShowRewarded("zek_return", rewarded =>
         {
             if (!rewarded) return;
-            if (zek != null) zek.RestoreLevel(lostLevel);
-            GameAnalytics.Event("zek_returned_ad", ("level", lostLevel));
-            MetaUI.Toast(L("toast_zek_returned", lostLevel));
-            MetaUI.Close();
+            Return("ad");
         });
+    }
+
+    private void OnPayGems()
+    {
+        if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendGems(GemCost))
+        {
+            MetaUI.Toast(L("toast_no_gems"));
+            return;
+        }
+        Feedback.Purchase(null);
+        Return("gems");
+    }
+
+    private void Return(string method)
+    {
+        if (zek != null) zek.RestoreLevel(lostLevel);
+        GameAnalytics.Event("zek_returned", ("level", lostLevel), ("method", method));
+        MetaUI.Toast(L("toast_zek_returned", lostLevel));
+        MetaUI.Close();
     }
 
     public override void Refresh()
@@ -338,8 +367,11 @@ public class SettingsWindow : MetaWindow
             UIFactory.Size(button, -1, -1, 1f);
         }
 
-        googlePlay = UIFactory.Button(content, string.Empty, UIFactory.Green, OnGooglePlay, 34f);
-        UIFactory.Size(googlePlay, -1, 110f);
+        if (BuildFlavor.GooglePlayEnabled)
+        {
+            googlePlay = UIFactory.Button(content, string.Empty, UIFactory.Green, OnGooglePlay, 34f);
+            UIFactory.Size(googlePlay, -1, 110f);
+        }
 
         Button promo = UIFactory.Button(content, L("ui_promo_code"), UIFactory.Gold, () =>
         {
@@ -477,8 +509,11 @@ public class OfflineEarningsWindow : MetaWindow
         doubles.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
         UIFactory.Size(doubles, -1, 120f);
 
-        ad = UIFactory.Button(doubles, L("offline_double_ad"), UIFactory.Blue, () => manager.DoubleWithAd(), 30f);
-        UIFactory.Size(ad, -1, -1, 1f);
+        if (BuildFlavor.AdsEnabled)
+        {
+            ad = UIFactory.Button(doubles, L("offline_double_ad"), UIFactory.Blue, () => manager.DoubleWithAd(), 30f);
+            UIFactory.Size(ad, -1, -1, 1f);
+        }
 
         int gemsCost = GameBalance.Default.offlineDoubleGemsCost;
         Button gems = UIFactory.PriceButton(doubles, UIFactory.GemIcon, gemsCost + "  x2", UIFactory.Blue, () => manager.DoubleWithGems(), 34f);

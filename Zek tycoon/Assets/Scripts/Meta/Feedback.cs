@@ -66,6 +66,28 @@ public static class Feedback
     }
 }
 
+/// <summary>
+/// Справжній (незбільшений) масштаб об'єкта. Запам'ятовується один раз — до першої анімації.
+/// Підстрибування і пульсація беруть розмір звідси, тож не «запам'ятовують» збільшений масштаб одна одної
+/// (через це кнопка «Нагороди» лишалась збільшеною після туторіалу).
+/// </summary>
+[DisallowMultipleComponent]
+public class RestScale : MonoBehaviour
+{
+    private Vector3 value;
+
+    public static Vector3 Of(Transform target)
+    {
+        RestScale rest = target.GetComponent<RestScale>();
+        if (rest == null)
+        {
+            rest = target.gameObject.AddComponent<RestScale>();
+            rest.value = target.localScale;
+        }
+        return rest.value;
+    }
+}
+
 /// <summary>Швидке збільшення й повернення масштабу. Додається до об'єкта автоматично.</summary>
 public class PunchScale : MonoBehaviour
 {
@@ -75,11 +97,8 @@ public class PunchScale : MonoBehaviour
 
     public void Play(float amount, float duration)
     {
-        if (!hasBase)
-        {
-            baseScale = transform.localScale;
-            hasBase = true;
-        }
+        baseScale = RestScale.Of(transform);
+        hasBase = true;
         if (routine != null) StopCoroutine(routine);
         routine = StartCoroutine(Animate(amount, Mathf.Max(0.05f, duration)));
     }
@@ -135,7 +154,7 @@ public class PulseScale : MonoBehaviour
     private void Awake()
     {
         press = GetComponent<ButtonPressEffect>();
-        baseScale = transform.localScale;
+        baseScale = RestScale.Of(transform);
     }
 
     private void Update()
@@ -204,21 +223,47 @@ public class FloatingText : MonoBehaviour
     }
 }
 
-/// <summary>Скільки гравець заробляє за секунду: ковзне середнє по зданих дровах за останні секунди.</summary>
+/// <summary>
+/// Дохід за секунду — одне число для всіх сцен (верхня панель, таблиця лідерів, набори монет у магазині):
+/// автоматичний дохід усіх в'язниць (цехи з охоронцями) × буст доходу + те, що гравець заробляє зараз вручну (RUN).
+/// </summary>
 public static class IncomeRate
 {
     private const float Window = 15f;
     private static readonly Queue<(float time, double amount)> samples = new Queue<(float, double)>();
     private static double sum;
 
-    public static void Register(double amount)
+    /// <summary>Гроші за здані дрова. Цехи з охоронцем рахуються в автоматичному доході, тож тут — лише ручна робота.</summary>
+    public static void Register(double amount, bool automated = false)
     {
-        if (amount <= 0) return;
+        if (amount <= 0 || automated) return;
         samples.Enqueue((Time.unscaledTime, amount));
         sum += amount;
     }
 
-    public static double PerSecond
+    /// <summary>Єдиний дохід за секунду для всіх сцен.</summary>
+    public static double TotalPerSecond =>
+        AutomatedPerSecond * Boosts.GetMultiplier(BoostType.Income) + ManualPerSecond;
+
+    /// <summary>Автоматичний дохід усіх в'язниць: поточна рахується наживо, інші — зі збереження.</summary>
+    public static double AutomatedPerSecond
+    {
+        get
+        {
+            SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
+            double total = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
+            if (data == null || data.prisons == null) return total;
+
+            string current = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            bool inPrison = WorkshopManager.Instance != null;
+            foreach (var prison in data.prisons)
+                if (prison != null && (!inPrison || prison.sceneName != current)) total += prison.automatedIncomePerSecond;
+            return total;
+        }
+    }
+
+    /// <summary>Ручний дохід: ковзне середнє по дровах, зданих без охоронця за останні секунди.</summary>
+    public static double ManualPerSecond
     {
         get
         {

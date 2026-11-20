@@ -137,6 +137,7 @@ public class MetaUI : MonoBehaviour
         scaler.referenceResolution = new Vector2(1080f, 1920f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0f;
+        AdaptiveUI.Apply(scaler); // на планшеті не роздуваємо панелі й вікна
 
         root = (RectTransform)canvasObject.transform;
 
@@ -244,12 +245,21 @@ public class MetaUI : MonoBehaviour
 
     private void OnEscapeCompleted(ZekWorker zek, int lostLevel)
     {
-        if (zek == null || lostLevel <= 1 || currentWindow != null || TutorialManager.IsActive) return;
-        if (WorkshopManager.Instance == null || zek.Workshop != WorkshopManager.Instance.CurrentWorkshop) return;
+        // Зек 1-го рівня нічого не втрачає — повертати нічого
+        if (zek == null || lostLevel <= 1 || TutorialManager.IsActive || WorkshopManager.Instance == null) return;
+        if (currentWindow is EscapeOfferWindow || pendingWindow is EscapeOfferWindow) return;
         if (Time.unscaledTime - lastEscapeOfferTime < GameBalance.Default.escapeOfferCooldown) return;
 
         lastEscapeOfferTime = Time.unscaledTime;
-        OpenWindow(new EscapeOfferWindow(zek, lostLevel));
+        var offer = new EscapeOfferWindow(zek, lostLevel);
+
+        // Якщо гравець зараз в іншому вікні — пропозиція з'явиться одразу, як він його закриє
+        if (currentWindow != null)
+        {
+            if (pendingWindow == null) pendingWindow = offer;
+            return;
+        }
+        OpenWindow(offer);
     }
 
     private static TMP_FontAsset FindGameFont()
@@ -286,7 +296,8 @@ public class MetaUI : MonoBehaviour
         var layout = row.GetComponent<HorizontalLayoutGroup>();
         layout.childForceExpandWidth = true;
 
-        AddBarButton(row, "shop", "meta_shop", new Color(0.95f, 0.5f, 0.15f), () => OpenWindow(new ShopWindow()));
+        if (BuildFlavor.ShopEnabled)
+            AddBarButton(row, "shop", "meta_shop", new Color(0.95f, 0.5f, 0.15f), () => OpenWindow(new ShopWindow()));
         AddBarButton(row, "wardrobe", "meta_wardrobe", new Color(0.65f, 0.35f, 0.9f), () => OpenWindow(new WardrobeWindow()));
         AddBarButton(row, "achievements", "meta_achievements", UIFactory.Gold, () => OpenWindow(new AchievementsWindow()));
         AddBarButton(row, "cards", "meta_cards", UIFactory.Blue, () => OpenWindow(new CardsWindow()));
@@ -356,7 +367,7 @@ public class MetaUI : MonoBehaviour
         dim.color = new Color(0f, 0f, 0f, 0.6f);
         var dimButton = windowLayer.gameObject.AddComponent<Button>();
         dimButton.transition = Selectable.Transition.None;
-        dimButton.onClick.AddListener(CloseByPlayer);
+        dimButton.onClick.AddListener(OnOutsideTap);
 
         Image panel = UIFactory.Box(windowLayer, UIFactory.Panel, "Panel", true);
         UIFactory.Stretch(panel.rectTransform, new Vector2(0.04f, 0.1f), new Vector2(0.96f, 0.86f));
@@ -422,6 +433,13 @@ public class MetaUI : MonoBehaviour
         windowTitle.text = LocalizationManager.Get(currentWindow.TitleKey);
         currentWindow.Build(windowContent);
         currentWindow.Refresh();
+    }
+
+    // Дотик повз вікно: деякі вікна (пропозиція повернути втікача) закриваються лише хрестиком
+    private void OnOutsideTap()
+    {
+        if (currentWindow != null && !currentWindow.CloseOnOutsideTap) return;
+        CloseByPlayer();
     }
 
     // Хрестик або дотик повз вікно
@@ -582,6 +600,13 @@ public class MetaUI : MonoBehaviour
         if (EconomyManager.Instance == null || EconomyManager.Instance.tMoney == null) return;
 
         TextMeshProUGUI money = EconomyManager.Instance.tMoney;
+
+        // Сума не вилазить за плашку: шрифт зменшується, а не виходить за межі
+        money.enableAutoSizing = true;
+        money.fontSizeMin = Mathf.Min(money.fontSizeMin, 14f);
+        money.textWrappingMode = TextWrappingModes.NoWrap;
+        money.overflowMode = TextOverflowModes.Ellipsis;
+
         var go = new GameObject("TextIncomeRate", typeof(RectTransform), typeof(TextMeshProUGUI));
         go.layer = money.gameObject.layer;
         var rect = (RectTransform)go.transform;
@@ -589,16 +614,18 @@ public class MetaUI : MonoBehaviour
         rect.anchorMin = new Vector2(0f, 0f);
         rect.anchorMax = new Vector2(1f, 0f);
         rect.pivot = new Vector2(0f, 1f);
-        rect.sizeDelta = new Vector2(80f, money.rectTransform.rect.height * 0.55f);
+        rect.sizeDelta = new Vector2(0f, money.rectTransform.rect.height * 0.55f);
         rect.anchoredPosition = new Vector2(0f, 2f);
 
         incomeLabel = go.GetComponent<TextMeshProUGUI>();
         incomeLabel.font = money.font;
-        incomeLabel.fontSize = money.fontSize * 0.5f;
-        incomeLabel.enableAutoSizing = false;
+        incomeLabel.fontSize = money.fontSizeMax * 0.5f;
+        incomeLabel.fontSizeMax = money.fontSizeMax * 0.5f;
+        incomeLabel.fontSizeMin = 10f;
+        incomeLabel.enableAutoSizing = true;
         incomeLabel.alignment = TextAlignmentOptions.TopLeft;
         incomeLabel.textWrappingMode = TextWrappingModes.NoWrap;
-        incomeLabel.overflowMode = TextOverflowModes.Overflow;
+        incomeLabel.overflowMode = TextOverflowModes.Ellipsis;
         incomeLabel.color = new Color(0.55f, 0.95f, 0.45f, 1f);
         incomeLabel.raycastTarget = false;
     }
@@ -607,13 +634,14 @@ public class MetaUI : MonoBehaviour
     {
         if (incomeLabel == null) return;
 
-        bool inPrison = WorkshopManager.Instance != null;
-        if (incomeLabel.gameObject.activeSelf != inPrison) incomeLabel.gameObject.SetActive(inPrison);
-        if (!inPrison) return;
+        double rate = TotalIncomePerSecond();
+        bool show = rate > 0 || WorkshopManager.Instance != null;
+        if (incomeLabel.gameObject.activeSelf != show) incomeLabel.gameObject.SetActive(show);
+        if (!show) return;
 
-        double rate = IncomeRate.PerSecond;
-        double automated = WorkshopManager.Instance.GetAutomatedIncomePerSecond() * Boosts.GetMultiplier(BoostType.Income);
-        if (automated > rate) rate = automated;
         incomeLabel.text = LocalizationManager.Get("income_per_sec", NumberFormatter.Format(rate));
     }
+
+    /// <summary>Дохід за секунду з усіх в'язниць і цехів — однаковий у кожній сцені (див. IncomeRate.TotalPerSecond).</summary>
+    public static double TotalIncomePerSecond() => IncomeRate.TotalPerSecond;
 }

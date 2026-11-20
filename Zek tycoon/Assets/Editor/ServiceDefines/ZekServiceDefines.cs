@@ -34,6 +34,60 @@ internal static class ZekServiceDefines
         NamedBuildTarget.Standalone,
     };
 
+    // Під Web сервісні символи не ставляться взагалі (ці SDK там не працюють), а прапорець itch.io — так
+    private static readonly NamedBuildTarget[] ItchTargets =
+    {
+        NamedBuildTarget.Android,
+        NamedBuildTarget.Standalone,
+        NamedBuildTarget.WebGL,
+    };
+
+    // ---------- Збірка для itch.io ----------
+
+    private const string ItchDefine = "ZEK_ITCHIO";
+    private const string ItchMenu = "Tools/Zek Tycoon/Itch.io Build";
+
+    /// <summary>Сервіси, яких немає в збірці для itch.io: реклама, магазин Google Play і Google Play Games.</summary>
+    private static readonly HashSet<string> DisabledForItch = new HashSet<string> { "ZEK_LEVELPLAY", "ZEK_IAP", "ZEK_GPGS" };
+
+    private static bool IsItchBuild
+    {
+        get
+        {
+            try { return PlayerSettings.GetScriptingDefineSymbols(NamedBuildTarget.Android).Split(';').Contains(ItchDefine); }
+            catch (Exception) { return false; }
+        }
+    }
+
+    [MenuItem(ItchMenu, priority = 31)]
+    private static void ToggleItchBuild()
+    {
+        bool enable = !IsItchBuild;
+        foreach (NamedBuildTarget target in ItchTargets)
+        {
+            string current;
+            try { current = PlayerSettings.GetScriptingDefineSymbols(target); }
+            catch (Exception) { continue; }
+
+            var defines = new List<string>(current.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
+            defines.Remove(ItchDefine);
+            if (enable) defines.Add(ItchDefine);
+            PlayerSettings.SetScriptingDefineSymbols(target, string.Join(";", defines));
+        }
+
+        Apply();
+        EditorUtility.DisplayDialog("Zek Tycoon", enable
+            ? "Увімкнено збірку для itch.io: без магазину, реклами й Google Play.\n\nНе забудьте вимкнути перед збіркою для Google Play."
+            : "Вимкнено збірку для itch.io: магазин, реклама й Google Play знову працюють.", "OK");
+    }
+
+    [MenuItem(ItchMenu, true)]
+    private static bool ToggleItchBuildValidate()
+    {
+        Menu.SetChecked(ItchMenu, IsItchBuild);
+        return true;
+    }
+
     static ZekServiceDefines()
     {
         EditorApplication.delayCall += Apply;
@@ -64,10 +118,11 @@ internal static class ZekServiceDefines
             catch (Exception) { continue; }
 
             var defines = new List<string>(current.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
+            bool itch = defines.Contains(ItchDefine);
             bool changed = false;
             foreach (var (define, package, _) in Services)
             {
-                bool want = found.Contains(package);
+                bool want = found.Contains(package) && !(itch && DisabledForItch.Contains(define));
                 bool has = defines.Contains(define);
                 if (want && !has) { defines.Add(define); changed = true; }
                 else if (!want && has) { defines.Remove(define); changed = true; }

@@ -18,6 +18,9 @@ public abstract class MetaWindow
     /// <summary>Чи можна закрити вікно хрестиком або дотиком повз нього (вікно згоди — не можна).</summary>
     public virtual bool Closable => true;
 
+    /// <summary>Чи закривається вікно дотиком повз нього (інакше — лише хрестиком).</summary>
+    public virtual bool CloseOnOutsideTap => true;
+
     /// <summary>Викликається, коли вікно закрили (хрестиком, дотиком повз вікно або з коду).</summary>
     public virtual void OnClosed() { }
 
@@ -378,7 +381,7 @@ public class BoostsWindow : MetaWindow
             AffordableTint.Attach(gems, AffordableTint.Gems(() => def.gemCost));
 
             Button ad = null;
-            if (def.allowAd)
+            if (def.allowAd && BuildFlavor.AdsEnabled)
             {
                 ad = UIFactory.Button(row, L("ui_ad"), UIFactory.Green, () => OnAd(def), 30f);
                 UIFactory.Size(ad, 170f, 110f);

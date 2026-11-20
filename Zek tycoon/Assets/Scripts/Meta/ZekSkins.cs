@@ -127,22 +127,11 @@ public static class ShopRewards
     public static double CoinsFor(ShopProduct product)
     {
         if (product == null) return 0;
-        double perSecond = Math.Max(IncomeRate.PerSecond, TotalAutomatedIncome());
-        double coins = perSecond * product.coinsHours * 3600.0;
+        double coins = IncomeRate.TotalPerSecond * product.coinsHours * 3600.0;
         return Math.Round(Math.Max(product.minCoins, coins));
     }
 
-    public static double TotalAutomatedIncome()
-    {
-        SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
-        double total = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
-        if (data == null) return total;
-
-        string current = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
-        foreach (var prison in data.prisons)
-            if (prison != null && prison.sceneName != current) total += prison.automatedIncomePerSecond;
-        return total;
-    }
+    public static double TotalAutomatedIncome() => IncomeRate.AutomatedPerSecond;
 
     /// <summary>
     /// Видає нагороду за покупку. transactionId захищає від подвійної видачі (якщо магазин доставить покупку ще раз).

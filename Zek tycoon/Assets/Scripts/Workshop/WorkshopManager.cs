@@ -136,6 +136,7 @@ public class WorkshopManager : MonoBehaviour
         }
         if (leftArrowButton != null) leftArrowButton.onClick.AddListener(ShowPreviousWorkshop);
         if (rightArrowButton != null) rightArrowButton.onClick.AddListener(ShowNextWorkshop);
+        StretchArrowsToScreen();
         WorkshopTitleStyle.Apply(workshopTitleText as TextMeshProUGUI);
         WorkshopPanelStyle.Apply(globalBuyPanel, buyWorkshopButton, buyCostText);
 
@@ -178,6 +179,22 @@ public class WorkshopManager : MonoBehaviour
     }
 
     /// <summary>Показує / ховає стрілки перемикання цехів (наприклад, поки відкриті налаштування).</summary>
+    // Стрілки лежать у панелі фіксованої ширини (800) по центру — на широкому екрані (планшет) вони не доходили до країв.
+    // Розтягуємо панель на всю ширину Canvas, тож стрілки завжди притиснуті до лівого й правого краю екрана.
+    private void StretchArrowsToScreen()
+    {
+        Transform arrow = leftArrowButton != null ? leftArrowButton.transform : rightArrowButton != null ? rightArrowButton.transform : null;
+        if (arrow == null || !(arrow.parent is RectTransform panel)) return;
+        if (panel.GetComponent<Canvas>() != null) return; // стрілки вже прямо в Canvas
+
+        float height = panel.rect.height;
+        Vector2 position = panel.anchoredPosition;
+        panel.anchorMin = new Vector2(0f, panel.anchorMin.y);
+        panel.anchorMax = new Vector2(1f, panel.anchorMax.y);
+        panel.sizeDelta = new Vector2(0f, height);
+        panel.anchoredPosition = new Vector2(0f, position.y);
+    }
+
     public void SetArrowsVisible(bool visible)
     {
         if (leftArrowButton != null) leftArrowButton.gameObject.SetActive(visible);

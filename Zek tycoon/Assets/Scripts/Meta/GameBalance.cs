@@ -77,7 +77,10 @@ public class GameBalance : ScriptableObject
     public double conveyorBasePrice = 50;
     public double conveyorPriceGrowth = 1.5;
     public int maxConveyorsPerWorkshop = 5;
-    public double woodPrice = 5;
+    [Tooltip("Скільки коштує одне дерево в найдешевшому цеху")]
+    public double woodPrice = 4;
+    [Tooltip("Наскільки дорожчий цех платить більше за дерево: 1 — пропорційно ціні цеху (цех у 100 разів дорожчий платить ×100), 0.75 — ×31, 0.5 — ×10")]
+    [Range(0f, 1f)] public double workshopIncomeExponent = 0.75;
 
     [Header("Guards")]
     public double guardHireCostGrowth = 1.5;
@@ -93,14 +96,23 @@ public class GameBalance : ScriptableObject
     [Tooltip("Наскільки швидко спадає прогрес «Лови!», якщо не натискати (частка за секунду)")]
     public float catchProgressDecay = 0.6f;
     [Tooltip("Як часто (секунд) можна пропонувати повернути втікача за рекламу")]
-    public float escapeOfferCooldown = 90f;
+    public float escapeOfferCooldown = 0f;
+    [Tooltip("Ціна повернення втікача в кристалах за кожен втрачений рівень")]
+    public int escapeReturnGemsPerLevel = 2;
 
     [Header("Player Levels")]
     public int maxPlayerLevel = 100;
-    public double levelBaseXp = 100;
-    public double levelXpGrowth = 1.18;
+    [Tooltip("Скільки досвіду треба на перший рівень")]
+    public double levelBaseXp = 200;
+    [Tooltip("У скільки разів кожен наступний рівень дорожчий за попередній")]
+    public double levelXpGrowth = 1.28;
     public int levelUpGems = 2;
-    public int xpPerWood = 1;
+    [Tooltip("Досвід за одне здане дерево (можна дробове, наприклад 0.6)")]
+    public float xpPerWood = 0.6f;
+    [Tooltip("Надбавка до досвіду за дерево за кожен наступний цех (0.1 = +10%)")]
+    public float xpWoodWorkshopBonus = 0.1f;
+    [Tooltip("Надбавка до досвіду за дерево за кожну наступну в'язницю (0.25 = +25%)")]
+    public float xpWoodPrisonBonus = 0.25f;
     public int xpConveyorBought = 10;
     public int xpZekUpgrade = 5;
     public int xpGuardHired = 20;
