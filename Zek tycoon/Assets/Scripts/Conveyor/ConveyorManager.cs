@@ -127,7 +127,8 @@ public class ConveyorManager : MonoBehaviour
     private double GetPrice(Workshop workshop)
     {
         // Ціна залежить від в'язниці (її множник цін) і від цеху: у дорожчому цеху конвеєр коштує більше
-        double workshopFactor = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetWorkshopCostFactor(workshop) : 1.0;
+        // Від цеху ціна росте так само, як дохід цеху (не лінійно від його ціни) — інакше пізні цехи окуповуються гірше
+        double workshopFactor = WorkshopManager.IncomeFactorOf(workshop);
         GameBalance balance = GameBalance.Default;
         double price = balance.conveyorBasePrice * Math.Pow(balance.conveyorPriceGrowth, GetBought(workshop)) *
                        PrisonConfigurator.CostMultiplier * workshopFactor;

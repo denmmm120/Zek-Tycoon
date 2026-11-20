@@ -221,13 +221,13 @@ MonoBehaviour:
     chinese: "\u7b49\u7ea7\uff1a{0}"
     sceneText: 
   - key: zek_info
-    english: "Speed: {0}\nCapacity: {1} wood\nChop time: {2} sec"
-    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: {0}\n\u041c\u0456\u0441\u0442\u043a\u0456\u0441\u0442\u044c: {1} \u0434\u0440\u043e\u0432\n\u0427\u0430\u0441 \u0440\u0443\u0431\u043a\u0438: {2} \u0441\u0435\u043a"
-    spanish: "Velocidad: {0}\nCapacidad: {1} le\u00f1a\nTiempo de tala: {2} s"
-    german: "Tempo: {0}\nKapazit\u00e4t: {1} Holz\nHackzeit: {2} Sek."
-    italian: "Velocit\u00e0: {0}\nCapacit\u00e0: {1} legna\nTempo di taglio: {2} s"
-    polish: "Pr\u0119dko\u015b\u0107: {0}\nUd\u017awig: {1} drewna\nCzas r\u0105bania: {2} s"
-    chinese: "\u901f\u5ea6\uff1a{0}\n\u5bb9\u91cf\uff1a{1} \u6728\u6750\n\u780d\u4f10\u65f6\u95f4\uff1a{2} \u79d2"
+    english: "Speed: {0}\nPer trip: {1}\nWork time: {2} s\nResource: {3}"
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c: {0}\n\u0417\u0430 \u0445\u043e\u0434\u043a\u0443: {1}\n\u0427\u0430\u0441 \u0440\u043e\u0431\u043e\u0442\u0438: {2} \u0441\n\u0420\u0435\u0441\u0443\u0440\u0441: {3}"
+    spanish: "Velocidad: {0}\nPor viaje: {1}\nTiempo de trabajo: {2} s\nRecurso: {3}"
+    german: "Tempo: {0}\nPro Gang: {1}\nArbeitszeit: {2} s\nRessource: {3}"
+    italian: "Velocit\u00e0: {0}\nPer viaggio: {1}\nTempo di lavoro: {2} s\nRisorsa: {3}"
+    polish: "Szybko\u015b\u0107: {0}\nNa kurs: {1}\nCzas pracy: {2} s\nSurowiec: {3}"
+    chinese: "\u901f\u5ea6\uff1a{0}\n\u6bcf\u8d9f\uff1a{1}\n\u5de5\u4f5c\u65f6\u95f4\uff1a{2} \u79d2\n\u8d44\u6e90\uff1a{3}"
     sceneText: 
   - key: zek_cost
     english: "Price: {0}$"
@@ -464,13 +464,13 @@ MonoBehaviour:
     chinese: "\u9003\u8dd1\u4e86\uff01"
     sceneText: 
   - key: meta_achievements
-    english: "Awards"
+    english: "Rewards"
     ukrainian: "\u041d\u0430\u0433\u043e\u0440\u043e\u0434\u0438"
-    spanish: "Logros"
-    german: "Erfolge"
+    spanish: "Premios"
+    german: "Belohnungen"
     italian: "Premi"
     polish: "Nagrody"
-    chinese: "\u6210\u5c31"
+    chinese: "\u5956\u52b1"
     sceneText: 
   - key: meta_cards
     english: "Guards"
@@ -1301,13 +1301,13 @@ MonoBehaviour:
     chinese: "\u672a\u89e3\u9501"
     sceneText: 
   - key: tutorial_achievements
-    english: "Awards: buy conveyors, hire guards, upgrade prisoners \u2014 and collect gems for it."
-    ukrainian: "\u041d\u0430\u0433\u043e\u0440\u043e\u0434\u0438: \u043a\u0443\u043f\u0443\u0439 \u043a\u043e\u043d\u0432\u0435\u0454\u0440\u0438, \u043d\u0430\u0439\u043c\u0430\u0439 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432, \u043f\u043e\u043a\u0440\u0430\u0449\u0443\u0439 \u0437\u0435\u043a\u0456\u0432 \u2014 \u0456 \u0437\u0430\u0431\u0438\u0440\u0430\u0439 \u0437\u0430 \u0446\u0435 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438."
-    spanish: "Logros: compra cintas, contrata guardias, mejora presos y recibe gemas por ello."
-    german: "Erfolge: Kaufe F\u00f6rderb\u00e4nder, heuere W\u00e4chter an, verbessere H\u00e4ftlinge \u2013 und sammle daf\u00fcr Edelsteine."
-    italian: "Premi: compra nastri, assumi guardie, potenzia i detenuti e ricevi gemme in cambio."
-    polish: "Nagrody: kupuj ta\u015bmoci\u0105gi, zatrudniaj stra\u017cnik\u00f3w, ulepszaj wi\u0119\u017ani\u00f3w \u2013 i zbieraj za to klejnoty."
-    chinese: "\u6210\u5c31\uff1a\u8d2d\u4e70\u4f20\u9001\u5e26\u3001\u96c7\u4f63\u5b88\u536b\u3001\u5347\u7ea7\u72af\u4eba\u2014\u2014\u8fd8\u80fd\u56e0\u6b64\u83b7\u5f97\u5b9d\u77f3\u3002"
+    english: "Rewards: daily gifts, daily and weekly quests and achievements \u2014 all of them give gems."
+    ukrainian: "\u041d\u0430\u0433\u043e\u0440\u043e\u0434\u0438: \u0449\u043e\u0434\u0435\u043d\u043d\u0438\u0439 \u043f\u043e\u0434\u0430\u0440\u0443\u043d\u043e\u043a, \u0449\u043e\u0434\u0435\u043d\u043d\u0456 \u0439 \u0442\u0438\u0436\u043d\u0435\u0432\u0456 \u0437\u0430\u0432\u0434\u0430\u043d\u043d\u044f \u0442\u0430 \u0434\u043e\u0441\u044f\u0433\u043d\u0435\u043d\u043d\u044f \u2014 \u0437\u0430 \u0432\u0441\u0435 \u0446\u0435 \u0434\u0430\u044e\u0442\u044c \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438."
+    spanish: "Premios: regalo diario, misiones diarias y semanales y logros. Todo da gemas."
+    german: "Belohnungen: t\u00e4gliches Geschenk, t\u00e4gliche und w\u00f6chentliche Aufgaben und Erfolge \u2014 alles bringt Edelsteine."
+    italian: "Premi: regalo giornaliero, missioni giornaliere e settimanali e traguardi: tutto d\u00e0 gemme."
+    polish: "Nagrody: codzienny prezent, zadania dzienne i tygodniowe oraz osi\u0105gni\u0119cia \u2014 wszystko daje klejnoty."
+    chinese: "\u5956\u52b1\uff1a\u6bcf\u65e5\u793c\u7269\u3001\u6bcf\u65e5\u548c\u6bcf\u5468\u4efb\u52a1\u4ee5\u53ca\u6210\u5c31\u2014\u2014\u90fd\u80fd\u83b7\u5f97\u5b9d\u77f3\u3002"
     sceneText: 
   - key: tutorial_boosts
     english: "Boosts: for gems or an ad you get x2 income, faster prisoners or no escapes for a few minutes. Gems also buy new guards."
@@ -1571,13 +1571,13 @@ MonoBehaviour:
     chinese: "\u6709\u72af\u4eba\u9003\u8dd1\u4e86\uff01"
     sceneText: 
   - key: escape_lost_level
-    english: "Level {0} is lost: the newcomer starts from level 1"
-    ukrainian: "\u0420\u0456\u0432\u0435\u043d\u044c {0} \u0432\u0442\u0440\u0430\u0447\u0435\u043d\u043e: \u043d\u043e\u0432\u0430\u0447\u043e\u043a \u043f\u043e\u0447\u0438\u043d\u0430\u0454 \u0437 \u043f\u0435\u0440\u0448\u043e\u0433\u043e"
-    spanish: "Nivel {0} perdido: el nuevo empieza en el nivel 1"
-    german: "Stufe {0} ist verloren: Der Neuling beginnt auf Stufe 1"
-    italian: "Il livello {0} \u00e8 perso: il nuovo arrivato parte dal livello 1"
-    polish: "Poziom {0} przepad\u0142: nowy wi\u0119zie\u0144 zaczyna od poziomu 1"
-    chinese: "{0}\u7ea7\u5df2\u4e22\u5931\uff1a\u65b0\u72af\u4eba\u4ece1\u7ea7\u5f00\u59cb"
+    english: "Level {0} is lost: the newcomer starts at level {1}"
+    ukrainian: "\u0420\u0456\u0432\u0435\u043d\u044c {0} \u0432\u0442\u0440\u0430\u0447\u0435\u043d\u043e: \u043d\u043e\u0432\u0430\u0447\u043e\u043a \u043f\u043e\u0447\u0438\u043d\u0430\u0454 \u0437 {1} \u0440\u0456\u0432\u043d\u044f"
+    spanish: "Nivel {0} perdido: el novato empieza en el nivel {1}"
+    german: "Stufe {0} verloren: der Neue beginnt auf Stufe {1}"
+    italian: "Livello {0} perso: il nuovo arrivato parte dal livello {1}"
+    polish: "Poziom {0} stracony: nowy zaczyna od poziomu {1}"
+    chinese: "\u5931\u53bb\u4e86{0}\u7ea7\uff1a\u65b0\u4eba\u4ece{1}\u7ea7\u5f00\u59cb"
     sceneText: 
   - key: escape_offer
     english: "Watch a short ad and the guards will bring him back with his level."
@@ -2258,4 +2258,1156 @@ MonoBehaviour:
     english: "Get new skins with promo codes."
     ukrainian: "\u041d\u043e\u0432\u0456 \u0441\u043a\u0456\u043d\u0438 \u043c\u043e\u0436\u043d\u0430 \u043e\u0442\u0440\u0438\u043c\u0430\u0442\u0438 \u0437\u0430 \u043f\u0440\u043e\u043c\u043e\u043a\u043e\u0434\u043e\u043c."
     spanish: "Consigue aspectos nuevos con c\u00f3digos promocionales."
+    sceneText: 
+  - key: meta_quests
+    english: "Quests"
+    ukrainian: "\u0417\u0430\u0432\u0434\u0430\u043d\u043d\u044f"
+    spanish: "Misiones"
+    german: "Aufgaben"
+    italian: "Missioni"
+    polish: "Zadania"
+    chinese: "\u4efb\u52a1"
+    sceneText: 
+  - key: title_quests
+    english: "Quests"
+    ukrainian: "\u0417\u0430\u0432\u0434\u0430\u043d\u043d\u044f"
+    spanish: "Misiones"
+    german: "Aufgaben"
+    italian: "Missioni"
+    polish: "Zadania"
+    chinese: "\u4efb\u52a1"
+    sceneText: 
+  - key: quests_hint
+    english: "Complete tasks for gems and experience. Daily tasks refresh every day, weekly ones every Monday."
+    ukrainian: "\u0412\u0438\u043a\u043e\u043d\u0443\u0439 \u0437\u0430\u0432\u0434\u0430\u043d\u043d\u044f \u0437\u0430 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438 \u0439 \u0434\u043e\u0441\u0432\u0456\u0434. \u0429\u043e\u0434\u0435\u043d\u043d\u0456 \u043e\u043d\u043e\u0432\u043b\u044e\u044e\u0442\u044c\u0441\u044f \u0449\u043e\u0434\u043d\u044f, \u0442\u0438\u0436\u043d\u0435\u0432\u0456 \u2014 \u0449\u043e\u043f\u043e\u043d\u0435\u0434\u0456\u043b\u043a\u0430."
+    spanish: "Completa tareas para ganar gemas y experiencia. Las diarias se renuevan cada d\u00eda; las semanales, cada lunes."
+    german: "Erf\u00fclle Aufgaben f\u00fcr Edelsteine und Erfahrung. T\u00e4gliche erneuern sich jeden Tag, w\u00f6chentliche jeden Montag."
+    italian: "Completa le missioni per gemme ed esperienza. Le giornaliere si rinnovano ogni giorno, le settimanali ogni luned\u00ec."
+    polish: "Wykonuj zadania za klejnoty i do\u015bwiadczenie. Dzienne odnawiaj\u0105 si\u0119 codziennie, tygodniowe w ka\u017cdy poniedzia\u0142ek."
+    chinese: "\u5b8c\u6210\u4efb\u52a1\u83b7\u5f97\u5b9d\u77f3\u548c\u7ecf\u9a8c\u3002\u6bcf\u65e5\u4efb\u52a1\u6bcf\u5929\u5237\u65b0\uff0c\u6bcf\u5468\u4efb\u52a1\u6bcf\u5468\u4e00\u5237\u65b0\u3002"
+    sceneText: 
+  - key: quests_daily
+    english: "Daily"
+    ukrainian: "\u0429\u043e\u0434\u0435\u043d\u043d\u0456"
+    spanish: "Diarias"
+    german: "T\u00e4glich"
+    italian: "Giornaliere"
+    polish: "Dzienne"
+    chinese: "\u6bcf\u65e5"
+    sceneText: 
+  - key: quests_weekly
+    english: "Weekly"
+    ukrainian: "\u0422\u0438\u0436\u043d\u0435\u0432\u0456"
+    spanish: "Semanales"
+    german: "W\u00f6chentlich"
+    italian: "Settimanali"
+    polish: "Tygodniowe"
+    chinese: "\u6bcf\u5468"
+    sceneText: 
+  - key: quests_none
+    english: "No tasks for now. Come back later!"
+    ukrainian: "\u041f\u043e\u043a\u0438 \u0449\u043e \u0437\u0430\u0432\u0434\u0430\u043d\u044c \u043d\u0435\u043c\u0430\u0454. \u0417\u0430\u0445\u043e\u0434\u044c \u043f\u0456\u0437\u043d\u0456\u0448\u0435!"
+    spanish: "No hay tareas por ahora. \u00a1Vuelve m\u00e1s tarde!"
+    german: "Gerade keine Aufgaben. Schau sp\u00e4ter wieder vorbei!"
+    italian: "Nessuna missione per ora. Torna pi\u00f9 tardi!"
+    polish: "Na razie brak zada\u0144. Wr\u00f3\u0107 p\u00f3\u017aniej!"
+    chinese: "\u6682\u65f6\u6ca1\u6709\u4efb\u52a1\uff0c\u7a0d\u540e\u518d\u6765\uff01"
+    sceneText: 
+  - key: quests_bonus
+    english: "All done: +{0}"
+    ukrainian: "\u0423\u0441\u0435 \u0432\u0438\u043a\u043e\u043d\u0430\u043d\u043e: +{0}"
+    spanish: "Todo hecho: +{0}"
+    german: "Alles erledigt: +{0}"
+    italian: "Tutto fatto: +{0}"
+    polish: "Wszystko zrobione: +{0}"
+    chinese: "\u5168\u90e8\u5b8c\u6210\uff1a+{0}"
+    sceneText: 
+  - key: quests_bonus_locked
+    english: "Complete all tasks first"
+    ukrainian: "\u0421\u043f\u0435\u0440\u0448\u0443 \u0432\u0438\u043a\u043e\u043d\u0430\u0439 \u0443\u0441\u0456 \u0437\u0430\u0432\u0434\u0430\u043d\u043d\u044f"
+    spanish: "Primero completa todas las tareas"
+    german: "Erledige zuerst alle Aufgaben"
+    italian: "Completa prima tutte le missioni"
+    polish: "Najpierw wykonaj wszystkie zadania"
+    chinese: "\u8bf7\u5148\u5b8c\u6210\u6240\u6709\u4efb\u52a1"
+    sceneText: 
+  - key: quests_reset_in
+    english: "New in {0}"
+    ukrainian: "\u041d\u043e\u0432\u0456 \u0447\u0435\u0440\u0435\u0437 {0}"
+    spanish: "Nuevas en {0}"
+    german: "Neue in {0}"
+    italian: "Nuove tra {0}"
+    polish: "Nowe za {0}"
+    chinese: "{0}\u540e\u5237\u65b0"
+    sceneText: 
+  - key: ach_ZeksCaught
+    english: "Catch {0} escapees"
+    ukrainian: "\u0421\u043f\u0456\u0439\u043c\u0430\u0439 {0} \u0443\u0442\u0456\u043a\u0430\u0447\u0456\u0432"
+    spanish: "Atrapa a {0} fugitivos"
+    german: "Fange {0} Fl\u00fcchtige"
+    italian: "Cattura {0} fuggitivi"
+    polish: "Z\u0142ap {0} uciekinier\u00f3w"
+    chinese: "\u6293\u4f4f{0}\u540d\u9003\u72af"
+    sceneText: 
+  - key: ach_ResourcesDelivered
+    english: "Deliver {0} resources"
+    ukrainian: "\u0417\u0434\u0430\u0439 {0} \u0440\u0435\u0441\u0443\u0440\u0441\u0456\u0432"
+    spanish: "Entrega {0} recursos"
+    german: "Liefere {0} Ressourcen"
+    italian: "Consegna {0} risorse"
+    polish: "Dostarcz {0} surowc\u00f3w"
+    chinese: "\u4ea4\u4ed8{0}\u4e2a\u8d44\u6e90"
+    sceneText: 
+  - key: ach_EventsCompleted
+    english: "Complete {0} prison events"
+    ukrainian: "\u041f\u0440\u043e\u0439\u0434\u0438 {0} \u043f\u043e\u0434\u0456\u0439 \u0443 \u0432'\u044f\u0437\u043d\u0438\u0446\u0456"
+    spanish: "Completa {0} eventos de la prisi\u00f3n"
+    german: "Schlie\u00dfe {0} Gef\u00e4ngnis-Ereignisse ab"
+    italian: "Completa {0} eventi della prigione"
+    polish: "Zalicz {0} wydarze\u0144 w wi\u0119zieniu"
+    chinese: "\u5b8c\u6210{0}\u6b21\u76d1\u72f1\u4e8b\u4ef6"
+    sceneText: 
+  - key: ach_QuestsCompleted
+    english: "Complete {0} daily quests"
+    ukrainian: "\u0412\u0438\u043a\u043e\u043d\u0430\u0439 {0} \u0449\u043e\u0434\u0435\u043d\u043d\u0438\u0445 \u0437\u0430\u0432\u0434\u0430\u043d\u044c"
+    spanish: "Completa {0} misiones diarias"
+    german: "Erledige {0} t\u00e4gliche Aufgaben"
+    italian: "Completa {0} missioni giornaliere"
+    polish: "Wykonaj {0} zada\u0144 dziennych"
+    chinese: "\u5b8c\u6210{0}\u4e2a\u6bcf\u65e5\u4efb\u52a1"
+    sceneText: 
+  - key: ach_PlaySeconds
+    english: "Play for {0} min"
+    ukrainian: "\u0413\u0440\u0430\u0439 {0} \u0445\u0432"
+    spanish: "Juega {0} min"
+    german: "Spiele {0} Min."
+    italian: "Gioca per {0} min"
+    polish: "Graj przez {0} min"
+    chinese: "\u6e38\u620f{0}\u5206\u949f"
+    sceneText: 
+  - key: res_wood
+    english: "Wood"
+    ukrainian: "\u0414\u0435\u0440\u0435\u0432\u0438\u043d\u0430"
+    spanish: "Madera"
+    german: "Holz"
+    italian: "Legno"
+    polish: "Drewno"
+    chinese: "\u6728\u6750"
+    sceneText: 
+  - key: res_stone
+    english: "Stone"
+    ukrainian: "\u041a\u0430\u043c\u0456\u043d\u044c"
+    spanish: "Piedra"
+    german: "Stein"
+    italian: "Pietra"
+    polish: "Kamie\u0144"
+    chinese: "\u77f3\u5934"
+    sceneText: 
+  - key: res_coal
+    english: "Coal"
+    ukrainian: "\u0412\u0443\u0433\u0456\u043b\u043b\u044f"
+    spanish: "Carb\u00f3n"
+    german: "Kohle"
+    italian: "Carbone"
+    polish: "W\u0119giel"
+    chinese: "\u7164\u70ad"
+    sceneText: 
+  - key: res_iron
+    english: "Iron ore"
+    ukrainian: "\u0417\u0430\u043b\u0456\u0437\u043d\u0430 \u0440\u0443\u0434\u0430"
+    spanish: "Mineral de hierro"
+    german: "Eisenerz"
+    italian: "Minerale di ferro"
+    polish: "Ruda \u017celaza"
+    chinese: "\u94c1\u77ff\u77f3"
+    sceneText: 
+  - key: site_wood
+    english: "Logging camp"
+    ukrainian: "\u041b\u0456\u0441\u043e\u043f\u043e\u0432\u0430\u043b"
+    spanish: "Aserradero"
+    german: "Holzf\u00e4llerlager"
+    italian: "Campo di taglio"
+    polish: "Wyr\u0105b lasu"
+    chinese: "\u4f10\u6728\u573a"
+    sceneText: 
+  - key: site_stone
+    english: "Stone quarry"
+    ukrainian: "\u041a\u0430\u043c\u0435\u043d\u043e\u043b\u043e\u043c\u043d\u044f"
+    spanish: "Cantera"
+    german: "Steinbruch"
+    italian: "Cava di pietra"
+    polish: "Kamienio\u0142om"
+    chinese: "\u91c7\u77f3\u573a"
+    sceneText: 
+  - key: site_coal
+    english: "Coal mine"
+    ukrainian: "\u0412\u0443\u0433\u0456\u043b\u044c\u043d\u0430 \u0448\u0430\u0445\u0442\u0430"
+    spanish: "Mina de carb\u00f3n"
+    german: "Kohlemine"
+    italian: "Miniera di carbone"
+    polish: "Kopalnia w\u0119gla"
+    chinese: "\u7164\u77ff"
+    sceneText: 
+  - key: site_iron
+    english: "Iron mine"
+    ukrainian: "\u0420\u0443\u0434\u043d\u0438\u043a"
+    spanish: "Mina de hierro"
+    german: "Eisenmine"
+    italian: "Miniera di ferro"
+    polish: "Kopalnia rudy"
+    chinese: "\u94c1\u77ff"
+    sceneText: 
+  - key: trait_label
+    english: "Trait"
+    ukrainian: "\u0420\u0438\u0441\u0430"
+    spanish: "Rasgo"
+    german: "Eigenschaft"
+    italian: "Tratto"
+    polish: "Cecha"
+    chinese: "\u7279\u8d28"
+    sceneText: 
+  - key: trait_fx_none
+    english: "No bonuses"
+    ukrainian: "\u0411\u0435\u0437 \u0431\u043e\u043d\u0443\u0441\u0456\u0432"
+    spanish: "Sin bonificaciones"
+    german: "Keine Boni"
+    italian: "Nessun bonus"
+    polish: "Brak bonus\u00f3w"
+    chinese: "\u65e0\u52a0\u6210"
+    sceneText: 
+  - key: trait_fx_speed
+    english: "Speed"
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u0456\u0441\u0442\u044c"
+    spanish: "Velocidad"
+    german: "Tempo"
+    italian: "Velocit\u00e0"
+    polish: "Szybko\u015b\u0107"
+    chinese: "\u901f\u5ea6"
+    sceneText: 
+  - key: trait_fx_capacity
+    english: "Load"
+    ukrainian: "\u0412\u0430\u043d\u0442\u0430\u0436"
+    spanish: "Carga"
+    german: "Last"
+    italian: "Carico"
+    polish: "\u0141adunek"
+    chinese: "\u8d1f\u91cd"
+    sceneText: 
+  - key: trait_fx_work
+    english: "Work"
+    ukrainian: "\u0420\u043e\u0431\u043e\u0442\u0430"
+    spanish: "Trabajo"
+    german: "Arbeit"
+    italian: "Lavoro"
+    polish: "Praca"
+    chinese: "\u5de5\u4f5c"
+    sceneText: 
+  - key: trait_fx_escape
+    english: "Escapes"
+    ukrainian: "\u0412\u0442\u0435\u0447\u0456"
+    spanish: "Fugas"
+    german: "Fluchten"
+    italian: "Fughe"
+    polish: "Ucieczki"
+    chinese: "\u9003\u8dd1"
+    sceneText: 
+  - key: trait_fx_income
+    english: "Income"
+    ukrainian: "\u0414\u043e\u0445\u0456\u0434"
+    spanish: "Ingresos"
+    german: "Einkommen"
+    italian: "Guadagno"
+    polish: "Doch\u00f3d"
+    chinese: "\u6536\u5165"
+    sceneText: 
+  - key: trait_fx_xp
+    english: "XP"
+    ukrainian: "\u0414\u043e\u0441\u0432\u0456\u0434"
+    spanish: "EXP"
+    german: "EP"
+    italian: "EXP"
+    polish: "PD"
+    chinese: "\u7ecf\u9a8c"
+    sceneText: 
+  - key: trait_reroll
+    english: "Change trait  {0}"
+    ukrainian: "\u0417\u043c\u0456\u043d\u0438\u0442\u0438 \u0440\u0438\u0441\u0443  {0}"
+    spanish: "Cambiar rasgo  {0}"
+    german: "Eigenschaft \u00e4ndern  {0}"
+    italian: "Cambia tratto  {0}"
+    polish: "Zmie\u0144 cech\u0119  {0}"
+    chinese: "\u66f4\u6362\u7279\u8d28  {0}"
+    sceneText: 
+  - key: trait_reroll_confirm
+    english: "Tap again to change ({0})"
+    ukrainian: "\u041d\u0430\u0442\u0438\u0441\u043d\u0438 \u0449\u0435 \u0440\u0430\u0437 ({0})"
+    spanish: "Toca otra vez para cambiar ({0})"
+    german: "Nochmal tippen zum \u00c4ndern ({0})"
+    italian: "Tocca di nuovo per cambiare ({0})"
+    polish: "Dotknij ponownie, aby zmieni\u0107 ({0})"
+    chinese: "\u518d\u70b9\u4e00\u6b21\u66f4\u6362\uff08{0}\uff09"
+    sceneText: 
+  - key: toast_trait_new
+    english: "New trait: {0}"
+    ukrainian: "\u041d\u043e\u0432\u0430 \u0440\u0438\u0441\u0430: {0}"
+    spanish: "Nuevo rasgo: {0}"
+    german: "Neue Eigenschaft: {0}"
+    italian: "Nuovo tratto: {0}"
+    polish: "Nowa cecha: {0}"
+    chinese: "\u65b0\u7279\u8d28\uff1a{0}"
+    sceneText: 
+  - key: trait_Ordinary
+    english: "Ordinary"
+    ukrainian: "\u0417\u0432\u0438\u0447\u0430\u0439\u043d\u0438\u0439"
+    spanish: "Com\u00fan"
+    german: "Gew\u00f6hnlich"
+    italian: "Comune"
+    polish: "Zwyk\u0142y"
+    chinese: "\u666e\u901a"
+    sceneText: 
+  - key: trait_Ordinary_desc
+    english: "Nothing special \u2014 just does the job."
+    ukrainian: "\u041d\u0456\u0447\u043e\u0433\u043e \u043e\u0441\u043e\u0431\u043b\u0438\u0432\u043e\u0433\u043e \u2014 \u043f\u0440\u043e\u0441\u0442\u043e \u043f\u0440\u0430\u0446\u044e\u0454."
+    spanish: "Nada especial: simplemente hace su trabajo."
+    german: "Nichts Besonderes \u2014 macht einfach seine Arbeit."
+    italian: "Niente di speciale: fa il suo lavoro."
+    polish: "Nic specjalnego \u2014 po prostu pracuje."
+    chinese: "\u6ca1\u4ec0\u4e48\u7279\u522b\u7684\uff0c\u8001\u5b9e\u5e72\u6d3b\u3002"
+    sceneText: 
+  - key: trait_Quick
+    english: "Quick"
+    ukrainian: "\u0428\u0443\u0441\u0442\u0440\u0438\u0439"
+    spanish: "Veloz"
+    german: "Flink"
+    italian: "Svelto"
+    polish: "Szybki"
+    chinese: "\u654f\u6377"
+    sceneText: 
+  - key: trait_Quick_desc
+    english: "Runs fast between the source and the storage."
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u043e \u0431\u0456\u0433\u0430\u0454 \u043c\u0456\u0436 \u0434\u0436\u0435\u0440\u0435\u043b\u043e\u043c \u0456 \u0441\u043a\u043b\u0430\u0434\u043e\u043c."
+    spanish: "Corre r\u00e1pido entre la fuente y el almac\u00e9n."
+    german: "L\u00e4uft schnell zwischen Quelle und Lager."
+    italian: "Corre veloce tra la fonte e il magazzino."
+    polish: "Szybko biega mi\u0119dzy \u017ar\u00f3d\u0142em a magazynem."
+    chinese: "\u5728\u8d44\u6e90\u70b9\u548c\u4ed3\u5e93\u4e4b\u95f4\u8dd1\u5f97\u98de\u5feb\u3002"
+    sceneText: 
+  - key: trait_Strong
+    english: "Strong"
+    ukrainian: "\u0421\u0438\u043b\u0430\u0447"
+    spanish: "Forzudo"
+    german: "Kraftprotz"
+    italian: "Forzuto"
+    polish: "Si\u0142acz"
+    chinese: "\u5927\u529b\u58eb"
+    sceneText: 
+  - key: trait_Strong_desc
+    english: "Carries a lot, but walks a bit slower."
+    ukrainian: "\u041d\u043e\u0441\u0438\u0442\u044c \u0431\u0430\u0433\u0430\u0442\u043e, \u0430\u043b\u0435 \u0445\u043e\u0434\u0438\u0442\u044c \u0442\u0440\u043e\u0445\u0438 \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u0456\u0448\u0435."
+    spanish: "Carga mucho, pero camina un poco m\u00e1s lento."
+    german: "Tr\u00e4gt viel, l\u00e4uft aber etwas langsamer."
+    italian: "Porta molto, ma cammina un po' pi\u00f9 lento."
+    polish: "Nosi du\u017co, ale chodzi troch\u0119 wolniej."
+    chinese: "\u642c\u5f97\u591a\uff0c\u4f46\u8d70\u5f97\u7a0d\u6162\u3002"
+    sceneText: 
+  - key: trait_Hardworking
+    english: "Hard Worker"
+    ukrainian: "\u0420\u043e\u0431\u043e\u0442\u044f\u0433\u0430"
+    spanish: "Currante"
+    german: "Schufter"
+    italian: "Gran lavoratore"
+    polish: "Pracu\u015b"
+    chinese: "\u52e4\u52b3"
+    sceneText: 
+  - key: trait_Hardworking_desc
+    english: "Works at the source much faster."
+    ukrainian: "\u041d\u0430\u0431\u0430\u0433\u0430\u0442\u043e \u0448\u0432\u0438\u0434\u0448\u0435 \u043f\u0440\u0430\u0446\u044e\u0454 \u0431\u0456\u043b\u044f \u0434\u0436\u0435\u0440\u0435\u043b\u0430."
+    spanish: "Trabaja mucho m\u00e1s r\u00e1pido en la fuente."
+    german: "Arbeitet an der Quelle viel schneller."
+    italian: "Lavora alla fonte molto pi\u00f9 in fretta."
+    polish: "Znacznie szybciej pracuje przy \u017ar\u00f3dle."
+    chinese: "\u5728\u8d44\u6e90\u70b9\u5e72\u6d3b\u5feb\u5f97\u591a\u3002"
+    sceneText: 
+  - key: trait_Obedient
+    english: "Obedient"
+    ukrainian: "\u0421\u043b\u0443\u0445\u043d\u044f\u043d\u0438\u0439"
+    spanish: "Obediente"
+    german: "Gehorsam"
+    italian: "Obbediente"
+    polish: "Pos\u0142uszny"
+    chinese: "\u542c\u8bdd"
+    sceneText: 
+  - key: trait_Obedient_desc
+    english: "Rarely even thinks about escaping."
+    ukrainian: "\u0420\u0456\u0434\u043a\u043e \u043d\u0430\u0432\u0456\u0442\u044c \u0434\u0443\u043c\u0430\u0454 \u043f\u0440\u043e \u0432\u0442\u0435\u0447\u0443."
+    spanish: "Casi nunca piensa en escapar."
+    german: "Denkt kaum ans Abhauen."
+    italian: "Raramente pensa di scappare."
+    polish: "Rzadko w og\u00f3le my\u015bli o ucieczce."
+    chinese: "\u51e0\u4e4e\u4e0d\u4f1a\u60f3\u9003\u8dd1\u3002"
+    sceneText: 
+  - key: trait_Escapist
+    english: "Escapist"
+    ukrainian: "\u0412\u0442\u0456\u043a\u0430\u0447"
+    spanish: "Escapista"
+    german: "Ausbrecher"
+    italian: "Evasore"
+    polish: "Uciekinier"
+    chinese: "\u8d8a\u72f1\u72c2"
+    sceneText: 
+  - key: trait_Escapist_desc
+    english: "Quick on his feet \u2014 and always eyeing the fence."
+    ukrainian: "\u041f\u0440\u0443\u0434\u043a\u0438\u0439 \u2014 \u0456 \u0432\u0435\u0441\u044c \u0447\u0430\u0441 \u043f\u043e\u0433\u043b\u044f\u0434\u0430\u0454 \u043d\u0430 \u043f\u0430\u0440\u043a\u0430\u043d."
+    spanish: "\u00c1gil de pies y siempre mirando la valla."
+    german: "Flink auf den Beinen \u2014 und schielt st\u00e4ndig zum Zaun."
+    italian: "Agile, ma guarda sempre la recinzione."
+    polish: "Zwinny \u2014 i ci\u0105gle zerka na p\u0142ot."
+    chinese: "\u817f\u811a\u9ebb\u5229\uff0c\u603b\u76ef\u7740\u56f4\u5899\u3002"
+    sceneText: 
+  - key: trait_Lazy
+    english: "Lazy"
+    ukrainian: "\u041b\u0456\u043d\u0438\u0432\u0438\u0439"
+    spanish: "Vago"
+    german: "Faul"
+    italian: "Pigro"
+    polish: "Leniwy"
+    chinese: "\u61d2\u60f0"
+    sceneText: 
+  - key: trait_Lazy_desc
+    english: "Slow at everything, but too lazy to escape."
+    ukrainian: "\u0423\u0441\u0435 \u0440\u043e\u0431\u0438\u0442\u044c \u043f\u043e\u0432\u0456\u043b\u044c\u043d\u043e, \u0437\u0430\u0442\u0435 \u0442\u0456\u043a\u0430\u0442\u0438 \u0442\u0435\u0436 \u043b\u0456\u043d\u044c."
+    spanish: "Lento en todo, pero le da pereza escapar."
+    german: "Bei allem langsam, aber zu faul zum Fliehen."
+    italian: "Lento in tutto, ma troppo pigro per scappare."
+    polish: "We wszystkim powolny, ale za leniwy na ucieczk\u0119."
+    chinese: "\u5e72\u4ec0\u4e48\u90fd\u6162\uff0c\u4e0d\u8fc7\u4e5f\u61d2\u5f97\u9003\u8dd1\u3002"
+    sceneText: 
+  - key: trait_Clever
+    english: "Clever"
+    ukrainian: "\u0420\u043e\u0437\u0443\u043c\u043d\u0438\u043a"
+    spanish: "Listo"
+    german: "Schlaukopf"
+    italian: "Furbo"
+    polish: "M\u0105drala"
+    chinese: "\u806a\u660e"
+    sceneText: 
+  - key: trait_Clever_desc
+    english: "Learns fast: double experience for deliveries."
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u043e \u0432\u0447\u0438\u0442\u044c\u0441\u044f: \u043f\u043e\u0434\u0432\u0456\u0439\u043d\u0438\u0439 \u0434\u043e\u0441\u0432\u0456\u0434 \u0437\u0430 \u0432\u0430\u043d\u0442\u0430\u0436."
+    spanish: "Aprende r\u00e1pido: doble experiencia por entrega."
+    german: "Lernt schnell: doppelte Erfahrung f\u00fcr Lieferungen."
+    italian: "Impara in fretta: esperienza doppia per consegna."
+    polish: "Szybko si\u0119 uczy: podw\u00f3jne do\u015bwiadczenie za dostawy."
+    chinese: "\u5b66\u5f97\u5feb\uff1a\u4ea4\u4ed8\u83b7\u5f97\u53cc\u500d\u7ecf\u9a8c\u3002"
+    sceneText: 
+  - key: trait_Lucky
+    english: "Lucky"
+    ukrainian: "\u0412\u0435\u0437\u0443\u043d\u0447\u0438\u043a"
+    spanish: "Suertudo"
+    german: "Gl\u00fcckspilz"
+    italian: "Fortunato"
+    polish: "Szcz\u0119\u015bciarz"
+    chinese: "\u5e78\u8fd0\u513f"
+    sceneText: 
+  - key: trait_Lucky_desc
+    english: "Somehow his deliveries are always worth more."
+    ukrainian: "\u0427\u043e\u043c\u0443\u0441\u044c \u0439\u043e\u0433\u043e \u0432\u0430\u043d\u0442\u0430\u0436 \u0437\u0430\u0432\u0436\u0434\u0438 \u043a\u043e\u0448\u0442\u0443\u0454 \u0434\u043e\u0440\u043e\u0436\u0447\u0435."
+    spanish: "Por alguna raz\u00f3n, sus entregas siempre valen m\u00e1s."
+    german: "Seine Lieferungen sind irgendwie immer mehr wert."
+    italian: "Chiss\u00e0 come, le sue consegne valgono sempre di pi\u00f9."
+    polish: "Jego dostawy jakim\u015b cudem zawsze s\u0105 wi\u0119cej warte."
+    chinese: "\u4e0d\u77e5\u4e3a\u4f55\uff0c\u4ed6\u4ea4\u7684\u8d27\u603b\u662f\u66f4\u503c\u94b1\u3002"
+    sceneText: 
+  - key: event_seconds
+    english: " s"
+    ukrainian: " \u0441"
+    spanish: " s"
+    german: " s"
+    italian: " s"
+    polish: " s"
+    chinese: "\u79d2"
+    sceneText: 
+  - key: event_reward_both
+    english: "+${0} and +{1} gems"
+    ukrainian: "+${0} \u0456 +{1} \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432"
+    spanish: "+${0} y +{1} gemas"
+    german: "+${0} und +{1} Edelsteine"
+    italian: "+${0} e +{1} gemme"
+    polish: "+${0} i +{1} klejnot\u00f3w"
+    chinese: "+${0}\uff0c+{1}\u5b9d\u77f3"
+    sceneText: 
+  - key: event_reward_money
+    english: "+${0}"
+    ukrainian: "+${0}"
+    spanish: "+${0}"
+    german: "+${0}"
+    italian: "+${0}"
+    polish: "+${0}"
+    chinese: "+${0}"
+    sceneText: 
+  - key: event_riot_button
+    english: "Calm down!"
+    ukrainian: "\u0417\u0430\u0441\u043f\u043e\u043a\u043e\u0457\u0442\u0438!"
+    spanish: "\u00a1Calma!"
+    german: "Beruhigen!"
+    italian: "Calmali!"
+    polish: "Uspok\u00f3j!"
+    chinese: "\u9547\u538b\uff01"
+    sceneText: 
+  - key: event_contraband_button
+    english: "Grab!"
+    ukrainian: "\u0417\u0430\u0431\u0440\u0430\u0442\u0438!"
+    spanish: "\u00a1Coger!"
+    german: "Schnapp!"
+    italian: "Prendi!"
+    polish: "Bierz!"
+    chinese: "\u62ff\u8d70\uff01"
+    sceneText: 
+  - key: event_inspection_title
+    english: "Inspection!"
+    ukrainian: "\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0430!"
+    spanish: "\u00a1Inspecci\u00f3n!"
+    german: "Inspektion!"
+    italian: "Ispezione!"
+    polish: "Inspekcja!"
+    chinese: "\u68c0\u67e5\uff01"
+    sceneText: 
+  - key: event_inspection_desc
+    english: "An inspector is here. Don't let anyone escape!"
+    ukrainian: "\u041f\u0440\u0438\u0457\u0445\u0430\u0432 \u0456\u043d\u0441\u043f\u0435\u043a\u0442\u043e\u0440. \u041d\u0435 \u0434\u0430\u0439 \u043d\u0456\u043a\u043e\u043c\u0443 \u0432\u0442\u0435\u043a\u0442\u0438!"
+    spanish: "Ha llegado un inspector. \u00a1Que nadie escape!"
+    german: "Ein Inspektor ist da. Lass niemanden fliehen!"
+    italian: "\u00c8 arrivato un ispettore. Non far scappare nessuno!"
+    polish: "Przyjecha\u0142 inspektor. Nie pozw\u00f3l nikomu uciec!"
+    chinese: "\u68c0\u67e5\u5458\u6765\u4e86\uff0c\u522b\u8ba9\u4efb\u4f55\u4eba\u9003\u8dd1\uff01"
+    sceneText: 
+  - key: event_inspection_success
+    english: "Inspection passed!"
+    ukrainian: "\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0443 \u043f\u0440\u043e\u0439\u0434\u0435\u043d\u043e!"
+    spanish: "\u00a1Inspecci\u00f3n superada!"
+    german: "Inspektion bestanden!"
+    italian: "Ispezione superata!"
+    polish: "Inspekcja zaliczona!"
+    chinese: "\u68c0\u67e5\u901a\u8fc7\uff01"
+    sceneText: 
+  - key: event_inspection_fail
+    english: "Inspection failed: a prisoner escaped."
+    ukrainian: "\u041f\u0435\u0440\u0435\u0432\u0456\u0440\u043a\u0443 \u043f\u0440\u043e\u0432\u0430\u043b\u0435\u043d\u043e: \u0437\u0435\u043a \u0443\u0442\u0456\u043a."
+    spanish: "Inspecci\u00f3n fallida: un preso escap\u00f3."
+    german: "Inspektion nicht bestanden: ein H\u00e4ftling ist geflohen."
+    italian: "Ispezione fallita: un detenuto \u00e8 scappato."
+    polish: "Inspekcja oblana: wi\u0119zie\u0144 uciek\u0142."
+    chinese: "\u68c0\u67e5\u5931\u8d25\uff1a\u6709\u72af\u4eba\u9003\u8dd1\u4e86\u3002"
+    sceneText: 
+  - key: event_contraband_title
+    english: "Contraband!"
+    ukrainian: "\u041a\u043e\u043d\u0442\u0440\u0430\u0431\u0430\u043d\u0434\u0430!"
+    spanish: "\u00a1Contrabando!"
+    german: "Schmuggelware!"
+    italian: "Contrabbando!"
+    polish: "Przemyt!"
+    chinese: "\u8fdd\u7981\u54c1\uff01"
+    sceneText: 
+  - key: event_contraband_desc
+    english: "A package was thrown over the fence. Grab it!"
+    ukrainian: "\u0427\u0435\u0440\u0435\u0437 \u043f\u0430\u0440\u043a\u0430\u043d \u043f\u0435\u0440\u0435\u043a\u0438\u043d\u0443\u043b\u0438 \u043f\u0430\u043a\u0443\u043d\u043e\u043a. \u0425\u0430\u043f\u0430\u0439!"
+    spanish: "Han lanzado un paquete por encima de la valla. \u00a1C\u00f3gelo!"
+    german: "Ein Paket wurde \u00fcber den Zaun geworfen. Schnapp es dir!"
+    italian: "Hanno lanciato un pacco oltre la recinzione. Prendilo!"
+    polish: "Kto\u015b przerzuci\u0142 paczk\u0119 przez p\u0142ot. \u0141ap j\u0105!"
+    chinese: "\u6709\u4eba\u628a\u5305\u88f9\u6254\u8fc7\u4e86\u56f4\u5899\uff0c\u5feb\u62ff\u8d70\uff01"
+    sceneText: 
+  - key: event_contraband_success
+    english: "Contraband confiscated!"
+    ukrainian: "\u041a\u043e\u043d\u0442\u0440\u0430\u0431\u0430\u043d\u0434\u0443 \u0432\u0438\u043b\u0443\u0447\u0435\u043d\u043e!"
+    spanish: "\u00a1Contrabando confiscado!"
+    german: "Schmuggelware beschlagnahmt!"
+    italian: "Contrabbando sequestrato!"
+    polish: "Przemyt skonfiskowany!"
+    chinese: "\u8fdd\u7981\u54c1\u5df2\u6ca1\u6536\uff01"
+    sceneText: 
+  - key: event_contraband_fail
+    english: "The package disappeared..."
+    ukrainian: "\u041f\u0430\u043a\u0443\u043d\u043e\u043a \u0437\u043d\u0438\u043a..."
+    spanish: "El paquete desapareci\u00f3..."
+    german: "Das Paket ist verschwunden..."
+    italian: "Il pacco \u00e8 sparito..."
+    polish: "Paczka znikn\u0119\u0142a..."
+    chinese: "\u5305\u88f9\u4e0d\u89c1\u4e86\u2026\u2026"
+    sceneText: 
+  - key: event_riot_title
+    english: "Riot!"
+    ukrainian: "\u0411\u0443\u043d\u0442!"
+    spanish: "\u00a1Mot\u00edn!"
+    german: "Aufstand!"
+    italian: "Rivolta!"
+    polish: "Bunt!"
+    chinese: "\u66b4\u52a8\uff01"
+    sceneText: 
+  - key: event_riot_desc
+    english: "Prisoners escape {0}\u00d7 more often. Tap to calm them down!"
+    ukrainian: "\u0417\u0435\u043a\u0438 \u0442\u0456\u043a\u0430\u044e\u0442\u044c \u0443 {0} \u0440\u0430\u0437\u0438 \u0447\u0430\u0441\u0442\u0456\u0448\u0435. \u0422\u0438\u0441\u043d\u0438, \u0449\u043e\u0431 \u0437\u0430\u0441\u043f\u043e\u043a\u043e\u0457\u0442\u0438!"
+    spanish: "Los presos escapan {0}\u00d7 m\u00e1s a menudo. \u00a1Toca para calmarlos!"
+    german: "H\u00e4ftlinge fliehen {0}\u00d7 \u00f6fter. Tippe, um sie zu beruhigen!"
+    italian: "I detenuti scappano {0}\u00d7 pi\u00f9 spesso. Tocca per calmarli!"
+    polish: "Wi\u0119\u017aniowie uciekaj\u0105 {0}\u00d7 cz\u0119\u015bciej. Stukaj, by ich uspokoi\u0107!"
+    chinese: "\u72af\u4eba\u9003\u8dd1\u9891\u7387\u63d0\u9ad8{0}\u500d\uff0c\u70b9\u51fb\u9547\u538b\uff01"
+    sceneText: 
+  - key: event_riot_success
+    english: "Riot suppressed!"
+    ukrainian: "\u0411\u0443\u043d\u0442 \u043f\u0440\u0438\u0434\u0443\u0448\u0435\u043d\u043e!"
+    spanish: "\u00a1Mot\u00edn sofocado!"
+    german: "Aufstand niedergeschlagen!"
+    italian: "Rivolta sedata!"
+    polish: "Bunt st\u0142umiony!"
+    chinese: "\u66b4\u52a8\u5df2\u5e73\u606f\uff01"
+    sceneText: 
+  - key: event_riot_fail
+    english: "The riot died down on its own."
+    ukrainian: "\u0411\u0443\u043d\u0442 \u0443\u0449\u0443\u0445 \u0441\u0430\u043c."
+    spanish: "El mot\u00edn se calm\u00f3 solo."
+    german: "Der Aufstand hat sich von selbst gelegt."
+    italian: "La rivolta si \u00e8 calmata da sola."
+    polish: "Bunt sam ucich\u0142."
+    chinese: "\u66b4\u52a8\u81ea\u5df1\u5e73\u606f\u4e86\u3002"
+    sceneText: 
+  - key: event_rush_order_title
+    english: "Rush order!"
+    ukrainian: "\u0422\u0435\u0440\u043c\u0456\u043d\u043e\u0432\u0435 \u0437\u0430\u043c\u043e\u0432\u043b\u0435\u043d\u043d\u044f!"
+    spanish: "\u00a1Pedido urgente!"
+    german: "Eilauftrag!"
+    italian: "Ordine urgente!"
+    polish: "Pilne zam\u00f3wienie!"
+    chinese: "\u52a0\u6025\u8ba2\u5355\uff01"
+    sceneText: 
+  - key: event_rush_order_desc
+    english: "Income \u00d7{0} while the order lasts."
+    ukrainian: "\u0414\u043e\u0445\u0456\u0434 \u00d7{0}, \u043f\u043e\u043a\u0438 \u0434\u0456\u0454 \u0437\u0430\u043c\u043e\u0432\u043b\u0435\u043d\u043d\u044f."
+    spanish: "Ingresos \u00d7{0} mientras dure el pedido."
+    german: "Einkommen \u00d7{0}, solange der Auftrag l\u00e4uft."
+    italian: "Guadagno \u00d7{0} finch\u00e9 dura l'ordine."
+    polish: "Doch\u00f3d \u00d7{0}, dop\u00f3ki trwa zam\u00f3wienie."
+    chinese: "\u8ba2\u5355\u671f\u95f4\u6536\u5165\u00d7{0}\u3002"
+    sceneText: 
+  - key: event_rush_order_success
+    english: "Order completed!"
+    ukrainian: "\u0417\u0430\u043c\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0432\u0438\u043a\u043e\u043d\u0430\u043d\u043e!"
+    spanish: "\u00a1Pedido completado!"
+    german: "Auftrag erledigt!"
+    italian: "Ordine completato!"
+    polish: "Zam\u00f3wienie zrealizowane!"
+    chinese: "\u8ba2\u5355\u5b8c\u6210\uff01"
+    sceneText: 
+  - key: event_rush_order_fail
+    english: "The order was cancelled."
+    ukrainian: "\u0417\u0430\u043c\u043e\u0432\u043b\u0435\u043d\u043d\u044f \u0441\u043a\u0430\u0441\u043e\u0432\u0430\u043d\u043e."
+    spanish: "El pedido se cancel\u00f3."
+    german: "Der Auftrag wurde storniert."
+    italian: "L'ordine \u00e8 stato annullato."
+    polish: "Zam\u00f3wienie anulowano."
+    chinese: "\u8ba2\u5355\u5df2\u53d6\u6d88\u3002"
+    sceneText: 
+  - key: event_tunnel_title
+    english: "Tunnel!"
+    ukrainian: "\u041f\u0456\u0434\u043a\u043e\u043f!"
+    spanish: "\u00a1T\u00fanel!"
+    german: "Tunnel!"
+    italian: "Tunnel!"
+    polish: "Podkop!"
+    chinese: "\u5730\u9053\uff01"
+    sceneText: 
+  - key: event_tunnel_desc
+    english: "A prisoner found a tunnel. Catch him!"
+    ukrainian: "\u0417\u0435\u043a \u0437\u043d\u0430\u0439\u0448\u043e\u0432 \u043f\u0456\u0434\u043a\u043e\u043f. \u041b\u043e\u0432\u0438 \u0439\u043e\u0433\u043e!"
+    spanish: "Un preso encontr\u00f3 un t\u00fanel. \u00a1Atr\u00e1palo!"
+    german: "Ein H\u00e4ftling hat einen Tunnel gefunden. Fang ihn!"
+    italian: "Un detenuto ha trovato un tunnel. Prendilo!"
+    polish: "Wi\u0119zie\u0144 znalaz\u0142 podkop. \u0141ap go!"
+    chinese: "\u6709\u72af\u4eba\u627e\u5230\u4e86\u5730\u9053\uff0c\u5feb\u6293\u4f4f\u4ed6\uff01"
+    sceneText: 
+  - key: event_tunnel_success
+    english: "The digger was caught!"
+    ukrainian: "\u041a\u043e\u043f\u0430\u0447\u0430 \u0441\u043f\u0456\u0439\u043c\u0430\u043d\u043e!"
+    spanish: "\u00a1Atrapaste al excavador!"
+    german: "Der Buddler wurde gefasst!"
+    italian: "Lo scavatore \u00e8 stato preso!"
+    polish: "Kopacz z\u0142apany!"
+    chinese: "\u6316\u5730\u9053\u7684\u4eba\u88ab\u6293\u4f4f\u4e86\uff01"
+    sceneText: 
+  - key: event_tunnel_fail
+    english: "He got away through the tunnel."
+    ukrainian: "\u0412\u0456\u043d \u0443\u0442\u0456\u043a \u0447\u0435\u0440\u0435\u0437 \u043f\u0456\u0434\u043a\u043e\u043f."
+    spanish: "Escap\u00f3 por el t\u00fanel."
+    german: "Er ist durch den Tunnel entkommen."
+    italian: "\u00c8 fuggito attraverso il tunnel."
+    polish: "Uciek\u0142 przez podkop."
+    chinese: "\u4ed6\u4ece\u5730\u9053\u9003\u8d70\u4e86\u3002"
+    sceneText: 
+  - key: title_rewards
+    english: "Rewards"
+    ukrainian: "\u041d\u0430\u0433\u043e\u0440\u043e\u0434\u0438"
+    spanish: "Premios"
+    german: "Belohnungen"
+    italian: "Premi"
+    polish: "Nagrody"
+    chinese: "\u5956\u52b1"
+    sceneText: 
+  - key: rewards_tab_daily
+    english: "Daily"
+    ukrainian: "\u0429\u043e\u0434\u043d\u044f"
+    spanish: "Diario"
+    german: "T\u00e4glich"
+    italian: "Giornaliero"
+    polish: "Dziennie"
+    chinese: "\u6bcf\u65e5"
+    sceneText: 
+  - key: rewards_tab_quests
+    english: "Quests"
+    ukrainian: "\u0417\u0430\u0432\u0434\u0430\u043d\u043d\u044f"
+    spanish: "Misiones"
+    german: "Aufgaben"
+    italian: "Missioni"
+    polish: "Zadania"
+    chinese: "\u4efb\u52a1"
+    sceneText: 
+  - key: rewards_tab_achievements
+    english: "Awards"
+    ukrainian: "\u0414\u043e\u0441\u044f\u0433\u043d\u0435\u043d\u043d\u044f"
+    spanish: "Logros"
+    german: "Erfolge"
+    italian: "Traguardi"
+    polish: "Osi\u0105gni\u0119cia"
+    chinese: "\u6210\u5c31"
+    sceneText: 
+  - key: prestige_tab_reset
+    english: "Prestige"
+    ukrainian: "\u041f\u0440\u0435\u0441\u0442\u0438\u0436"
+    spanish: "Prestigio"
+    german: "Prestige"
+    italian: "Prestigio"
+    polish: "Presti\u017c"
+    chinese: "\u58f0\u671b"
+    sceneText: 
+  - key: prestige_tab_shop
+    english: "Shop"
+    ukrainian: "\u041c\u0430\u0433\u0430\u0437\u0438\u043d"
+    spanish: "Tienda"
+    german: "Laden"
+    italian: "Negozio"
+    polish: "Sklep"
+    chinese: "\u5546\u5e97"
+    sceneText: 
+  - key: title_prestige_shop
+    english: "Prestige Shop"
+    ukrainian: "\u041c\u0430\u0433\u0430\u0437\u0438\u043d \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443"
+    spanish: "Tienda de prestigio"
+    german: "Prestige-Laden"
+    italian: "Negozio prestigio"
+    polish: "Sklep presti\u017cu"
+    chinese: "\u58f0\u671b\u5546\u5e97"
+    sceneText: 
+  - key: prestige_tokens_info
+    english: "Each prestige point also gives a prestige token. Spend tokens in the Prestige Shop on permanent upgrades."
+    ukrainian: "\u041a\u043e\u0436\u043d\u0435 \u043e\u0447\u043a\u043e \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443 \u0434\u0430\u0454 \u0449\u0435 \u0439 \u0437\u043d\u0430\u043a \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443. \u0417\u043d\u0430\u043a\u0438 \u0432\u0438\u0442\u0440\u0430\u0447\u0430\u044e\u0442\u044c\u0441\u044f \u0432 \u043c\u0430\u0433\u0430\u0437\u0438\u043d\u0456 \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443 \u043d\u0430 \u043f\u043e\u0441\u0442\u0456\u0439\u043d\u0456 \u043f\u043e\u043a\u0440\u0430\u0449\u0435\u043d\u043d\u044f."
+    spanish: "Cada punto de prestigio da tambi\u00e9n una ficha. G\u00e1stalas en la tienda de prestigio en mejoras permanentes."
+    german: "Jeder Prestigepunkt bringt auch eine Prestige-Marke. Gib sie im Prestige-Laden f\u00fcr dauerhafte Verbesserungen aus."
+    italian: "Ogni punto prestigio d\u00e0 anche un gettone. Spendili nel negozio prestigio per potenziamenti permanenti."
+    polish: "Ka\u017cdy punkt presti\u017cu daje te\u017c \u017ceton. Wydawaj \u017cetony w sklepie presti\u017cu na sta\u0142e ulepszenia."
+    chinese: "\u6bcf\u4e2a\u58f0\u671b\u70b9\u8fd8\u4f1a\u7ed9\u4e00\u679a\u58f0\u671b\u5fbd\u7ae0\uff0c\u53ef\u5728\u58f0\u671b\u5546\u5e97\u8d2d\u4e70\u6c38\u4e45\u5347\u7ea7\u3002"
+    sceneText: 
+  - key: prestige_tokens_pending
+    english: "+{0} prestige tokens"
+    ukrainian: "+{0} \u0437\u043d\u0430\u043a\u0456\u0432 \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443"
+    spanish: "+{0} fichas de prestigio"
+    german: "+{0} Prestige-Marken"
+    italian: "+{0} gettoni prestigio"
+    polish: "+{0} \u017ceton\u00f3w presti\u017cu"
+    chinese: "+{0}\u679a\u58f0\u671b\u5fbd\u7ae0"
+    sceneText: 
+  - key: pshop_hint
+    english: "Permanent upgrades: they stay after every prestige."
+    ukrainian: "\u041f\u043e\u0441\u0442\u0456\u0439\u043d\u0456 \u043f\u043e\u043a\u0440\u0430\u0449\u0435\u043d\u043d\u044f: \u043b\u0438\u0448\u0430\u044e\u0442\u044c\u0441\u044f \u043f\u0456\u0441\u043b\u044f \u043a\u043e\u0436\u043d\u043e\u0433\u043e \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443."
+    spanish: "Mejoras permanentes: se mantienen tras cada prestigio."
+    german: "Dauerhafte Verbesserungen: Sie bleiben nach jedem Prestige."
+    italian: "Potenziamenti permanenti: restano dopo ogni prestigio."
+    polish: "Sta\u0142e ulepszenia: zostaj\u0105 po ka\u017cdym presti\u017cu."
+    chinese: "\u6c38\u4e45\u5347\u7ea7\uff1a\u6bcf\u6b21\u58f0\u671b\u540e\u90fd\u4f1a\u4fdd\u7559\u3002"
+    sceneText: 
+  - key: pshop_balance
+    english: "Tokens: {0}"
+    ukrainian: "\u0417\u043d\u0430\u043a\u0438: {0}"
+    spanish: "Fichas: {0}"
+    german: "Marken: {0}"
+    italian: "Gettoni: {0}"
+    polish: "\u017betony: {0}"
+    chinese: "\u5fbd\u7ae0\uff1a{0}"
+    sceneText: 
+  - key: pshop_level
+    english: "Lv. {0}/{1}"
+    ukrainian: "\u0420\u0456\u0432. {0}/{1}"
+    spanish: "Nv. {0}/{1}"
+    german: "St. {0}/{1}"
+    italian: "Liv. {0}/{1}"
+    polish: "Poz. {0}/{1}"
+    chinese: "{0}/{1}\u7ea7"
+    sceneText: 
+  - key: pshop_cost
+    english: "{0} tokens"
+    ukrainian: "{0} \u0437\u043d\u0430\u043a\u0456\u0432"
+    spanish: "{0} fichas"
+    german: "{0} Marken"
+    italian: "{0} gettoni"
+    polish: "{0} \u017ceton\u00f3w"
+    chinese: "{0}\u679a\u5fbd\u7ae0"
+    sceneText: 
+  - key: pshop_no_tokens
+    english: "Not enough prestige tokens"
+    ukrainian: "\u041d\u0435 \u0432\u0438\u0441\u0442\u0430\u0447\u0430\u0454 \u0437\u043d\u0430\u043a\u0456\u0432 \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443"
+    spanish: "No tienes suficientes fichas"
+    german: "Nicht genug Prestige-Marken"
+    italian: "Gettoni prestigio insufficienti"
+    polish: "Za ma\u0142o \u017ceton\u00f3w presti\u017cu"
+    chinese: "\u58f0\u671b\u5fbd\u7ae0\u4e0d\u8db3"
+    sceneText: 
+  - key: pshop_bought
+    english: "{0}: level {1}!"
+    ukrainian: "{0}: \u0440\u0456\u0432\u0435\u043d\u044c {1}!"
+    spanish: "{0}: \u00a1nivel {1}!"
+    german: "{0}: Stufe {1}!"
+    italian: "{0}: livello {1}!"
+    polish: "{0}: poziom {1}!"
+    chinese: "{0}\uff1a{1}\u7ea7\uff01"
+    sceneText: 
+  - key: pshop_unit_hours
+    english: " h"
+    ukrainian: " \u0433\u043e\u0434"
+    spanish: " h"
+    german: " Std."
+    italian: " h"
+    polish: " godz."
+    chinese: "\u5c0f\u65f6"
+    sceneText: 
+  - key: pshop_income
+    english: "Golden Hands"
+    ukrainian: "\u0417\u043e\u043b\u043e\u0442\u0456 \u0440\u0443\u043a\u0438"
+    spanish: "Manos de oro"
+    german: "Goldene H\u00e4nde"
+    italian: "Mani d'oro"
+    polish: "Z\u0142ote r\u0119ce"
+    chinese: "\u91d1\u624b\u6307"
+    sceneText: 
+  - key: pshop_income_desc
+    english: "All income is higher."
+    ukrainian: "\u0423\u0432\u0435\u0441\u044c \u0434\u043e\u0445\u0456\u0434 \u0432\u0438\u0449\u0438\u0439."
+    spanish: "Todos los ingresos son mayores."
+    german: "Alle Einnahmen steigen."
+    italian: "Tutti i guadagni aumentano."
+    polish: "Ca\u0142y doch\u00f3d jest wy\u017cszy."
+    chinese: "\u6240\u6709\u6536\u5165\u63d0\u9ad8\u3002"
+    sceneText: 
+  - key: pshop_zek_speed
+    english: "Strict Schedule"
+    ukrainian: "\u0421\u0443\u0432\u043e\u0440\u0438\u0439 \u0440\u043e\u0437\u043a\u043b\u0430\u0434"
+    spanish: "Horario estricto"
+    german: "Strenger Zeitplan"
+    italian: "Orario rigido"
+    polish: "Surowy grafik"
+    chinese: "\u4e25\u683c\u4f5c\u606f"
+    sceneText: 
+  - key: pshop_zek_speed_desc
+    english: "Prisoners walk and work faster."
+    ukrainian: "\u0417\u0435\u043a\u0438 \u0445\u043e\u0434\u044f\u0442\u044c \u0456 \u043f\u0440\u0430\u0446\u044e\u044e\u0442\u044c \u0448\u0432\u0438\u0434\u0448\u0435."
+    spanish: "Los presos caminan y trabajan m\u00e1s r\u00e1pido."
+    german: "H\u00e4ftlinge laufen und arbeiten schneller."
+    italian: "I detenuti camminano e lavorano pi\u00f9 in fretta."
+    polish: "Wi\u0119\u017aniowie chodz\u0105 i pracuj\u0105 szybciej."
+    chinese: "\u72af\u4eba\u8d70\u8def\u548c\u5e72\u6d3b\u66f4\u5feb\u3002"
+    sceneText: 
+  - key: pshop_offline_hours
+    english: "Night Shift"
+    ukrainian: "\u041d\u0456\u0447\u043d\u0430 \u0437\u043c\u0456\u043d\u0430"
+    spanish: "Turno de noche"
+    german: "Nachtschicht"
+    italian: "Turno di notte"
+    polish: "Nocna zmiana"
+    chinese: "\u591c\u73ed"
+    sceneText: 
+  - key: pshop_offline_hours_desc
+    english: "Offline income is collected for longer."
+    ukrainian: "\u041e\u0444\u043b\u0430\u0439\u043d-\u0434\u043e\u0445\u0456\u0434 \u043d\u0430\u043a\u043e\u043f\u0438\u0447\u0443\u0454\u0442\u044c\u0441\u044f \u0434\u043e\u0432\u0448\u0435."
+    spanish: "Los ingresos sin conexi\u00f3n se acumulan m\u00e1s tiempo."
+    german: "Offline-Einnahmen sammeln sich l\u00e4nger."
+    italian: "Il guadagno offline si accumula pi\u00f9 a lungo."
+    polish: "Doch\u00f3d offline zbiera si\u0119 d\u0142u\u017cej."
+    chinese: "\u79bb\u7ebf\u6536\u5165\u7d2f\u79ef\u65f6\u95f4\u66f4\u957f\u3002"
+    sceneText: 
+  - key: pshop_offline_rate
+    english: "Trusted Wardens"
+    ukrainian: "\u041d\u0430\u0434\u0456\u0439\u043d\u0456 \u043d\u0430\u0433\u043b\u044f\u0434\u0430\u0447\u0456"
+    spanish: "Guardias de confianza"
+    german: "Verl\u00e4ssliche W\u00e4rter"
+    italian: "Guardiani fidati"
+    polish: "Zaufani stra\u017cnicy"
+    chinese: "\u53ef\u9760\u770b\u5b88"
+    sceneText: 
+  - key: pshop_offline_rate_desc
+    english: "You get a bigger share of offline income."
+    ukrainian: "\u0411\u0456\u043b\u044c\u0448\u0430 \u0447\u0430\u0441\u0442\u043a\u0430 \u043e\u0444\u043b\u0430\u0439\u043d-\u0434\u043e\u0445\u043e\u0434\u0443."
+    spanish: "Recibes una parte mayor de los ingresos sin conexi\u00f3n."
+    german: "Du bekommst mehr Offline-Einnahmen."
+    italian: "Ricevi una quota maggiore del guadagno offline."
+    polish: "Wi\u0119ksza cz\u0119\u015b\u0107 dochodu offline."
+    chinese: "\u79bb\u7ebf\u6536\u5165\u6bd4\u4f8b\u66f4\u9ad8\u3002"
+    sceneText: 
+  - key: pshop_start_money
+    english: "Starting Capital"
+    ukrainian: "\u0421\u0442\u0430\u0440\u0442\u043e\u0432\u0438\u0439 \u043a\u0430\u043f\u0456\u0442\u0430\u043b"
+    spanish: "Capital inicial"
+    german: "Startkapital"
+    italian: "Capitale iniziale"
+    polish: "Kapita\u0142 startowy"
+    chinese: "\u542f\u52a8\u8d44\u91d1"
+    sceneText: 
+  - key: pshop_start_money_desc
+    english: "Start with money after prestige."
+    ukrainian: "\u041f\u0456\u0441\u043b\u044f \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443 \u043f\u043e\u0447\u0438\u043d\u0430\u0454\u0448 \u0456\u0437 \u0433\u0440\u043e\u0448\u0438\u043c\u0430."
+    spanish: "Empieza con dinero tras el prestigio."
+    german: "Starte nach dem Prestige mit Geld."
+    italian: "Dopo il prestigio parti con dei soldi."
+    polish: "Po presti\u017cu zaczynasz z pieni\u0119dzmi."
+    chinese: "\u58f0\u671b\u540e\u5e26\u7740\u8d44\u91d1\u5f00\u5c40\u3002"
+    sceneText: 
+  - key: pshop_escape
+    english: "Tall Fences"
+    ukrainian: "\u0412\u0438\u0441\u043e\u043a\u0456 \u043f\u0430\u0440\u043a\u0430\u043d\u0438"
+    spanish: "Vallas altas"
+    german: "Hohe Z\u00e4une"
+    italian: "Recinzioni alte"
+    polish: "Wysokie p\u0142oty"
+    chinese: "\u9ad8\u5899"
+    sceneText: 
+  - key: pshop_escape_desc
+    english: "Prisoners escape less often."
+    ukrainian: "\u0417\u0435\u043a\u0438 \u0442\u0456\u043a\u0430\u044e\u0442\u044c \u0440\u0456\u0434\u0448\u0435."
+    spanish: "Los presos escapan menos."
+    german: "H\u00e4ftlinge fliehen seltener."
+    italian: "I detenuti scappano meno spesso."
+    polish: "Wi\u0119\u017aniowie uciekaj\u0105 rzadziej."
+    chinese: "\u72af\u4eba\u66f4\u5c11\u9003\u8dd1\u3002"
+    sceneText: 
+  - key: pshop_newcomer
+    english: "Experienced Newcomers"
+    ukrainian: "\u0414\u043e\u0441\u0432\u0456\u0434\u0447\u0435\u043d\u0456 \u043d\u043e\u0432\u0430\u0447\u043a\u0438"
+    spanish: "Novatos con experiencia"
+    german: "Erfahrene Neulinge"
+    italian: "Novellini esperti"
+    polish: "Do\u015bwiadczeni nowicjusze"
+    chinese: "\u8001\u7ec3\u65b0\u4eba"
+    sceneText: 
+  - key: pshop_newcomer_desc
+    english: "New prisoners arrive at a higher level."
+    ukrainian: "\u041d\u043e\u0432\u0456 \u0437\u0435\u043a\u0438 \u043f\u0440\u0438\u0445\u043e\u0434\u044f\u0442\u044c \u0432\u0438\u0449\u043e\u0433\u043e \u0440\u0456\u0432\u043d\u044f."
+    spanish: "Los presos nuevos llegan con m\u00e1s nivel."
+    german: "Neue H\u00e4ftlinge kommen mit h\u00f6herer Stufe."
+    italian: "I nuovi detenuti arrivano a un livello pi\u00f9 alto."
+    polish: "Nowi wi\u0119\u017aniowie przychodz\u0105 z wy\u017cszym poziomem."
+    chinese: "\u65b0\u72af\u4eba\u5165\u72f1\u65f6\u7b49\u7ea7\u66f4\u9ad8\u3002"
+    sceneText: 
+  - key: pshop_catch
+    english: "Quick Reflexes"
+    ukrainian: "\u0428\u0432\u0438\u0434\u043a\u0430 \u0440\u0435\u0430\u043a\u0446\u0456\u044f"
+    spanish: "Reflejos r\u00e1pidos"
+    german: "Schnelle Reflexe"
+    italian: "Riflessi pronti"
+    polish: "Szybki refleks"
+    chinese: "\u53cd\u5e94\u654f\u6377"
+    sceneText: 
+  - key: pshop_catch_desc
+    english: "Fewer taps needed to catch an escapee."
+    ukrainian: "\u041c\u0435\u043d\u0448\u0435 \u043d\u0430\u0442\u0438\u0441\u043a\u0430\u043d\u044c, \u0449\u043e\u0431 \u0441\u043f\u0456\u0439\u043c\u0430\u0442\u0438 \u0432\u0442\u0456\u043a\u0430\u0447\u0430."
+    spanish: "Menos toques para atrapar a un fugitivo."
+    german: "Weniger Tippen, um Fl\u00fcchtige zu fangen."
+    italian: "Meno tocchi per catturare un fuggitivo."
+    polish: "Mniej stukni\u0119\u0107, by z\u0142apa\u0107 uciekiniera."
+    chinese: "\u6293\u9003\u72af\u6240\u9700\u70b9\u51fb\u6b21\u6570\u66f4\u5c11\u3002"
+    sceneText: 
+  - key: gemcard_title
+    english: "Gem Card"
+    ukrainian: "\u041a\u0430\u0440\u0442\u043a\u0430 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432"
+    spanish: "Tarjeta de gemas"
+    german: "Edelstein-Karte"
+    italian: "Carta gemme"
+    polish: "Karta klejnot\u00f3w"
+    chinese: "\u5b9d\u77f3\u6708\u5361"
+    sceneText: 
+  - key: gemcard_desc
+    english: "+{0} gems now and +{1} every day for {2} days"
+    ukrainian: "+{0} \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432 \u043e\u0434\u0440\u0430\u0437\u0443 \u0456 +{1} \u0449\u043e\u0434\u043d\u044f \u043f\u0440\u043e\u0442\u044f\u0433\u043e\u043c {2} \u0434\u043d\u0456\u0432"
+    spanish: "+{0} gemas ahora y +{1} cada d\u00eda durante {2} d\u00edas"
+    german: "+{0} Edelsteine sofort und +{1} t\u00e4glich f\u00fcr {2} Tage"
+    italian: "+{0} gemme subito e +{1} ogni giorno per {2} giorni"
+    polish: "+{0} klejnot\u00f3w od razu i +{1} codziennie przez {2} dni"
+    chinese: "\u7acb\u5373\u83b7\u5f97{0}\u5b9d\u77f3\uff0c{2}\u5929\u5185\u6bcf\u5929+{1}"
+    sceneText: 
+  - key: gemcard_days_left
+    english: "Active: {0} days left. Claim gems every day!"
+    ukrainian: "\u0414\u0456\u0454 \u0449\u0435 {0} \u0434\u043d. \u0417\u0430\u0431\u0438\u0440\u0430\u0439 \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0438 \u0449\u043e\u0434\u043d\u044f!"
+    spanish: "Activa: quedan {0} d\u00edas. \u00a1Recoge gemas cada d\u00eda!"
+    german: "Aktiv: noch {0} Tage. Hol dir t\u00e4glich Edelsteine!"
+    italian: "Attiva: mancano {0} giorni. Riscuoti gemme ogni giorno!"
+    polish: "Aktywna: zosta\u0142o {0} dni. Odbieraj klejnoty codziennie!"
+    chinese: "\u751f\u6548\u4e2d\uff1a\u5269\u4f59{0}\u5929\uff0c\u6bcf\u5929\u9886\u53d6\u5b9d\u77f3\uff01"
+    sceneText: 
+  - key: ui_ad_free
+    english: "Free"
+    ukrainian: "\u0411\u0435\u0437\u043a\u043e\u0448\u0442\u043e\u0432\u043d\u043e"
+    spanish: "Gratis"
+    german: "Gratis"
+    italian: "Gratis"
+    polish: "Za darmo"
+    chinese: "\u514d\u8d39"
+    sceneText: 
+  - key: offline_double_ad_free
+    english: "x2 free"
+    ukrainian: "x2 \u0431\u0435\u0437\u043a\u043e\u0448\u0442\u043e\u0432\u043d\u043e"
+    spanish: "x2 gratis"
+    german: "x2 gratis"
+    italian: "x2 gratis"
+    polish: "x2 za darmo"
+    chinese: "\u514d\u8d39x2"
+    sceneText: 
+  - key: escape_return_ad_free
+    english: "Bring him back (free)"
+    ukrainian: "\u041f\u043e\u0432\u0435\u0440\u043d\u0443\u0442\u0438 (\u0431\u0435\u0437\u043a\u043e\u0448\u0442\u043e\u0432\u043d\u043e)"
+    spanish: "Traerlo de vuelta (gratis)"
+    german: "Zur\u00fcckholen (gratis)"
+    italian: "Riportalo indietro (gratis)"
+    polish: "Sprowad\u017a go (za darmo)"
+    chinese: "\u5e26\u4ed6\u56de\u6765\uff08\u514d\u8d39\uff09"
+    sceneText: 
+  - key: toast_noads_bought
+    english: "Ads removed: rewards are now instant!"
+    ukrainian: "\u0420\u0435\u043a\u043b\u0430\u043c\u0443 \u0432\u0438\u043c\u043a\u043d\u0435\u043d\u043e: \u043d\u0430\u0433\u043e\u0440\u043e\u0434\u0438 \u0442\u0435\u043f\u0435\u0440 \u043e\u0434\u0440\u0430\u0437\u0443!"
+    spanish: "Anuncios eliminados: \u00a1las recompensas son instant\u00e1neas!"
+    german: "Werbung entfernt: Belohnungen kommen jetzt sofort!"
+    italian: "Pubblicit\u00e0 rimossa: ricompense immediate!"
+    polish: "Reklamy usuni\u0119te: nagrody s\u0105 teraz od razu!"
+    chinese: "\u5df2\u53bb\u9664\u5e7f\u544a\uff1a\u5956\u52b1\u5373\u65f6\u5230\u8d26\uff01"
+    sceneText: 
+  - key: toast_income_forever
+    english: "Income x{0} forever!"
+    ukrainian: "\u0414\u043e\u0445\u0456\u0434 x{0} \u043d\u0430\u0437\u0430\u0432\u0436\u0434\u0438!"
+    spanish: "\u00a1Ingresos x{0} para siempre!"
+    german: "Einkommen x{0} f\u00fcr immer!"
+    italian: "Guadagno x{0} per sempre!"
+    polish: "Doch\u00f3d x{0} na zawsze!"
+    chinese: "\u6536\u5165\u6c38\u4e45x{0}\uff01"
+    sceneText: 
+  - key: toast_starter_bought
+    english: "Starter pack received!"
+    ukrainian: "\u0421\u0442\u0430\u0440\u0442\u043e\u0432\u0438\u0439 \u043d\u0430\u0431\u0456\u0440 \u043e\u0442\u0440\u0438\u043c\u0430\u043d\u043e!"
+    spanish: "\u00a1Pack de inicio recibido!"
+    german: "Starterpaket erhalten!"
+    italian: "Pacchetto iniziale ricevuto!"
+    polish: "Pakiet startowy odebrany!"
+    chinese: "\u5df2\u83b7\u5f97\u65b0\u624b\u793c\u5305\uff01"
+    sceneText: 
+  - key: toast_gemcard_bought
+    english: "Gem Card active: +{0} gems daily for {1} days"
+    ukrainian: "\u041a\u0430\u0440\u0442\u043a\u0430 \u0434\u0456\u0454: +{0} \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432 \u0449\u043e\u0434\u043d\u044f {1} \u0434\u043d\u0456\u0432"
+    spanish: "Tarjeta activa: +{0} gemas al d\u00eda durante {1} d\u00edas"
+    german: "Karte aktiv: +{0} Edelsteine t\u00e4glich f\u00fcr {1} Tage"
+    italian: "Carta attiva: +{0} gemme al giorno per {1} giorni"
+    polish: "Karta aktywna: +{0} klejnot\u00f3w dziennie przez {1} dni"
+    chinese: "\u6708\u5361\u751f\u6548\uff1a{1}\u5929\u5185\u6bcf\u5929+{0}\u5b9d\u77f3"
+    sceneText: 
+  - key: shop_section_offers
+    english: "Special offers"
+    ukrainian: "\u0421\u043f\u0435\u0446\u043f\u0440\u043e\u043f\u043e\u0437\u0438\u0446\u0456\u0457"
+    spanish: "Ofertas especiales"
+    german: "Sonderangebote"
+    italian: "Offerte speciali"
+    polish: "Oferty specjalne"
+    chinese: "\u7279\u60e0"
+    sceneText: 
+  - key: offer_starter_title
+    english: "Starter Pack"
+    ukrainian: "\u0421\u0442\u0430\u0440\u0442\u043e\u0432\u0438\u0439 \u043d\u0430\u0431\u0456\u0440"
+    spanish: "Pack de inicio"
+    german: "Starterpaket"
+    italian: "Pacchetto iniziale"
+    polish: "Pakiet startowy"
+    chinese: "\u65b0\u624b\u793c\u5305"
+    sceneText: 
+  - key: offer_starter_headline
+    english: "One-time offer!"
+    ukrainian: "\u0420\u0430\u0437\u043e\u0432\u0430 \u043f\u0440\u043e\u043f\u043e\u0437\u0438\u0446\u0456\u044f!"
+    spanish: "\u00a1Oferta \u00fanica!"
+    german: "Einmaliges Angebot!"
+    italian: "Offerta unica!"
+    polish: "Jednorazowa oferta!"
+    chinese: "\u9650\u65f6\u4e00\u6b21\uff01"
+    sceneText: 
+  - key: offer_starter_desc
+    english: "{0} gems + {1} h of income + skin \u00ab{2}\u00bb"
+    ukrainian: "{0} \u043a\u0440\u0438\u0441\u0442\u0430\u043b\u0456\u0432 + \u0434\u043e\u0445\u0456\u0434 \u0437\u0430 {1} \u0433\u043e\u0434 + \u0441\u043a\u0456\u043d \u00ab{2}\u00bb"
+    spanish: "{0} gemas + {1} h de ingresos + aspecto \u00ab{2}\u00bb"
+    german: "{0} Edelsteine + {1} Std. Einkommen + Skin \u201e{2}\u201c"
+    italian: "{0} gemme + {1} h di guadagno + skin \u00ab{2}\u00bb"
+    polish: "{0} klejnot\u00f3w + {1} godz. dochodu + sk\u00f3rka \u201e{2}\u201d"
+    chinese: "{0}\u5b9d\u77f3 + {1}\u5c0f\u65f6\u6536\u5165 + \u76ae\u80a4\u300c{2}\u300d"
+    sceneText: 
+  - key: offer_noads_title
+    english: "No Ads"
+    ukrainian: "\u0411\u0435\u0437 \u0440\u0435\u043a\u043b\u0430\u043c\u0438"
+    spanish: "Sin anuncios"
+    german: "Keine Werbung"
+    italian: "Niente pubblicit\u00e0"
+    polish: "Bez reklam"
+    chinese: "\u53bb\u5e7f\u544a"
+    sceneText: 
+  - key: offer_noads_desc
+    english: "All ad rewards instantly, without watching ads. Forever."
+    ukrainian: "\u0423\u0441\u0456 \u043d\u0430\u0433\u043e\u0440\u043e\u0434\u0438 \u0437\u0430 \u0440\u0435\u043a\u043b\u0430\u043c\u0443 \u2014 \u043e\u0434\u0440\u0430\u0437\u0443, \u0431\u0435\u0437 \u043f\u0435\u0440\u0435\u0433\u043b\u044f\u0434\u0443. \u041d\u0430\u0437\u0430\u0432\u0436\u0434\u0438."
+    spanish: "Todas las recompensas de anuncios al instante, sin verlos. Para siempre."
+    german: "Alle Werbe-Belohnungen sofort, ohne Werbung. F\u00fcr immer."
+    italian: "Tutte le ricompense pubblicitarie subito, senza guardarle. Per sempre."
+    polish: "Wszystkie nagrody za reklamy od razu, bez ogl\u0105dania. Na zawsze."
+    chinese: "\u6240\u6709\u5e7f\u544a\u5956\u52b1\u5373\u65f6\u83b7\u5f97\uff0c\u65e0\u9700\u89c2\u770b\u3002\u6c38\u4e45\u6709\u6548\u3002"
+    sceneText: 
+  - key: offer_income_title
+    english: "Income x{0} Forever"
+    ukrainian: "\u0414\u043e\u0445\u0456\u0434 x{0} \u043d\u0430\u0437\u0430\u0432\u0436\u0434\u0438"
+    spanish: "Ingresos x{0} para siempre"
+    german: "Einkommen x{0} f\u00fcr immer"
+    italian: "Guadagno x{0} per sempre"
+    polish: "Doch\u00f3d x{0} na zawsze"
+    chinese: "\u6c38\u4e45\u6536\u5165x{0}"
+    sceneText: 
+  - key: offer_income_desc
+    english: "All income x{0}, also offline. Stays after prestige."
+    ukrainian: "\u0423\u0432\u0435\u0441\u044c \u0434\u043e\u0445\u0456\u0434 x{0}, \u0456 \u043e\u0444\u043b\u0430\u0439\u043d \u0442\u0435\u0436. \u041b\u0438\u0448\u0430\u0454\u0442\u044c\u0441\u044f \u043f\u0456\u0441\u043b\u044f \u043f\u0440\u0435\u0441\u0442\u0438\u0436\u0443."
+    spanish: "Todos los ingresos x{0}, tambi\u00e9n sin conexi\u00f3n. Se mantiene tras el prestigio."
+    german: "Alle Einnahmen x{0}, auch offline. Bleibt nach Prestige."
+    italian: "Tutti i guadagni x{0}, anche offline. Resta dopo il prestigio."
+    polish: "Ca\u0142y doch\u00f3d x{0}, tak\u017ce offline. Zostaje po presti\u017cu."
+    chinese: "\u6240\u6709\u6536\u5165x{0}\uff0c\u79bb\u7ebf\u4e5f\u6709\u6548\u3002\u58f0\u671b\u540e\u4fdd\u7559\u3002"
+    sceneText: 
+  - key: offer_ends_in
+    english: "Ends in {0}"
+    ukrainian: "\u0417\u0430\u043a\u0456\u043d\u0447\u0443\u0454\u0442\u044c\u0441\u044f \u0447\u0435\u0440\u0435\u0437 {0}"
+    spanish: "Termina en {0}"
+    german: "Endet in {0}"
+    italian: "Termina tra {0}"
+    polish: "Ko\u0144czy si\u0119 za {0}"
+    chinese: "{0}\u540e\u7ed3\u675f"
+    sceneText: 
+  - key: offer_later
+    english: "Maybe later"
+    ukrainian: "\u041c\u043e\u0436\u0435, \u043f\u0456\u0437\u043d\u0456\u0448\u0435"
+    spanish: "Quiz\u00e1 luego"
+    german: "Vielleicht sp\u00e4ter"
+    italian: "Forse pi\u00f9 tardi"
+    polish: "Mo\u017ce p\u00f3\u017aniej"
+    chinese: "\u4ee5\u540e\u518d\u8bf4"
     sceneText: 

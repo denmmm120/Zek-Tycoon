@@ -1,7 +1,21 @@
 using System;
 using UnityEngine;
 
-public enum ShopProductKind { Gems, Coins, Skin }
+/// <summary>Нові види дописуються лише в кінець: ShopConfig зберігає номер виду.</summary>
+public enum ShopProductKind
+{
+    Gems,
+    Coins,
+    Skin,
+    /// <summary>Назавжди: реклама за винагороду не показується, нагорода видається одразу.</summary>
+    NoAds,
+    /// <summary>Разовий набір за знижкою (кристали + монети + скін), діє обмежений час.</summary>
+    StarterPack,
+    /// <summary>Назавжди: множник усього доходу.</summary>
+    PermanentIncome,
+    /// <summary>Картка кристалів: кристали одразу та щодня протягом кількох днів.</summary>
+    GemCard
+}
 
 [Serializable]
 public class ShopProduct
@@ -21,6 +35,23 @@ public class ShopProduct
     public string fallbackPrice = "$0.99";
     [Tooltip("Необов'язкова позначка: ключ перекладу, наприклад shop_badge_popular")]
     public string badgeKey;
+
+    [Header("Special offers")]
+    [Tooltip("PermanentIncome: множник доходу назавжди (2 = x2)")]
+    public float incomeMultiplier = 2f;
+    [Tooltip("GemCard: скільки днів діє картка")]
+    public int cardDays = 30;
+    [Tooltip("GemCard: скільки кристалів можна забирати щодня")]
+    public int cardDailyGems = 20;
+    [Tooltip("StarterPack: скільки годин діє пропозиція після того, як гравець пройшов туторіал")]
+    public float offerHours = 48f;
+    [Tooltip("Закреслена «стара» ціна для показу знижки (необов'язково)")]
+    public string oldPrice;
+
+    /// <summary>Купується один раз і лишається назавжди (магазин відновлює такі покупки).</summary>
+    public bool IsPermanent =>
+        kind == ShopProductKind.Skin || kind == ShopProductKind.NoAds ||
+        kind == ShopProductKind.PermanentIncome || kind == ShopProductKind.StarterPack;
 }
 
 public enum SkinTarget { Zek, Guard }
@@ -90,6 +121,14 @@ public class ShopConfig : ScriptableObject
     {
         foreach (var product in products)
             if (product != null && product.id == id) return product;
+        return null;
+    }
+
+    /// <summary>Перший товар цього виду (наприклад, картка кристалів) або null.</summary>
+    public ShopProduct GetFirst(ShopProductKind kind)
+    {
+        foreach (var product in products)
+            if (product != null && product.kind == kind && !string.IsNullOrEmpty(product.id)) return product;
         return null;
     }
 

@@ -57,7 +57,7 @@ public class ZekUpgradeUI : MonoBehaviour
 
     public static double GetUpgradeCost(ZekWorker zek) =>
         CanUpgrade(zek) ? System.Math.Round(Database.levels[zek.level].upgradeCost * PrisonConfigurator.CostMultiplier *
-                                             WorkshopManager.FactorOf(zek.Workshop)) : 0;
+                                             WorkshopManager.IncomeFactorOf(zek.Workshop)) : 0;
 
     public static bool TryUpgrade(ZekWorker zek)
     {

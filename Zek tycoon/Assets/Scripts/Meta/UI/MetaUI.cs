@@ -33,6 +33,7 @@ public class MetaUI : MonoBehaviour
     private MetaWindow currentWindow;
     private float refreshTimer;
     private bool dailyShownThisSession;
+    private bool starterShownThisSession;
     private TextMeshProUGUI incomeLabel;
     private string lastBoostSignature;
 
@@ -192,7 +193,7 @@ public class MetaUI : MonoBehaviour
     {
         if (catchTarget == null || !catchTarget.CanBeCaught) return;
 
-        int required = Mathf.Max(1, GameBalance.Default.catchTapsRequired);
+        int required = Mathf.Max(2, GameBalance.Default.catchTapsRequired - PrestigeShop.CatchTapsReduction);
         catchProgress += 1f / required;
         Feedback.Vibrate(12);
         if (catchButton.GetComponent<PulseScale>() == null) Feedback.Punch(catchButton, 0.06f, 0.12f);
@@ -245,8 +246,8 @@ public class MetaUI : MonoBehaviour
 
     private void OnEscapeCompleted(ZekWorker zek, int lostLevel)
     {
-        // Зек 1-го рівня нічого не втрачає — повертати нічого
-        if (zek == null || lostLevel <= 1 || TutorialManager.IsActive || WorkshopManager.Instance == null) return;
+        // Новачок того самого рівня (утік зек 1-го рівня) — повертати нічого
+        if (zek == null || lostLevel <= zek.level || TutorialManager.IsActive || WorkshopManager.Instance == null) return;
         if (currentWindow is EscapeOfferWindow || pendingWindow is EscapeOfferWindow) return;
         if (Time.unscaledTime - lastEscapeOfferTime < GameBalance.Default.escapeOfferCooldown) return;
 
@@ -299,11 +300,11 @@ public class MetaUI : MonoBehaviour
         if (BuildFlavor.ShopEnabled)
             AddBarButton(row, "shop", "meta_shop", new Color(0.95f, 0.5f, 0.15f), () => OpenWindow(new ShopWindow()));
         AddBarButton(row, "wardrobe", "meta_wardrobe", new Color(0.65f, 0.35f, 0.9f), () => OpenWindow(new WardrobeWindow()));
-        AddBarButton(row, "achievements", "meta_achievements", UIFactory.Gold, () => OpenWindow(new AchievementsWindow()));
+        // «Нагороди»: щоденна нагорода, завдання й досягнення — вкладки одного вікна (id лишився "achievements" для туторіалу)
+        AddBarButton(row, "achievements", "meta_achievements", UIFactory.Gold, () => OpenWindow(TabbedWindows.Rewards()));
         AddBarButton(row, "cards", "meta_cards", UIFactory.Blue, () => OpenWindow(new CardsWindow()));
         AddBarButton(row, "boosts", "meta_boosts", UIFactory.Green, () => OpenWindow(new BoostsWindow()));
-        AddBarButton(row, "prestige", "meta_prestige", new Color(0.6f, 0.35f, 0.85f), () => OpenWindow(new PrestigeWindow()));
-        AddBarButton(row, "daily", "meta_daily", UIFactory.Red, () => OpenWindow(new DailyWindow()));
+        AddBarButton(row, "prestige", "meta_prestige", new Color(0.6f, 0.35f, 0.85f), () => OpenWindow(TabbedWindows.Prestige()));
     }
 
     private void AddBarButton(RectTransform row, string id, string labelKey, Color color, UnityEngine.Events.UnityAction onClick)
@@ -525,15 +526,22 @@ public class MetaUI : MonoBehaviour
         if (show && !TutorialManager.IsActive && !dailyShownThisSession && currentWindow == null && DailyReward.CanClaim)
         {
             dailyShownThisSession = true;
-            OpenWindow(new DailyWindow());
+            OpenWindow(TabbedWindows.Rewards(TabbedWindows.RewardsDaily));
+        }
+
+        // Стартовий набір: одна пропозиція за сеанс, поки діє обмежена пропозиція
+        if (show && !TutorialManager.IsActive && !starterShownThisSession && currentWindow == null && Monetization.ShouldShowStarterPopup)
+        {
+            starterShownThisSession = true;
+            Monetization.MarkStarterPopupShown();
+            OpenWindow(new StarterPackWindow());
         }
     }
 
     private void RefreshBadges()
     {
-        SetBadge("achievements", MetaProgress.ClaimableCount());
-        SetBadge("daily", DailyReward.CanClaim ? 1 : 0, "!");
-        SetBadge("prestige", Prestige.CanPrestige ? 1 : 0, "!");
+        SetBadge("achievements", TabbedWindows.RewardsClaimable());
+        SetBadge("prestige", Prestige.CanPrestige || PrestigeShop.AffordableCount() > 0 ? 1 : 0, "!");
     }
 
     private void SetBadge(string id, int count, string text = null)

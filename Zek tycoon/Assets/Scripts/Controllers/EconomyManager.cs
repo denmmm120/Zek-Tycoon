@@ -23,10 +23,12 @@ public class EconomyManager : MonoBehaviour
     public float IncomeMultiplier { get; private set; } = 1.0f;
 
     /// <summary>Множник для доходу без гравця (офлайн): в'язниця × престиж.</summary>
-    public double PassiveIncomeMultiplier => IncomeMultiplier * Prestige.Multiplier;
+    /// <summary>Множник для доходу без гравця (офлайн): в'язниця × престиж × магазин престижу × «Дохід x2 назавжди».</summary>
+    public double PassiveIncomeMultiplier =>
+        IncomeMultiplier * Prestige.Multiplier * PrestigeShop.IncomeMultiplier * Monetization.PermanentIncomeMultiplier;
 
-    /// <summary>Множник для доходу під час гри: в'язниця × престиж × активні бусти.</summary>
-    public double LiveIncomeMultiplier => PassiveIncomeMultiplier * Boosts.GetMultiplier(BoostType.Income);
+    /// <summary>Множник для доходу під час гри: в'язниця × престиж × активні бусти × випадкова подія (термінове замовлення).</summary>
+    public double LiveIncomeMultiplier => PassiveIncomeMultiplier * Boosts.GetMultiplier(BoostType.Income) * RandomEvents.IncomeMultiplier;
 
     public event Action OnBalanceChanged;
 
@@ -137,7 +139,7 @@ public class EconomyManager : MonoBehaviour
     /// <summary>Престиж: гроші повертаються до стартових, кристали лишаються.</summary>
     public void ResetMoneyForPrestige()
     {
-        money = GameBalance.Default.startingMoney;
+        money = GameBalance.Default.startingMoney + PrestigeShop.StartMoney; // «Стартовий капітал» з магазину престижу
         OnBalanceChanged?.Invoke();
         RefreshUI();
     }

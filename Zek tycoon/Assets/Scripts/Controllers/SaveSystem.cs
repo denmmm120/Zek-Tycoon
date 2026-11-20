@@ -129,7 +129,7 @@ public class SaveSystem : MonoBehaviour
 
         Data.prisons.Clear();
         Data.lastPrisonScene = null;
-        Data.money = GameBalance.Default.startingMoney;
+        Data.money = GameBalance.Default.startingMoney + PrestigeShop.StartMoney;
         if (EconomyManager.Instance != null)
         {
             EconomyManager.Instance.ResetMoneyForPrestige();
@@ -256,6 +256,17 @@ public class SaveSystem : MonoBehaviour
         if (data.ownedSkins == null) data.ownedSkins = new System.Collections.Generic.List<string>();
         if (data.processedPurchases == null) data.processedPurchases = new System.Collections.Generic.List<string>();
         if (data.redeemedPromoCodes == null) data.redeemedPromoCodes = new System.Collections.Generic.List<string>();
+        if (data.dailyQuests == null) data.dailyQuests = new System.Collections.Generic.List<QuestSave>();
+        if (data.weeklyQuests == null) data.weeklyQuests = new System.Collections.Generic.List<QuestSave>();
+        if (data.prestigeUpgrades == null) data.prestigeUpgrades = new System.Collections.Generic.List<StatEntry>();
+        if (data.ownedProducts == null) data.ownedProducts = new System.Collections.Generic.List<string>();
+
+        // Магазин престижу з'явився пізніше: гравці з престижем отримують знаки за вже зароблені очки
+        if (data.prestigeShopVersion < 1)
+        {
+            data.prestigeShopVersion = 1;
+            data.prestigeTokens += data.prestigePoints;
+        }
 
         // v1: усі цехи лежали в одному списку і належали першій в'язниці
         if (data.workshops != null && data.workshops.Count > 0 && data.GetPrison(FirstPrisonScene) == null)

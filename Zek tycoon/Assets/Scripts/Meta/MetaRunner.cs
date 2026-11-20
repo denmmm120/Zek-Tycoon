@@ -59,6 +59,7 @@ public class MetaRunner : MonoBehaviour
         else PrivacyConsent.Accepted += StartConsentServices;
 
         gameObject.AddComponent<MetaUI>();
+        RandomEvents.Create(gameObject);
         SceneManager.sceneLoaded += OnSceneLoaded;
         OnSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
@@ -121,6 +122,8 @@ public class MetaRunner : MonoBehaviour
 
         Boosts.Cleanup();
         PlayerLevel.EnsureMigrated();
+        Quests.EnsureCurrent();
+        Monetization.Tick();
         MetaProgress.Add(StatId.PlaySeconds);
         if (WorkshopManager.Instance != null) MetaProgress.SetMax(StatId.MaxIncomePerSecond, Leaderboard.CurrentScore);
         Leaderboard.Tick();

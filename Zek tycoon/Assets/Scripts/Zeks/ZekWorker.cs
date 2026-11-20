@@ -30,6 +30,9 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     public float chopDuration = 2.0f;
     public int woodCapacity = 5;
 
+    [Header("Риса характеру (якщо порожньо — випадкова з GameBalance)")]
+    public ZekTraitSO trait;
+
     public WorkerState currentState = WorkerState.Waiting;
     public int currentWoodCarried = 0;
 
@@ -56,10 +59,29 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
     // Множник швидкості роботи від охоронця цеху: прискорює і ходьбу, і рубку, і розвантаження
     private float WorkSpeedMultiplier =>
-        Mathf.Max(0.01f, (workshop != null ? workshop.GetSpeedMultiplier() : 1f) * Boosts.GetMultiplier(BoostType.ZekSpeed));
-    private float EffectiveSpeed => moveSpeed * WorkSpeedMultiplier;
-    private float EffectiveChopDuration => chopDuration / WorkSpeedMultiplier;
+        Mathf.Max(0.01f, (workshop != null ? workshop.GetSpeedMultiplier() : 1f) * Boosts.GetMultiplier(BoostType.ZekSpeed) *
+                         PrestigeShop.ZekSpeedMultiplier);
+    private float EffectiveSpeed => moveSpeed * WorkSpeedMultiplier * (trait != null ? trait.moveSpeedMultiplier : 1f);
+    private float EffectiveChopDuration => chopDuration / (WorkSpeedMultiplier * (trait != null ? Mathf.Max(0.1f, trait.workSpeedMultiplier) : 1f));
     private float EffectiveUnloadDuration => UNLOAD_DURATION / WorkSpeedMultiplier;
+
+    /// <summary>Скільки ресурсу зек несе за ходку з урахуванням риси.</summary>
+    public int EffectiveCapacity => Mathf.Max(1, Mathf.RoundToInt(woodCapacity * (trait != null ? trait.capacityMultiplier : 1f)));
+
+    /// <summary>Шанс утечі на одну перевірку: цех (охоронець) × риса × випадкова подія (бунт).</summary>
+    private float EffectiveEscapeChance =>
+        workshop == null ? 0f : Mathf.Clamp01(workshop.GetCurrentEscapeChance() *
+                                              (trait != null ? trait.escapeChanceMultiplier : 1f) * RandomEvents.EscapeMultiplier *
+                                              PrestigeShop.EscapeMultiplier);
+
+    private static float EscapeCheckInterval =>
+        Mathf.Max(1f, GameBalance.Default.escapeCheckInterval * RandomEvents.EscapeIntervalMultiplier);
+
+    /// <summary>Нова риса (зміна за кристали, новий зек після втечі, відновлення зі збереження).</summary>
+    public void SetTrait(ZekTraitSO newTrait)
+    {
+        if (newTrait != null) trait = newTrait;
+    }
 
     private void Awake()
     {
@@ -73,7 +95,11 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
         // Характеристики беремо з таблиці рівнів (GameBalance → Zek Levels), а не зі значень у префабі.
         // Рівень зі збереження WorkshopManager виставить пізніше тим самим SetLevel.
-        SetLevel(level, ZekUpgradeUI.Database);
+        // «Досвідчені новачки» з магазину престижу: нові зеки приходять на кілька рівнів вище
+        SetLevel(Mathf.Max(level, 1 + PrestigeShop.NewcomerLevelBonus), ZekUpgradeUI.Database);
+
+        // Новий зек приходить зі своєю рисою. Риса зі збереження (WorkshopManager) замінить її пізніше.
+        if (trait == null) trait = ZekTraitSO.PickRandom();
     }
 
     private void OnEnable()
@@ -277,10 +303,15 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         if (cycleSeconds <= 0) return 0;
 
         // Шанс утечі перевіряється раз на escapeCheckInterval, тож на одну ходку припадає лише його частка
+        // Для офлайн-доходу беремо звичайний шанс, без випадкових подій
         float interval = Mathf.Max(cycleSeconds, GameBalance.Default.escapeCheckInterval);
-        float escape = (workshop != null ? workshop.GetCurrentEscapeChance() : 0f) * cycleSeconds / interval;
+        float baseEscape = workshop != null
+            ? workshop.GetCurrentEscapeChance() * (trait != null ? trait.escapeChanceMultiplier : 1f) * PrestigeShop.EscapeMultiplier
+            : 0f;
+        float escape = Mathf.Clamp01(baseEscape) * cycleSeconds / interval;
         double multiplier = EconomyManager.Instance != null ? EconomyManager.Instance.PassiveIncomeMultiplier : 1.0;
-        return woodCapacity * storage.PricePerWood * multiplier * (1f - escape) / cycleSeconds;
+        double traitIncome = trait != null ? trait.incomeMultiplier : 1.0;
+        return EffectiveCapacity * storage.PricePerWood * multiplier * traitIncome * Mathf.Clamp01(1f - escape) / cycleSeconds;
     }
 
     private void MoveTowards(Vector3 targetPosition, System.Action onReached)
@@ -315,9 +346,10 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         // Шанс втечі: замість нести дрова зек тікає, ходка пропадає. Охоронець зменшує цей шанс.
         // Шанс перевіряється не після кожної ходки, а не частіше ніж раз на escapeCheckInterval секунд.
         // Під час туторіалу випадкових втеч немає: гравець ще не знає про них, туторіал сам покаже одну.
-        bool checkNow = Time.time - lastEscapeCheckTime >= GameBalance.Default.escapeCheckInterval;
+        // Риса зека та бунт (випадкова подія) змінюють і шанс, і частоту перевірок.
+        bool checkNow = Time.time - lastEscapeCheckTime >= EscapeCheckInterval;
         float escape = checkNow && workshop != null && !TutorialManager.IsActive && !Boosts.NoEscapes
-            ? workshop.GetCurrentEscapeChance() : 0f;
+            ? EffectiveEscapeChance : 0f;
         if (checkNow) lastEscapeCheckTime = Time.time;
         if (Random.value < escape)
         {
@@ -325,7 +357,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             yield break;
         }
 
-        currentWoodCarried = woodCapacity;
+        currentWoodCarried = EffectiveCapacity;
         currentState = WorkerState.MovingToStorage;
     }
 
@@ -349,7 +381,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     /// <summary>Зек почав тікати (MetaUI показує кнопку «Лови!»).</summary>
     public static event System.Action<ZekWorker> EscapeStarted;
 
-    /// <summary>Зек утік: на його місце прийшов новачок. Другий параметр — рівень, який втрачено.</summary>
+    /// <summary>Зек утік: на його місце прийшов новачок. Другий параметр — рівень утікача (новачок має нижчий, zek.level).</summary>
     public static event System.Action<ZekWorker, int> EscapeCompleted;
 
     /// <summary>Гравець спіймав утікача.</summary>
@@ -372,14 +404,20 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     {
         if (!CanBeCaught) return;
         caught = true;
+        MetaProgress.Add(StatId.ZeksCaught);
         Caught?.Invoke(this);
     }
 
-    /// <summary>Повертає рівень зека, що втік (за перегляд реклами).</summary>
+    // Риса втікача — щоб повернути її разом із рівнем (за рекламу чи кристали)
+    private ZekTraitSO traitBeforeEscape;
+
+    /// <summary>Повертає рівень (і рису) зека, що втік (за перегляд реклами або кристали).</summary>
     public void RestoreLevel(int restoredLevel)
     {
         if (restoredLevel <= level) return;
         SetLevel(restoredLevel, ZekUpgradeUI.Database);
+        if (traitBeforeEscape != null) SetTrait(traitBeforeEscape);
+        traitBeforeEscape = null;
         Feedback.Purchase(transform);
         if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
@@ -440,13 +478,19 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             yield break;
         }
 
-        // Замість утікача приводять новачка: рівень скидається до першого
+        // Замість утікача приводять новачка: він трохи нижчого рівня (GameBalance → Escape Level Loss)
+        // і зі своєю рисою характеру. 0 у налаштуванні — новачок завжди 1-го рівня.
         int lostLevel = level;
+        int loss = GameBalance.Default.escapeLevelLoss;
+        int newcomerLevel = Mathf.Max(loss <= 0 ? 1 : level - loss, 1 + PrestigeShop.NewcomerLevelBonus);
+        newcomerLevel = Mathf.Min(newcomerLevel, level); // новачок не буває сильнішим за втікача
         transform.position = storageWalkPoint;
         if (levelLabel != null) levelLabel.color = labelColor;
         isEscaping = false;
         catchAllowed = false;
-        SetLevel(1, ZekUpgradeUI.Database);
+        SetLevel(newcomerLevel, ZekUpgradeUI.Database);
+        traitBeforeEscape = trait;
+        if (!TutorialManager.IsActive) SetTrait(ZekTraitSO.PickRandom());
         RefreshLevelLabel();
         if (SaveSystem.Instance != null) SaveSystem.Instance.MarkDirty();
         SetVisible(true);
@@ -495,7 +539,8 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
         if (storage != null)
         {
-            double earned = storage.ReceiveResources(currentWoodCarried);
+            double earned = storage.ReceiveResources(currentWoodCarried,
+                trait != null ? trait.incomeMultiplier : 1f, trait != null ? trait.xpMultiplier : 1f);
 
             // Монетка й сума над складом — дрова здано, гроші отримано
             if (currentWoodCarried > 0 && spriteRenderer != null)
@@ -508,7 +553,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
                 if (earned > 0)
                 {
-                    bool boosted = Boosts.GetMultiplier(BoostType.Income) > 1f;
+                    bool boosted = Boosts.GetMultiplier(BoostType.Income) > 1f || RandomEvents.IncomeMultiplier > 1f;
                     FloatingText.Spawn(coinPosition + new Vector3(0.45f, 0.15f, 0f), "+$" + NumberFormatter.Format(earned),
                         boosted ? new Color(1f, 0.8f, 0.25f) : new Color(0.6f, 1f, 0.45f),
                         spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder + 6);

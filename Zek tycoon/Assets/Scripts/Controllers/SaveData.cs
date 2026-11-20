@@ -6,6 +6,8 @@ public class ConveyorSaveData
 {
     public int conveyorIndex;
     public int zekLevel = 1;
+    /// <summary>Риса характеру зека (назва файлу ZekTraitSO). Порожньо в старих збереженнях — зек отримає випадкову.</summary>
+    public string traitId;
 }
 
 [Serializable]
@@ -50,6 +52,16 @@ public class BoostSave
     public long endTicks;
 }
 
+/// <summary>Видане завдання: мета та значення статистики на момент видачі (прогрес = зараз − baseline).</summary>
+[Serializable]
+public class QuestSave
+{
+    public string id;
+    public double baseline;
+    public double target;
+    public bool claimed;
+}
+
 [Serializable]
 public class SaveData
 {
@@ -74,8 +86,32 @@ public class SaveData
     public int prestigePoints;
     public double earnedSincePrestige;
 
+    /// <summary>Знаки престижу — валюта магазину престижу. Не скидаються престижем.</summary>
+    public int prestigeTokens;
+    /// <summary>Рівні покращень магазину престижу (id → рівень).</summary>
+    public List<StatEntry> prestigeUpgrades = new List<StatEntry>();
+    /// <summary>1 — гравці, що мали престиж до появи магазину, уже отримали знаки за свої очки.</summary>
+    public int prestigeShopVersion;
+
+    /// <summary>Куплені назавжди товари (без реклами, дохід x2, стартовий набір).</summary>
+    public List<string> ownedProducts = new List<string>();
+    /// <summary>Картка кристалів: до якого моменту діє (UTC ticks) і коли востаннє забрано кристали (yyyy-MM-dd).</summary>
+    public long gemCardEndTicks;
+    public string gemCardLastClaim;
+    /// <summary>Коли почалась обмежена пропозиція стартового набору (UTC ticks, 0 — ще ні).</summary>
+    public long starterOfferStartTicks;
+    public int starterPopupShows;
+
     public string lastDailyClaimDate;
     public int dailyStreak;
+
+    /// <summary>День (yyyy-MM-dd) і тиждень (понеділок, yyyy-MM-dd), на які видано завдання.</summary>
+    public string questDayKey;
+    public string questWeekKey;
+    public List<QuestSave> dailyQuests = new List<QuestSave>();
+    public List<QuestSave> weeklyQuests = new List<QuestSave>();
+    public bool dailyQuestBonusClaimed;
+    public bool weeklyQuestBonusClaimed;
 
     public List<string> ownedSkins = new List<string>();
     public string equippedSkin;

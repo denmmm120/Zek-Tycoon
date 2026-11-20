@@ -168,6 +168,33 @@ public static class ShopRewards
                 message = LocalizationManager.Get("toast_skin_unlocked",
                     skin != null ? LocalizationManager.Get(skin.nameKey) : product.skinId);
                 break;
+
+            case ShopProductKind.NoAds:
+            case ShopProductKind.PermanentIncome:
+                if (Monetization.Owns(product.id)) return null;
+                Monetization.MarkOwned(product.id);
+                message = LocalizationManager.Get(product.kind == ShopProductKind.NoAds ? "toast_noads_bought" : "toast_income_forever",
+                    product.incomeMultiplier.ToString("0.#"));
+                break;
+
+            case ShopProductKind.StarterPack:
+                if (Monetization.Owns(product.id)) return null;
+                Monetization.MarkOwned(product.id);
+                // Після перевстановлення повертається лише скін; кристали й монети вже були видані
+                if (!string.IsNullOrEmpty(product.skinId) && !Skins.IsOwned(product.skinId)) Skins.Unlock(product.skinId, !restored);
+                if (!restored)
+                {
+                    if (product.gems > 0) EconomyManager.Instance.AddGems(product.gems);
+                    if (product.coinsHours > 0 || product.minCoins > 0) EconomyManager.Instance.AddMoney(CoinsFor(product));
+                }
+                message = LocalizationManager.Get("toast_starter_bought");
+                break;
+
+            case ShopProductKind.GemCard:
+                Monetization.ActivateGemCard(product);
+                if (product.gems > 0) EconomyManager.Instance.AddGems(product.gems);
+                message = LocalizationManager.Get("toast_gemcard_bought", product.cardDailyGems, product.cardDays);
+                break;
         }
 
         if (!string.IsNullOrEmpty(transactionId))

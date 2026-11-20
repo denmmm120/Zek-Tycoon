@@ -28,6 +28,18 @@ MonoBehaviour:
   catchProgressDecay: 0.6
   escapeOfferCooldown: 0
   escapeReturnGemsPerLevel: 2
+  escapeLevelLoss: 2
+  zekTraits:
+  - {fileID: 11400000, guid: 16802cb1a10249dc927eb0d64efb31db, type: 2}
+  - {fileID: 11400000, guid: 46d2c795c5074fd3b36bddafe18aa020, type: 2}
+  - {fileID: 11400000, guid: 5368c0889ed44b5788e933c8fe0e7be6, type: 2}
+  - {fileID: 11400000, guid: 1d5f64364f61425385f61b3c43ac2451, type: 2}
+  - {fileID: 11400000, guid: f2039e43f6f04d88863af13274370c08, type: 2}
+  - {fileID: 11400000, guid: 7a2a90fb6ec04d6ab584dc72a4241637, type: 2}
+  - {fileID: 11400000, guid: 82f688d1492f40a8b022f3db51feeb34, type: 2}
+  - {fileID: 11400000, guid: a6966dbb26544388bd83c8d2583ca42f, type: 2}
+  - {fileID: 11400000, guid: 9b58e955f5224331b45f60dc0e45fb5a, type: 2}
+  traitRerollGems: 15
   maxPlayerLevel: 100
   levelBaseXp: 200
   levelXpGrowth: 1.28
@@ -46,9 +58,10 @@ MonoBehaviour:
   xpDailyClaim: 10
   prisons:
   - sceneName: Prison_1
+    resource: {fileID: 11400000, guid: 9333c7b416a2415eaeb68638d24845b1, type: 2}
     incomeMultiplier: 1
     costMultiplier: 1
-    baseEscapeChance: 0.2
+    baseEscapeChance: 0.15
     workshopCosts:
     - 500
     - 1000
@@ -56,9 +69,10 @@ MonoBehaviour:
     - 50000
     workshopLevels: 0100000003000000060000000a000000i
   - sceneName: Prison_2
-    incomeMultiplier: 5
+    resource: {fileID: 11400000, guid: 53430deb4455442fbf6081966bbc86c9, type: 2}
+    incomeMultiplier: 50
     costMultiplier: 100
-    baseEscapeChance: 0.2
+    baseEscapeChance: 0.15
     workshopCosts:
     - 500
     - 1000
@@ -66,9 +80,10 @@ MonoBehaviour:
     - 50000
     workshopLevels: 0d000000100000001300000016000000i
   - sceneName: Prison_3
-    incomeMultiplier: 2
-    costMultiplier: 100
-    baseEscapeChance: 0.2
+    resource: {fileID: 11400000, guid: 708fb178390e48f0b63341c008e4f901, type: 2}
+    incomeMultiplier: 2500
+    costMultiplier: 10000
+    baseEscapeChance: 0.15
     workshopCosts:
     - 500
     - 1000
@@ -76,9 +91,10 @@ MonoBehaviour:
     - 50000
     workshopLevels: 190000001c0000002000000024000000i
   - sceneName: Prison_4
-    incomeMultiplier: 10
-    costMultiplier: 500
-    baseEscapeChance: 0.2
+    resource: {fileID: 11400000, guid: 568733afa161457d8c73b83341720c23, type: 2}
+    incomeMultiplier: 125000
+    costMultiplier: 1000000
+    baseEscapeChance: 0.15
     workshopCosts:
     - 500
     - 1000
@@ -92,6 +108,56 @@ MonoBehaviour:
   prestigeBaseEarnings: 1000000
   prestigeExponent: 0.5
   prestigeBonusPerPoint: 0.1
+  prestigeTokensPerPoint: 1
+  prestigeUpgrades:
+  - id: income
+    type: 0
+    maxLevel: 10
+    baseCost: 1
+    costGrowth: 1.45
+    valuePerLevel: 0.1
+  - id: zek_speed
+    type: 5
+    maxLevel: 10
+    baseCost: 1
+    costGrowth: 1.45
+    valuePerLevel: 0.05
+  - id: offline_hours
+    type: 1
+    maxLevel: 6
+    baseCost: 2
+    costGrowth: 1.6
+    valuePerLevel: 1
+  - id: offline_rate
+    type: 2
+    maxLevel: 5
+    baseCost: 2
+    costGrowth: 1.6
+    valuePerLevel: 0.1
+  - id: start_money
+    type: 3
+    maxLevel: 10
+    baseCost: 1
+    costGrowth: 1.4
+    valuePerLevel: 2500
+  - id: escape
+    type: 4
+    maxLevel: 5
+    baseCost: 2
+    costGrowth: 1.7
+    valuePerLevel: 0.08
+  - id: newcomer
+    type: 6
+    maxLevel: 3
+    baseCost: 5
+    costGrowth: 2.5
+    valuePerLevel: 1
+  - id: catch
+    type: 7
+    maxLevel: 4
+    baseCost: 1
+    costGrowth: 1.8
+    valuePerLevel: 1
   dailyGems: 02000000030000000500000005000000080000000a00000014000000i
   boosts:
   - id: income_x2
@@ -231,6 +297,220 @@ MonoBehaviour:
     stat: 12
     target: 5
     gems: 40
+  - id: catch_10
+    stat: 16
+    target: 10
+    gems: 5
+  - id: catch_100
+    stat: 16
+    target: 100
+    gems: 25
+  - id: deliver_10k
+    stat: 17
+    target: 10000
+    gems: 10
+  - id: deliver_1m
+    stat: 17
+    target: 1000000
+    gems: 40
+  - id: events_10
+    stat: 18
+    target: 10
+    gems: 15
+  - id: events_50
+    stat: 18
+    target: 50
+    gems: 40
+  - id: quests_20
+    stat: 19
+    target: 20
+    gems: 20
+  dailyQuests:
+  - id: d_catch
+    stat: 16
+    target: 2
+    targetPerPlayerLevel: 0.1
+    incomeSeconds: 0
+    gems: 3
+    xp: 20
+    weight: 1.2
+    minPlayerLevel: 2
+  - id: d_zek_up
+    stat: 2
+    target: 3
+    targetPerPlayerLevel: 0.1
+    incomeSeconds: 0
+    gems: 3
+    xp: 20
+    weight: 1
+    minPlayerLevel: 1
+  - id: d_deliver
+    stat: 17
+    target: 150
+    targetPerPlayerLevel: 40
+    incomeSeconds: 0
+    gems: 3
+    xp: 25
+    weight: 1.2
+    minPlayerLevel: 1
+  - id: d_earn
+    stat: 6
+    target: 2000
+    targetPerPlayerLevel: 0
+    incomeSeconds: 900
+    gems: 4
+    xp: 25
+    weight: 1.2
+    minPlayerLevel: 1
+  - id: d_play
+    stat: 13
+    target: 600
+    targetPerPlayerLevel: 0
+    incomeSeconds: 0
+    gems: 3
+    xp: 20
+    weight: 0.8
+    minPlayerLevel: 1
+  - id: d_boost
+    stat: 11
+    target: 1
+    targetPerPlayerLevel: 0
+    incomeSeconds: 0
+    gems: 2
+    xp: 15
+    weight: 0.6
+    minPlayerLevel: 1
+  - id: d_event
+    stat: 18
+    target: 1
+    targetPerPlayerLevel: 0
+    incomeSeconds: 0
+    gems: 4
+    xp: 25
+    weight: 1
+    minPlayerLevel: 2
+  weeklyQuests:
+  - id: w_catch
+    stat: 16
+    target: 20
+    targetPerPlayerLevel: 0.5
+    incomeSeconds: 0
+    gems: 15
+    xp: 120
+    weight: 1
+    minPlayerLevel: 2
+  - id: w_zek_up
+    stat: 2
+    target: 25
+    targetPerPlayerLevel: 0.5
+    incomeSeconds: 0
+    gems: 15
+    xp: 120
+    weight: 1
+    minPlayerLevel: 1
+  - id: w_deliver
+    stat: 17
+    target: 3000
+    targetPerPlayerLevel: 600
+    incomeSeconds: 0
+    gems: 20
+    xp: 150
+    weight: 1
+    minPlayerLevel: 1
+  - id: w_earn
+    stat: 6
+    target: 50000
+    targetPerPlayerLevel: 0
+    incomeSeconds: 14400
+    gems: 20
+    xp: 150
+    weight: 1
+    minPlayerLevel: 1
+  - id: w_events
+    stat: 18
+    target: 6
+    targetPerPlayerLevel: 0
+    incomeSeconds: 0
+    gems: 20
+    xp: 150
+    weight: 1
+    minPlayerLevel: 2
+  - id: w_quests
+    stat: 19
+    target: 10
+    targetPerPlayerLevel: 0
+    incomeSeconds: 0
+    gems: 25
+    xp: 200
+    weight: 1
+    minPlayerLevel: 1
+  - id: w_play
+    stat: 13
+    target: 7200
+    targetPerPlayerLevel: 0
+    incomeSeconds: 0
+    gems: 15
+    xp: 120
+    weight: 0.7
+    minPlayerLevel: 1
+  dailyQuestCount: 3
+  weeklyQuestCount: 3
+  dailyAllBonusGems: 5
+  weeklyAllBonusGems: 25
+  randomEvents:
+  - id: inspection
+    type: 0
+    weight: 1
+    durationSeconds: 90
+    multiplier: 1
+    tapsRequired: 0
+    rewardGems: 3
+    rewardIncomeSeconds: 60
+    rewardMinMoney: 500
+    minPlayerLevel: 2
+  - id: contraband
+    type: 1
+    weight: 1.2
+    durationSeconds: 12
+    multiplier: 1
+    tapsRequired: 0
+    rewardGems: 2
+    rewardIncomeSeconds: 30
+    rewardMinMoney: 300
+    minPlayerLevel: 2
+  - id: riot
+    type: 2
+    weight: 0.8
+    durationSeconds: 40
+    multiplier: 2.5
+    tapsRequired: 18
+    rewardGems: 3
+    rewardIncomeSeconds: 45
+    rewardMinMoney: 300
+    minPlayerLevel: 3
+  - id: rush_order
+    type: 3
+    weight: 1
+    durationSeconds: 60
+    multiplier: 2
+    tapsRequired: 0
+    rewardGems: 1
+    rewardIncomeSeconds: 0
+    rewardMinMoney: 0
+    minPlayerLevel: 2
+  - id: tunnel
+    type: 4
+    weight: 0.8
+    durationSeconds: 30
+    multiplier: 1
+    tapsRequired: 0
+    rewardGems: 2
+    rewardIncomeSeconds: 20
+    rewardMinMoney: 200
+    minPlayerLevel: 3
+  eventMinInterval: 180
+  eventMaxInterval: 360
+  eventMinPlayerLevel: 2
   starterGuards:
   - {fileID: 11400000, guid: 3ea5ee505fc6b504cb8f1c889f12d042, type: 2}
   - {fileID: 11400000, guid: e4025439e513e3341afe9ee6d3107f49, type: 2}
