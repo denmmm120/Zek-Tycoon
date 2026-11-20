@@ -249,7 +249,13 @@ public class WorkshopManager : MonoBehaviour
 
         if (leftArrowButton != null) leftArrowButton.interactable = currentIndex > 0;
         if (rightArrowButton != null) rightArrowButton.interactable = currentIndex < workshops.Length - 1;
-        if (workshopTitleText != null) workshopTitleText.text = LocalizationManager.Get("ui_workshop_index", currentIndex + 1, workshops.Length);
+        if (workshopTitleText != null)
+        {
+            // Другий рядок — що тут добувають (лісоповал, каменоломня...)
+            PrisonResourceSO resource = PrisonResources.Current;
+            workshopTitleText.text = LocalizationManager.Get("ui_workshop_index", currentIndex + 1, workshops.Length) +
+                "\n<size=60%><color=#" + ColorUtility.ToHtmlStringRGB(resource.textColor) + ">" + resource.SiteName + "</color></size>";
+        }
 
         Workshop currentWorkshop = workshops[currentIndex];
         if (currentWorkshop == null || globalBuyPanel == null) return;
@@ -386,7 +392,10 @@ public class WorkshopManager : MonoBehaviour
                 {
                     if (cData.conveyorIndex < 0 || cData.conveyorIndex >= workshop.conveyors.Count) continue;
                     ZekWorker worker = workshop.conveyors[cData.conveyorIndex].worker;
-                    if (worker != null) worker.SetLevel(cData.zekLevel, zekDatabase);
+                    if (worker == null) continue;
+                    worker.SetLevel(cData.zekLevel, zekDatabase);
+                    ZekTraitSO trait = GameBalance.Default.FindTrait(cData.traitId);
+                    if (trait != null) worker.SetTrait(trait);
                 }
             }
 
@@ -438,6 +447,14 @@ public class WorkshopManager : MonoBehaviour
     public static double FactorOf(Workshop target) =>
         Instance != null ? Instance.GetWorkshopCostFactor(target) : 1.0;
 
+    /// <summary>
+    /// У скільки разів цех приносить більше за найдешевший (factor ^ workshopIncomeExponent).
+    /// За цим самим множником ростуть ціни конвеєрів і покращень у цеху — тож покращення в будь-якому цеху
+    /// окуповуються однаково, а дорожчим цех робить лише його власна ціна.
+    /// </summary>
+    public static double IncomeFactorOf(Workshop target) =>
+        Math.Pow(FactorOf(target), Math.Max(0.0, GameBalance.Default.workshopIncomeExponent));
+
     public double GetWorkshopCostFactor(Workshop target)
     {
         if (target == null || !HasWorkshops) return 1;
@@ -485,7 +502,12 @@ public class WorkshopManager : MonoBehaviour
             {
                 Conveyor conveyor = workshop.conveyors[c];
                 if (conveyor == null || conveyor.worker == null) continue;
-                wData.conveyors.Add(new ConveyorSaveData { conveyorIndex = c, zekLevel = conveyor.worker.level });
+                wData.conveyors.Add(new ConveyorSaveData
+                {
+                    conveyorIndex = c,
+                    zekLevel = conveyor.worker.level,
+                    traitId = conveyor.worker.trait != null ? conveyor.worker.trait.name : string.Empty
+                });
             }
 
             prison.workshops.Add(wData);

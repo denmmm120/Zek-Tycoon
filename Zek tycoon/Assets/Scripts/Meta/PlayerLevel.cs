@@ -84,16 +84,16 @@ public static class PlayerLevel
         if (perUnit > 0) AddXp(perUnit * amount);
     }
 
-    public static void OnWoodDelivered(int wood, Workshop workshop)
+    public static void OnWoodDelivered(int wood, Workshop workshop, float xpMultiplier = 1f)
     {
-        if (wood <= 0) return;
+        if (wood <= 0 || xpMultiplier <= 0f) return;
         GameBalance balance = GameBalance.Default;
         int workshopIndex = workshop != null ? workshop.Index : 0;
         // Раніше досвід множився на номер цеху × номер в'язниці — на пізніх етапах рівні летіли надто швидко
         double bonus = (1.0 + workshopIndex * Math.Max(0f, balance.xpWoodWorkshopBonus))
                      * (1.0 + (PrisonNumber() - 1) * Math.Max(0f, balance.xpWoodPrisonBonus));
         // Досвід за дерево може бути дробовим — копимо залишок, щоб 0.6 за дерево не округлювалось до 1
-        woodXpRemainder += (double)wood * balance.xpPerWood * bonus;
+        woodXpRemainder += (double)wood * balance.xpPerWood * bonus * xpMultiplier;
         double whole = Math.Floor(woodXpRemainder);
         if (whole < 1) return;
         woodXpRemainder -= whole;

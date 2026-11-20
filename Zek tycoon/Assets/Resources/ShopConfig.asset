@@ -93,6 +93,58 @@ MonoBehaviour:
     skinId: guard_spec
     fallbackPrice: $1.99
     badgeKey:
+  - id: starter_pack
+    kind: 4
+    gems: 300
+    coinsHours: 4
+    minCoins: 20000
+    skinId: neon
+    fallbackPrice: $2.99
+    badgeKey: 
+    incomeMultiplier: 1
+    cardDays: 0
+    cardDailyGems: 0
+    offerHours: 48
+    oldPrice: $9.99
+  - id: no_ads
+    kind: 3
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: 
+    fallbackPrice: $3.99
+    badgeKey: 
+    incomeMultiplier: 1
+    cardDays: 0
+    cardDailyGems: 0
+    offerHours: 0
+    oldPrice: 
+  - id: income_x2_forever
+    kind: 5
+    gems: 0
+    coinsHours: 0
+    minCoins: 0
+    skinId: 
+    fallbackPrice: $6.99
+    badgeKey: shop_badge_best
+    incomeMultiplier: 2
+    cardDays: 0
+    cardDailyGems: 0
+    offerHours: 0
+    oldPrice: 
+  - id: gem_card
+    kind: 6
+    gems: 100
+    coinsHours: 0
+    minCoins: 0
+    skinId: 
+    fallbackPrice: $4.99
+    badgeKey: shop_badge_popular
+    incomeMultiplier: 1
+    cardDays: 30
+    cardDailyGems: 20
+    offerHours: 0
+    oldPrice: 
   skins:
   - id: gold
     nameKey: skin_gold

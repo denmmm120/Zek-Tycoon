@@ -20,15 +20,113 @@ public enum StatId
     CardsBought,
     PlaySeconds,
     MaxIncomePerSecond,
-    Experience
+    Experience,
+    // Нові статистики дописуються лише в кінець: досягнення й завдання зберігають номер статистики
+    ZeksCaught,
+    ResourcesDelivered,
+    EventsCompleted,
+    QuestsCompleted
 }
 
 public enum BoostType { Income, ZekSpeed, NoEscapes }
+
+public enum QuestPeriod { Daily, Weekly }
+
+/// <summary>Що дає покращення з магазину престижу (за кожен рівень — Value Per Level).</summary>
+public enum PrestigeUpgradeType
+{
+    /// <summary>Дохід: +частка (0.1 = +10%).</summary>
+    Income,
+    /// <summary>Офлайн-дохід: +години до ліміту.</summary>
+    OfflineHours,
+    /// <summary>Офлайн-дохід: +частка до множника (0.1 = +10 відсоткових пунктів).</summary>
+    OfflineRate,
+    /// <summary>Стартові гроші після престижу.</summary>
+    StartMoney,
+    /// <summary>Шанс утечі: −частка (0.08 = −8%).</summary>
+    EscapeReduction,
+    /// <summary>Швидкість роботи зеків: +частка.</summary>
+    ZekSpeed,
+    /// <summary>Нові зеки приходять на стільки рівнів вище.</summary>
+    NewcomerLevel,
+    /// <summary>«Лови!»: на стільки натискань менше.</summary>
+    CatchTaps
+}
+
+/// <summary>Постійне покращення з магазину престижу. Ключі тексту: pshop_{id}, pshop_{id}_desc.</summary>
+[Serializable]
+public class PrestigeUpgradeDef
+{
+    public string id;
+    public PrestigeUpgradeType type;
+    [Min(1)] public int maxLevel = 5;
+    [Tooltip("Ціна першого рівня в знаках престижу")]
+    [Min(1)] public int baseCost = 1;
+    [Tooltip("У скільки разів дорожчає кожен наступний рівень")]
+    [Min(1f)] public float costGrowth = 1.5f;
+    public float valuePerLevel = 0.1f;
+}
+
+/// <summary>Щоденне або тижневе завдання: зробити щось певну кількість разів за період.</summary>
+[Serializable]
+public class QuestDef
+{
+    public string id;
+    public StatId stat;
+    [Tooltip("Скільки разів треба зробити (найменша мета)")]
+    public double target = 1;
+    [Tooltip("Надбавка до мети за кожен рівень гравця — щоб завдання не ставали надто легкими")]
+    public double targetPerPlayerLevel = 0;
+    [Tooltip("Лише для заробітку грошей: мета = дохід за секунду × стільки секунд (але не менше Target)")]
+    public float incomeSeconds = 0;
+    public int gems = 3;
+    public int xp = 20;
+    [Min(0f)] public float weight = 1f;
+    public int minPlayerLevel = 1;
+}
+
+public enum RandomEventType
+{
+    /// <summary>Перевірка: якщо за час події ніхто не втече — нагорода.</summary>
+    Inspection,
+    /// <summary>Контрабанда: на екрані з'являється пакунок, який треба встигнути забрати.</summary>
+    Contraband,
+    /// <summary>Бунт: зеки тікають частіше, поки гравець його не придушить.</summary>
+    Riot,
+    /// <summary>Термінове замовлення: дохід помножено на якийсь час.</summary>
+    RushOrder,
+    /// <summary>Підкоп: один із зеків тікає просто зараз — його можна спіймати.</summary>
+    Tunnel
+}
+
+/// <summary>Випадкова подія у в'язниці. Ключі тексту: event_{id}_title, event_{id}_desc.</summary>
+[Serializable]
+public class RandomEventDef
+{
+    public string id;
+    public RandomEventType type;
+    [Min(0f)] public float weight = 1f;
+    [Tooltip("Скільки секунд триває подія")]
+    public float durationSeconds = 60f;
+    [Tooltip("Множник: дохід (RushOrder) або шанс втечі (Riot)")]
+    public float multiplier = 2f;
+    [Tooltip("Скільки разів треба натиснути, щоб придушити бунт")]
+    public int tapsRequired = 15;
+    public int rewardGems = 0;
+    [Tooltip("Гроші в нагороду = дохід за секунду × стільки секунд")]
+    public float rewardIncomeSeconds = 0f;
+    [Tooltip("Найменша нагорода грошима (на початку гри дохід ще малий)")]
+    public double rewardMinMoney = 0;
+    public int minPlayerLevel = 1;
+}
 
 [Serializable]
 public class PrisonBalance
 {
     public string sceneName;
+    [Tooltip("Що добувають зеки в цій в'язниці (назва, кольори, необов'язкові спрайти)")]
+    public PrisonResourceSO resource;
+    [Tooltip("Дохід в'язниці. Щоб нова в'язниця не була кроком назад, тримайте співвідношення ціни/дохід помірним (2–8)")]
     public float incomeMultiplier = 1f;
     public float costMultiplier = 1f;
     [Range(0f, 1f)] public float baseEscapeChance = 0.2f;
@@ -99,6 +197,14 @@ public class GameBalance : ScriptableObject
     public float escapeOfferCooldown = 0f;
     [Tooltip("Ціна повернення втікача в кристалах за кожен втрачений рівень")]
     public int escapeReturnGemsPerLevel = 2;
+    [Tooltip("Скільки рівнів втрачає зек після втечі (на його місце приходить новачок трохи нижчого рівня). 0 — скидання до 1-го рівня")]
+    [Min(0)] public int escapeLevelLoss = 2;
+
+    [Header("Zek Traits")]
+    [Tooltip("Риси характеру зеків. Кожен новий зек отримує випадкову рису за її вагою")]
+    public ZekTraitSO[] zekTraits = Array.Empty<ZekTraitSO>();
+    [Tooltip("Ціна зміни риси зека в кристалах")]
+    public int traitRerollGems = 15;
 
     [Header("Player Levels")]
     public int maxPlayerLevel = 100;
@@ -136,6 +242,9 @@ public class GameBalance : ScriptableObject
     public double prestigeBaseEarnings = 1000000;
     public double prestigeExponent = 0.5;
     public float prestigeBonusPerPoint = 0.1f;
+    [Tooltip("Скільки знаків престижу (валюта магазину престижу) дає кожне очко престижу")]
+    public float prestigeTokensPerPoint = 1f;
+    public PrestigeUpgradeDef[] prestigeUpgrades = Array.Empty<PrestigeUpgradeDef>();
 
     [Header("Daily Reward (gems per day of the streak)")]
     public int[] dailyGems = { 2, 3, 5, 5, 8, 10, 20 };
@@ -145,6 +254,25 @@ public class GameBalance : ScriptableObject
 
     [Header("Achievements")]
     public AchievementDef[] achievements = Array.Empty<AchievementDef>();
+
+    [Header("Quests")]
+    public QuestDef[] dailyQuests = Array.Empty<QuestDef>();
+    public QuestDef[] weeklyQuests = Array.Empty<QuestDef>();
+    [Min(1)] public int dailyQuestCount = 3;
+    [Min(1)] public int weeklyQuestCount = 3;
+    [Tooltip("Додаткові кристали, коли виконано всі щоденні завдання")]
+    public int dailyAllBonusGems = 5;
+    [Tooltip("Додаткові кристали, коли виконано всі тижневі завдання")]
+    public int weeklyAllBonusGems = 25;
+
+    [Header("Random Events")]
+    public RandomEventDef[] randomEvents = Array.Empty<RandomEventDef>();
+    [Tooltip("Найменша пауза між подіями (секунд)")]
+    public float eventMinInterval = 180f;
+    [Tooltip("Найбільша пауза між подіями (секунд)")]
+    public float eventMaxInterval = 360f;
+    [Tooltip("З якого рівня гравця починаються події")]
+    public int eventMinPlayerLevel = 2;
 
     [Header("Guards (cards)")]
     public GuardDataSO[] starterGuards = Array.Empty<GuardDataSO>();
@@ -189,6 +317,13 @@ public class GameBalance : ScriptableObject
         if (boosts != null)
             foreach (var boost in boosts)
                 if (boost != null && boost.id == id) return boost;
+        return null;
+    }
+
+    public ZekTraitSO FindTrait(string assetName)
+    {
+        if (string.IsNullOrEmpty(assetName) || zekTraits == null) return null;
+        foreach (var trait in zekTraits) if (trait != null && trait.name == assetName) return trait;
         return null;
     }
 

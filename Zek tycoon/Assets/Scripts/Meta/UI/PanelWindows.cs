@@ -131,8 +131,12 @@ public class ZekUpgradeWindow : MetaWindow
     private TextMeshProUGUI name;
     private TextMeshProUGUI level;
     private TextMeshProUGUI info;
+    private TextMeshProUGUI traitInfo;
+    private Image traitFrame;
     private Button upgrade;
     private TextMeshProUGUI upgradePrice;
+    private Button reroll;
+    private float rerollConfirmUntil;
 
     public ZekUpgradeWindow(ZekWorker zek)
     {
@@ -163,11 +167,58 @@ public class ZekUpgradeWindow : MetaWindow
         info = UIFactory.Label(infoBox.transform, string.Empty, 36f, UIFactory.Text, TextAlignmentOptions.MidlineLeft);
         UIFactory.Stretch(info.rectTransform, Vector2.zero, Vector2.one, new Vector2(28f, 14f), new Vector2(-28f, -14f));
 
+        // Риса характеру: назва кольором рідкості, опис і бонуси
+        if (GameBalance.Default.zekTraits != null && GameBalance.Default.zekTraits.Length > 0)
+        {
+            traitFrame = UIFactory.Box(content, UIFactory.Gray, "Trait");
+            UIFactory.Size(traitFrame, -1, 220f);
+            Image inner = UIFactory.Box(traitFrame.transform, UIFactory.PanelLight, "Inner");
+            UIFactory.Stretch(inner.rectTransform, Vector2.zero, Vector2.one, new Vector2(6f, 6f), new Vector2(-6f, -6f));
+            traitInfo = UIFactory.Label(inner.transform, string.Empty, 32f, UIFactory.Text, TextAlignmentOptions.MidlineLeft);
+            UIFactory.Stretch(traitInfo.rectTransform, Vector2.zero, Vector2.one, new Vector2(24f, 10f), new Vector2(-24f, -10f));
+        }
+
         upgrade = UIFactory.PriceButton(content, UIFactory.CoinIcon, string.Empty, UIFactory.Green, OnUpgrade, 40f);
         UIFactory.Size(upgrade, -1, 130f);
         upgradePrice = upgrade.GetComponentInChildren<TextMeshProUGUI>();
         AffordableTint.Attach(upgrade, () => !ZekUpgradeUI.CanUpgrade(zek) ||
             (EconomyManager.Instance != null && EconomyManager.Instance.money >= ZekUpgradeUI.GetUpgradeCost(zek)));
+
+        if (traitInfo != null && !TutorialManager.IsActive)
+        {
+            int cost = GameBalance.Default.traitRerollGems;
+            reroll = UIFactory.PriceButton(content, UIFactory.GemIcon, string.Empty, UIFactory.Blue, OnReroll, 32f);
+            UIFactory.Size(reroll, -1, 110f);
+            AffordableTint.Attach(reroll, AffordableTint.Gems(() => cost));
+        }
+    }
+
+    // Нова випадкова риса за кристали (з підтвердженням другим натисканням)
+    private void OnReroll()
+    {
+        if (zek == null) return;
+        if (Time.unscaledTime > rerollConfirmUntil)
+        {
+            rerollConfirmUntil = Time.unscaledTime + 3f;
+            Feedback.Tap(reroll.transform);
+            Refresh();
+            return;
+        }
+
+        rerollConfirmUntil = 0f;
+        if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendGems(GameBalance.Default.traitRerollGems))
+        {
+            MetaUI.Toast(L("toast_no_gems"));
+            return;
+        }
+
+        ZekTraitSO next = ZekTraitSO.PickRandom(zek.trait);
+        zek.SetTrait(next);
+        Feedback.Purchase(traitFrame != null ? traitFrame.transform : null);
+        GameAnalytics.Event("zek_trait_rerolled", ("trait", next != null ? next.name : string.Empty));
+        if (next != null) MetaUI.Toast(L("toast_trait_new", next.DisplayName));
+        if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
+        Refresh();
     }
 
     private void OnUpgrade()
@@ -195,9 +246,31 @@ public class ZekUpgradeWindow : MetaWindow
         if (database == null || database.MaxLevel == 0) return;
 
         var stats = database.levels[Mathf.Clamp(zek.level - 1, 0, database.MaxLevel - 1)];
-        name.text = stats.levelName;
+        ZekTraitSO trait = zek.trait;
+        name.text = trait != null ? trait.DisplayName : stats.levelName;
+        name.color = trait != null ? UIFactory.RarityColor(trait.rarity) : UIFactory.Text;
         level.text = L("zek_level", zek.level) + " / " + database.MaxLevel;
-        info.text = L("zek_info", stats.moveSpeed, stats.woodCapacity, stats.chopDuration);
+        info.text = L("zek_info", stats.moveSpeed, zek.EffectiveCapacity, stats.chopDuration, PrisonResources.Current.ColoredName);
+
+        if (traitInfo != null)
+        {
+            if (traitFrame != null) traitFrame.color = trait != null ? UIFactory.RarityColor(trait.rarity) : UIFactory.Gray;
+            string rarity = trait != null ? L("rarity_" + trait.rarity) : string.Empty;
+            string description = trait != null ? trait.Description : string.Empty;
+            traitInfo.text = trait == null ? L("trait_fx_none")
+                : "<b>" + L("trait_label") + ":</b> " + trait.DisplayName + "  <size=75%>(" + rarity + ")</size>\n" +
+                  (string.IsNullOrEmpty(description) ? string.Empty : "<size=85%><color=#C8B89E>" + description + "</color></size>\n") +
+                  "<size=85%>" + trait.EffectSummary() + "</size>";
+        }
+
+        if (reroll != null)
+        {
+            bool confirming = Time.unscaledTime <= rerollConfirmUntil;
+            TextMeshProUGUI rerollLabel = reroll.GetComponentInChildren<TextMeshProUGUI>();
+            if (rerollLabel != null)
+                rerollLabel.text = confirming ? L("trait_reroll_confirm", GameBalance.Default.traitRerollGems)
+                                              : L("trait_reroll", GameBalance.Default.traitRerollGems);
+        }
 
         bool canUpgrade = ZekUpgradeUI.CanUpgrade(zek);
         upgrade.interactable = canUpgrade;
@@ -244,12 +317,14 @@ public class EscapeOfferWindow : MetaWindow
 {
     private readonly ZekWorker zek;
     private readonly int lostLevel;
+    private readonly int newcomerLevel;
     private Button adButton;
 
     public EscapeOfferWindow(ZekWorker zek, int lostLevel)
     {
         this.zek = zek;
         this.lostLevel = lostLevel;
+        newcomerLevel = zek != null ? zek.level : 1;
     }
 
     public override string TitleKey => "title_escape";
@@ -257,7 +332,8 @@ public class EscapeOfferWindow : MetaWindow
     // Щоб не закрити пропозицію випадковим дотиком — лише хрестиком або кнопкою «Ні»
     public override bool CloseOnOutsideTap => false;
 
-    private int GemCost => Mathf.Max(1, GameBalance.Default.escapeReturnGemsPerLevel * lostLevel);
+    // Платимо лише за втрачені рівні (новачок приходить не з нуля)
+    private int GemCost => Mathf.Max(1, GameBalance.Default.escapeReturnGemsPerLevel * Mathf.Max(1, lostLevel - newcomerLevel));
 
     public override void Build(RectTransform content)
     {
@@ -269,14 +345,14 @@ public class EscapeOfferWindow : MetaWindow
         UIFactory.HeaderCard(content, icon, ZekSkins.Tint, UIFactory.Red, 240f, out RectTransform info);
         TextMeshProUGUI title = UIFactory.Label(info, L("escape_title"), 44f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
         UIFactory.Size(title, -1, 64f);
-        TextMeshProUGUI lost = UIFactory.Label(info, L("escape_lost_level", lostLevel), 32f, UIFactory.Gold, TextAlignmentOptions.MidlineLeft);
+        TextMeshProUGUI lost = UIFactory.Label(info, L("escape_lost_level", lostLevel, newcomerLevel), 32f, UIFactory.Gold, TextAlignmentOptions.MidlineLeft);
         UIFactory.Size(lost, -1, 90f);
 
         Paragraph(content, L("escape_offer"), 32f, UIFactory.Text);
 
         if (BuildFlavor.AdsEnabled)
         {
-            adButton = UIFactory.Button(content, L("escape_return_ad"), UIFactory.Green, OnWatchAd, 38f);
+            adButton = UIFactory.Button(content, Monetization.AdLabel("escape_return_ad"), UIFactory.Green, OnWatchAd, 38f);
             UIFactory.Size(adButton, -1, 130f);
         }
 
@@ -511,7 +587,7 @@ public class OfflineEarningsWindow : MetaWindow
 
         if (BuildFlavor.AdsEnabled)
         {
-            ad = UIFactory.Button(doubles, L("offline_double_ad"), UIFactory.Blue, () => manager.DoubleWithAd(), 30f);
+            ad = UIFactory.Button(doubles, Monetization.AdLabel("offline_double_ad"), UIFactory.Blue, () => manager.DoubleWithAd(), 30f);
             UIFactory.Size(ad, -1, -1, 1f);
         }
 

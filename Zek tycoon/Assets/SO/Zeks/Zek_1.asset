@@ -16,30 +16,60 @@ MonoBehaviour:
   - levelName: Level 1
     upgradeCost: 0
     moveSpeed: 2.5
-    woodCapacity: 1
+    woodCapacity: 2
     chopDuration: 2
     icon: {fileID: 0}
-  - levelName: Leves 2
+  - levelName: Level 2
     upgradeCost: 50
     moveSpeed: 3
     woodCapacity: 3
     chopDuration: 1.8
     icon: {fileID: 0}
-  - levelName: Leves 3
+  - levelName: Level 3
     upgradeCost: 200
-    moveSpeed: 4
+    moveSpeed: 3.5
     woodCapacity: 5
-    chopDuration: 1.5
+    chopDuration: 1.6
     icon: {fileID: 0}
-  - levelName: Leves 4
+  - levelName: Level 4
     upgradeCost: 500
-    moveSpeed: 6
-    woodCapacity: 10
-    chopDuration: 1.4
+    moveSpeed: 4.5
+    woodCapacity: 8
+    chopDuration: 1.45
     icon: {fileID: 0}
-  - levelName: Leves 5
-    upgradeCost: 1000
-    moveSpeed: 9
-    woodCapacity: 15
+  - levelName: Level 5
+    upgradeCost: 1200
+    moveSpeed: 5.5
+    woodCapacity: 12
+    chopDuration: 1.3
+    icon: {fileID: 0}
+  - levelName: Level 6
+    upgradeCost: 3000
+    moveSpeed: 6.5
+    woodCapacity: 17
     chopDuration: 1.2
+    icon: {fileID: 0}
+  - levelName: Level 7
+    upgradeCost: 7500
+    moveSpeed: 7.5
+    woodCapacity: 24
+    chopDuration: 1.1
+    icon: {fileID: 0}
+  - levelName: Level 8
+    upgradeCost: 18000
+    moveSpeed: 8.5
+    woodCapacity: 33
+    chopDuration: 1
+    icon: {fileID: 0}
+  - levelName: Level 9
+    upgradeCost: 45000
+    moveSpeed: 9.5
+    woodCapacity: 45
+    chopDuration: 0.9
+    icon: {fileID: 0}
+  - levelName: Level 10
+    upgradeCost: 110000
+    moveSpeed: 10.5
+    woodCapacity: 60
+    chopDuration: 0.8
     icon: {fileID: 0}

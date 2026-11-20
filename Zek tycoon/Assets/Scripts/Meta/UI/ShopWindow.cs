@@ -19,6 +19,7 @@ public class ShopWindow : MetaWindow
         coinLabels.Clear();
 
         ShopConfig config = ShopConfig.Default;
+        BuildOffers(content, config);
 
         Section(content, L("shop_section_gems"), UIFactory.Blue);
         foreach (ShopProduct product in config.products)
@@ -48,6 +49,104 @@ public class ShopWindow : MetaWindow
 
         Button restore = UIFactory.Button(content, L("shop_restore"), UIFactory.Gray, Store.RestorePurchases, 30f);
         UIFactory.Size(restore, -1, 100f);
+    }
+
+    // ---------- Спецпропозиції ----------
+
+    private static readonly Color OfferColor = new Color(0.95f, 0.45f, 0.2f);
+    private TextMeshProUGUI starterTimer;
+    private TextMeshProUGUI gemCardStatus;
+
+    private void BuildOffers(RectTransform content, ShopConfig config)
+    {
+        starterTimer = null;
+        gemCardStatus = null;
+
+        var offers = new List<ShopProduct>();
+        foreach (ShopProduct product in config.products)
+        {
+            if (product == null || string.IsNullOrEmpty(product.id)) continue;
+            if (product.kind == ShopProductKind.StarterPack && !Monetization.StarterOfferAvailable) continue;
+            if (product.kind == ShopProductKind.StarterPack || product.kind == ShopProductKind.NoAds ||
+                product.kind == ShopProductKind.PermanentIncome || product.kind == ShopProductKind.GemCard)
+                offers.Add(product);
+        }
+        if (offers.Count == 0) return;
+
+        Section(content, L("shop_section_offers"), OfferColor);
+        foreach (ShopProduct product in offers) AddOfferRow(content, product);
+    }
+
+    private void AddOfferRow(RectTransform content, ShopProduct product)
+    {
+        bool starter = product.kind == ShopProductKind.StarterPack;
+        Image frame = UIFactory.Box(content, starter ? UIFactory.Gold : OfferColor, "Offer_" + product.id);
+        UIFactory.Size(frame, -1, starter ? 230f : 190f);
+        Image inner = UIFactory.Box(frame.transform, UIFactory.PanelLight, "Inner");
+        UIFactory.Stretch(inner.rectTransform, Vector2.zero, Vector2.one, new Vector2(5f, 5f), new Vector2(-5f, -5f));
+
+        RectTransform row = UIFactory.HRow(inner.transform, 16f, new RectOffset(22, 22, 12, 12));
+        UIFactory.Fill(row);
+        UIFactory.Icon(row, product.kind == ShopProductKind.PermanentIncome ? UIFactory.CoinIcon : UIFactory.GemIcon, 100f);
+
+        RectTransform info = UIFactory.VList(row, 4f, new RectOffset());
+        info.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+        UIFactory.Size(info, -1, -1, 1f);
+
+        TextMeshProUGUI title = UIFactory.Label(info, OfferTitle(product), 38f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+        UIFactory.Size(title, -1, 54f);
+        TextMeshProUGUI desc = UIFactory.Label(info, OfferDescription(product), 25f, UIFactory.TextMuted, TextAlignmentOptions.MidlineLeft);
+        UIFactory.Size(desc, -1, starter ? 100f : 76f);
+        if (starter) starterTimer = desc;
+        if (product.kind == ShopProductKind.GemCard) gemCardStatus = desc;
+
+        bool owned = product.IsPermanent && Monetization.Owns(product.id);
+        if (owned)
+        {
+            Button ownedButton = UIFactory.Button(row, L("ui_owned"), UIFactory.Gray, null, 30f);
+            ownedButton.interactable = false;
+            UIFactory.Size(ownedButton, 230f, 110f);
+        }
+        else
+        {
+            AddPriceButton(row, product);
+        }
+    }
+
+    public static string OfferTitle(ShopProduct product)
+    {
+        switch (product.kind)
+        {
+            case ShopProductKind.StarterPack: return L("offer_starter_title");
+            case ShopProductKind.NoAds: return L("offer_noads_title");
+            case ShopProductKind.PermanentIncome: return L("offer_income_title", product.incomeMultiplier.ToString("0.#"));
+            case ShopProductKind.GemCard: return L("gemcard_title");
+            default: return product.id;
+        }
+    }
+
+    public static string OfferDescription(ShopProduct product)
+    {
+        switch (product.kind)
+        {
+            case ShopProductKind.StarterPack:
+                string old = string.IsNullOrEmpty(product.oldPrice) ? string.Empty : "  <s><color=#9A8F80>" + product.oldPrice + "</color></s>";
+                return L("offer_starter_desc", product.gems, product.coinsHours.ToString("0.#"),
+                           SkinName(product.skinId)) + old;
+            case ShopProductKind.NoAds: return L("offer_noads_desc");
+            case ShopProductKind.PermanentIncome: return L("offer_income_desc", product.incomeMultiplier.ToString("0.#"));
+            case ShopProductKind.GemCard:
+                return Monetization.GemCardActive
+                    ? L("gemcard_days_left", Monetization.GemCardDaysLeft)
+                    : L("gemcard_desc", product.gems, product.cardDailyGems, product.cardDays);
+            default: return string.Empty;
+        }
+    }
+
+    private static string SkinName(string skinId)
+    {
+        SkinDef skin = ShopConfig.Default.GetSkin(skinId);
+        return skin != null ? L(skin.nameKey) : string.Empty;
     }
 
     private static void Section(RectTransform content, string title, Color color)
@@ -141,5 +240,12 @@ public class ShopWindow : MetaWindow
 
         foreach (var (product, label) in coinLabels)
             if (label != null) label.text = "+$" + NumberFormatter.Format(ShopRewards.CoinsFor(product));
+
+        ShopProduct starter = Monetization.StarterProduct;
+        if (starterTimer != null && starter != null)
+            starterTimer.text = OfferDescription(starter) + "\n<color=#FFB35A>" +
+                                L("offer_ends_in", UIFactory.FormatTime(Monetization.StarterOfferTimeLeft)) + "</color>";
+        ShopProduct card = Monetization.GemCardProduct;
+        if (gemCardStatus != null && card != null) gemCardStatus.text = OfferDescription(card);
     }
 }

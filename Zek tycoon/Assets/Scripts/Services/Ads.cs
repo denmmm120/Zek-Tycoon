@@ -32,6 +32,7 @@ public static class Ads
     {
         get
         {
+            if (Monetization.SkipAds) return true; // «Без реклами»: нагорода видається одразу
 #if ZEK_LEVELPLAY
             return rewarded != null && rewarded.IsAdReady();
 #elif UNITY_EDITOR
@@ -48,6 +49,14 @@ public static class Ads
         if (pending != null)
         {
             done?.Invoke(false);
+            return;
+        }
+
+        // Куплено «Без реклами»: нагорода без перегляду (статистику реклами не рахуємо)
+        if (Monetization.SkipAds)
+        {
+            GameAnalytics.Event("ad_skipped_noads", ("placement", placement ?? string.Empty));
+            done?.Invoke(true);
             return;
         }
 

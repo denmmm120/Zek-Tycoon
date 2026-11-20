@@ -51,7 +51,8 @@ public static class MetaProgress
         SaveSystem.Instance.MarkDirty();
 
         bool quiet = stat == StatId.MoneyEarned || stat == StatId.PlaySeconds ||
-                     stat == StatId.MaxIncomePerSecond || stat == StatId.Experience;
+                     stat == StatId.MaxIncomePerSecond || stat == StatId.Experience ||
+                     stat == StatId.ResourcesDelivered;
         if (!quiet || ClaimableCount() != before) Changed?.Invoke();
 
         PlayerLevel.OnStat(stat, amount);

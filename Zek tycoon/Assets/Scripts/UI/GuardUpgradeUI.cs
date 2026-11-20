@@ -37,7 +37,7 @@ public class GuardUpgradeUI : MonoBehaviour
 
     public static double GetUpgradeCost(GuardController guard) =>
         guard != null && guard.CanUpgrade ? System.Math.Round(guard.NextLevel.upgradeCost * PrisonConfigurator.CostMultiplier *
-                                                     WorkshopManager.FactorOf(guard.GetComponentInParent<Workshop>())) : 0;
+                                                     WorkshopManager.IncomeFactorOf(guard.GetComponentInParent<Workshop>())) : 0;
 
     public static bool TryUpgrade(GuardController guard)
     {

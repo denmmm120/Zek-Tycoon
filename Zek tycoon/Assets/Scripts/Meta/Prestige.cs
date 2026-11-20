@@ -43,6 +43,10 @@ public static class Prestige
 
     public static bool CanPrestige => PendingPoints >= 1 && SaveSystem.Instance != null;
 
+    /// <summary>Скільки знаків престижу (валюта магазину престижу) дасть престиж зараз.</summary>
+    public static int PendingTokens =>
+        (int)Math.Floor(PendingPoints * Math.Max(0f, GameBalance.Default.prestigeTokensPerPoint));
+
     public static void AddEarned(double amount)
     {
         SaveData data = Data;
@@ -54,11 +58,13 @@ public static class Prestige
         if (!CanPrestige) return false;
 
         int gained = PendingPoints;
+        int tokens = PendingTokens;
         SaveData data = Data;
         data.prestigePoints += gained;
+        data.prestigeTokens += tokens;
         data.earnedSincePrestige = 0;
         MetaProgress.Add(StatId.Prestiges);
-        GameAnalytics.Event("prestige", ("gained", gained), ("total", data.prestigePoints));
+        GameAnalytics.Event("prestige", ("gained", gained), ("total", data.prestigePoints), ("tokens", tokens));
 
         SaveSystem.Instance.PrestigeReset();
         return true;

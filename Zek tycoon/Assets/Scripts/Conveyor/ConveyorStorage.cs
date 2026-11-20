@@ -13,22 +13,24 @@ public class ConveyorStorage : MonoBehaviour
         get
         {
             if (workshop == null) workshop = GetComponentInParent<Workshop>();
-            GameBalance balance = GameBalance.Default;
-            double factor = WorkshopManager.FactorOf(workshop);
-            return balance.woodPrice * System.Math.Pow(factor, System.Math.Max(0.0, balance.workshopIncomeExponent));
+            return GameBalance.Default.woodPrice * PrisonResources.Current.valueMultiplier * WorkshopManager.IncomeFactorOf(workshop);
         }
     }
 
-    /// <summary>Зараховує гроші за здані дрова і повертає, скільки заробив гравець.</summary>
-    public double ReceiveResources(int amount)
+    /// <summary>
+    /// Зараховує гроші за здані ресурси і повертає, скільки заробив гравець.
+    /// incomeMultiplier / xpMultiplier — від риси зека (наприклад, «Везунчик» приносить більше).
+    /// </summary>
+    public double ReceiveResources(int amount, float incomeMultiplier = 1f, float xpMultiplier = 1f)
     {
         if (amount <= 0 || EconomyManager.Instance == null) return 0;
 
         if (workshop == null) workshop = GetComponentInParent<Workshop>();
-        double earnedMoney = amount * PricePerWood * EconomyManager.Instance.LiveIncomeMultiplier;
+        double earnedMoney = amount * PricePerWood * EconomyManager.Instance.LiveIncomeMultiplier * System.Math.Max(0f, incomeMultiplier);
         EconomyManager.Instance.AddMoney(earnedMoney);
         IncomeRate.Register(earnedMoney, workshop != null && workshop.HasGuard);
-        PlayerLevel.OnWoodDelivered(amount, workshop);
+        PlayerLevel.OnWoodDelivered(amount, workshop, xpMultiplier);
+        MetaProgress.Add(StatId.ResourcesDelivered, amount);
         return earnedMoney;
     }
 }

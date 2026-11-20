@@ -46,7 +46,7 @@ public static class Store
             foreach (ShopProduct product in ShopConfig.Default.products)
             {
                 if (product == null || string.IsNullOrEmpty(product.id)) continue;
-                ProductType type = product.kind == ShopProductKind.Skin ? ProductType.NonConsumable : ProductType.Consumable;
+                ProductType type = product.IsPermanent ? ProductType.NonConsumable : ProductType.Consumable;
                 definitions.Add(new ProductDefinition(product.id, type));
             }
             controller.FetchProducts(definitions);
@@ -93,7 +93,7 @@ public static class Store
 #endif
     }
 
-    /// <summary>Відновити куплені скіни (наприклад, після перевстановлення).</summary>
+    /// <summary>Відновити покупки «назавжди» (наприклад, після перевстановлення).</summary>
     public static void RestorePurchases()
     {
 #if ZEK_IAP
@@ -153,8 +153,10 @@ public static class Store
         {
             foreach (CartItem item in order.CartOrdered.Items())
             {
+                // Повертаються покупки «назавжди»: скіни, «Без реклами», «Дохід x2», стартовий набір
                 ShopProduct product = ShopConfig.Default.GetProduct(item.Product?.definition?.id);
-                if (product == null || product.kind != ShopProductKind.Skin || ZekSkins.IsOwned(product.skinId)) continue;
+                if (product == null || !product.IsPermanent) continue;
+                if (product.kind == ShopProductKind.Skin ? ZekSkins.IsOwned(product.skinId) : Monetization.Owns(product.id)) continue;
                 if (ShopRewards.Grant(product.id, order.Info?.TransactionID, true) != null) restoredAny = true;
             }
         }

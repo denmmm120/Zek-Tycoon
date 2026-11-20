@@ -71,8 +71,10 @@ public class OfflineEarningsManager : MonoBehaviour
         double seconds = timeAway.TotalSeconds;
         if (seconds <= 0) return; // годинник перевели назад
 
-        double cappedSeconds = Math.Min(seconds, Balance.maxOfflineHours * 3600.0);
-        double earned = cappedSeconds * incomePerSecond * Balance.offlineEarningsMultiplier;
+        // Магазин престижу додає години до ліміту і підвищує частку офлайн-доходу (не більше 100%)
+        double cappedSeconds = Math.Min(seconds, (Balance.maxOfflineHours + PrestigeShop.OfflineHoursBonus) * 3600.0);
+        double rate = Math.Min(1.0, Balance.offlineEarningsMultiplier + PrestigeShop.OfflineRateBonus);
+        double earned = cappedSeconds * incomePerSecond * rate;
         if (earned <= 0) return;
 
         pendingEarnings += earned;

@@ -383,7 +383,7 @@ public class BoostsWindow : MetaWindow
             Button ad = null;
             if (def.allowAd && BuildFlavor.AdsEnabled)
             {
-                ad = UIFactory.Button(row, L("ui_ad"), UIFactory.Green, () => OnAd(def), 30f);
+                ad = UIFactory.Button(row, Monetization.AdLabel("ui_ad"), UIFactory.Green, () => OnAd(def), 30f);
                 UIFactory.Size(ad, 170f, 110f);
             }
 
@@ -443,18 +443,19 @@ public class PrestigeWindow : MetaWindow
     public override void Build(RectTransform content)
     {
         Paragraph(content, L("prestige_info", Mathf.RoundToInt(GameBalance.Default.prestigeBonusPerPoint * 100f)), 32f);
+        Paragraph(content, L("prestige_tokens_info"), 28f, new Color(0.79f, 0.64f, 1f));
 
         Image box = UIFactory.Box(content, UIFactory.PanelLight, "Stats");
         RectTransform list = UIFactory.VList(box.transform, 14f, new RectOffset(26, 26, 22, 22));
         UIFactory.Fill(list);
-        UIFactory.Size(box, -1, 420f);
+        UIFactory.Size(box, -1, 460f);
 
         current = UIFactory.Label(list, string.Empty, 38f, UIFactory.Gold, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
         UIFactory.Size(current, -1, 120f);
         earned = UIFactory.Label(list, string.Empty, 32f, UIFactory.Text, TextAlignmentOptions.MidlineLeft);
         UIFactory.Size(earned, -1, 110f);
         pending = UIFactory.Label(list, string.Empty, 32f, UIFactory.Text, TextAlignmentOptions.MidlineLeft);
-        UIFactory.Size(pending, -1, 110f);
+        UIFactory.Size(pending, -1, 150f);
 
         button = UIFactory.Button(content, string.Empty, new Color(0.6f, 0.35f, 0.85f), OnPrestige, 40f);
         UIFactory.Size(button, -1, 130f);
@@ -484,7 +485,8 @@ public class PrestigeWindow : MetaWindow
         current.text = L("prestige_current", Prestige.Points, Prestige.Multiplier.ToString("0.##"));
         earned.text = L("prestige_earned", NumberFormatter.Format(Prestige.EarnedSincePrestige)) + "\n" +
                       L("prestige_next", NumberFormatter.Format(Prestige.EarningsForNextPoint));
-        pending.text = L("prestige_pending", Prestige.PendingPoints, Prestige.MultiplierAfter.ToString("0.##"));
+        pending.text = L("prestige_pending", Prestige.PendingPoints, Prestige.MultiplierAfter.ToString("0.##")) + "\n<color=#C9A2FF>" +
+                       L("prestige_tokens_pending", Prestige.PendingTokens) + "</color>";
 
         bool can = Prestige.CanPrestige;
         button.interactable = can;
@@ -541,6 +543,55 @@ public class DailyWindow : MetaWindow
 
         claim = UIFactory.Button(content, string.Empty, UIFactory.Gold, OnClaim, 42f);
         UIFactory.Size(claim, -1, 130f);
+
+        BuildGemCard(content);
+    }
+
+    // Картка кристалів (покупка в магазині): щодня забирати кристали протягом N днів
+    private Button cardClaim;
+    private TextMeshProUGUI cardStatus;
+
+    private void BuildGemCard(RectTransform content)
+    {
+        cardClaim = null;
+        cardStatus = null;
+        ShopProduct product = Monetization.GemCardProduct;
+        if (product == null || !BuildFlavor.ShopEnabled) return;
+
+        Image card = UIFactory.Box(content, UIFactory.PanelLight, "GemCard");
+        UIFactory.Size(card, -1, 190f);
+        RectTransform row = UIFactory.HRow(card.transform, 16f, new RectOffset(22, 22, 16, 16));
+        UIFactory.Fill(row);
+        UIFactory.Icon(row, UIFactory.GemIcon, 100f);
+
+        RectTransform info = UIFactory.VList(row, 4f, new RectOffset());
+        info.GetComponent<VerticalLayoutGroup>().childAlignment = TextAnchor.MiddleLeft;
+        UIFactory.Size(info, -1, -1, 1f);
+        TextMeshProUGUI title = UIFactory.Label(info, L("gemcard_title"), 36f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
+        UIFactory.Size(title, -1, 54f);
+        cardStatus = UIFactory.Label(info, string.Empty, 26f, UIFactory.TextMuted, TextAlignmentOptions.MidlineLeft);
+        UIFactory.Size(cardStatus, -1, 80f);
+
+        if (Monetization.GemCardActive)
+        {
+            cardClaim = UIFactory.PriceButton(row, UIFactory.GemIcon, "+" + product.cardDailyGems, UIFactory.Gold, OnClaimCard, 32f);
+            UIFactory.Size(cardClaim, 220f, 110f);
+        }
+        else
+        {
+            Button buy = UIFactory.Button(row, Store.GetPrice(product), UIFactory.Green, () =>
+                Store.Buy(product, ok => { if (ok) Feedback.Purchase(null); MetaUI.Rebuild(); }), 32f);
+            UIFactory.Size(buy, 220f, 110f);
+        }
+    }
+
+    private void OnClaimCard()
+    {
+        int gems = Monetization.ClaimGemCard();
+        if (gems <= 0) return;
+        Feedback.Purchase(cardClaim != null ? cardClaim.transform : null);
+        MetaUI.Toast(L("toast_gems", gems));
+        MetaUI.Rebuild();
     }
 
     private void OnClaim()
@@ -549,7 +600,7 @@ public class DailyWindow : MetaWindow
         if (!DailyReward.Claim()) return;
         Feedback.Vibrate(35);
         MetaUI.Toast(L("toast_gems", DailyReward.GemsForDay(day)));
-        MetaUI.Close(); // нагороду отримано — вікно закривається саме
+        MetaUI.Rebuild(); // вікно лишається відкритим: далі — завдання й досягнення у вкладках
     }
 
     public override void Refresh()
@@ -558,5 +609,22 @@ public class DailyWindow : MetaWindow
         bool can = DailyReward.CanClaim;
         claim.interactable = can;
         UIFactory.SetButtonText(claim, can ? L("ui_claim") : L("daily_come_back"));
+
+        if (cardStatus != null)
+        {
+            ShopProduct product = Monetization.GemCardProduct;
+            cardStatus.text = !Monetization.GemCardActive
+                ? L("gemcard_desc", product != null ? product.gems : 0, product != null ? product.cardDailyGems : 0, product != null ? product.cardDays : 0)
+                : L("gemcard_days_left", Monetization.GemCardDaysLeft);
+        }
+        if (cardClaim != null)
+        {
+            cardClaim.interactable = Monetization.GemCardCanClaim;
+            if (!Monetization.GemCardCanClaim)
+            {
+                TextMeshProUGUI label = cardClaim.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null) label.text = L("ui_claimed");
+            }
+        }
     }
 }
