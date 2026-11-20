@@ -47,9 +47,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     // Покадрова анімація
     private const float RECEIVE_DURATION = 0.6f; // скільки зек показує здобуті дрова після рубки
     private ZekAnimationSet animations;
-    private Sprite[] currentFrames;
-    private float animationTime;
-    private int shownFrame = -1;
+    private Animator animator;
     private bool isReceiving;
     private bool isEscaping;
 
@@ -66,6 +64,8 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     private void Awake()
     {
         spriteRenderer = GetComponent<SpriteRenderer>();
+        animator = GetComponent<Animator>();
+        if (animator == null) animator = gameObject.AddComponent<Animator>();
         workshop = GetComponentInParent<Workshop>();
         if (storagePoint != null) storage = storagePoint.GetComponent<ConveyorStorage>();
 
@@ -93,10 +93,14 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     {
         if (spriteRenderer != null) spriteRenderer.color = ZekSkins.Tint;
         ZekAnimationSet skinAnimations = ZekSkins.Animations;
-        if (skinAnimations != null && skinAnimations != animations)
+        if (skinAnimations != null && skinAnimations != animations) animations = skinAnimations;
+
+        RuntimeAnimatorController controller = animations != null ? animations.zekController : null;
+        if (animator != null && controller != null && animator.runtimeAnimatorController != controller)
         {
-            animations = skinAnimations;
-            currentFrames = null;
+            animator.runtimeAnimatorController = controller;
+            Animate();
+            animator.Update(0f);
         }
     }
 
@@ -107,7 +111,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         // Спершу ставимо кадр «стоїть», щоб розміри й напис рівня рахувались від нової картинки
         animations = ZekSkins.Animations;
         ApplySkin();
-        Animate();
 
         FitToScreen();
         CalculateWalkPoints();
@@ -202,45 +205,16 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
     private void Animate()
     {
-        if (animations == null || spriteRenderer == null) return;
+        if (animator == null || animator.runtimeAnimatorController == null) return;
 
-        Sprite[] frames;
-        float fps;
-        if (isReceiving || currentState == WorkerState.Unloading)
-        {
-            frames = animations.receive; fps = animations.receiveFps;
-        }
-        else if (currentState == WorkerState.Chopping)
-        {
-            frames = animations.chop; fps = animations.chopFps;
-        }
-        else if (currentState == WorkerState.Waiting)
-        {
-            frames = animations.idle; fps = animations.idleFps;
-        }
-        else
-        {
-            frames = animations.walk; fps = animations.walkFps;
-        }
+        int state;
+        if (isReceiving || currentState == WorkerState.Unloading) state = ZekAnimationSet.STATE_RECEIVE;
+        else if (currentState == WorkerState.Chopping) state = ZekAnimationSet.STATE_CHOP;
+        else if (currentState == WorkerState.Waiting) state = ZekAnimationSet.STATE_IDLE;
+        else state = ZekAnimationSet.STATE_WALK;
 
-        if (frames == null || frames.Length == 0) return;
-
-        if (frames != currentFrames)
-        {
-            currentFrames = frames;
-            animationTime = 0f;
-            shownFrame = -1;
-        }
-        else
-        {
-            animationTime += Time.deltaTime;
-        }
-
-        int frame = (int)(animationTime * Mathf.Max(1f, fps)) % frames.Length;
-        if (frame == shownFrame) return;
-
-        shownFrame = frame;
-        if (frames[frame] != null) spriteRenderer.sprite = frames[frame];
+        if (animator.GetInteger(ZekAnimationSet.StateParameter) != state)
+            animator.SetInteger(ZekAnimationSet.StateParameter, state);
     }
 
     private void Update()

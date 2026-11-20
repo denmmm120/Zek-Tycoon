@@ -17,7 +17,10 @@ public enum StatId
     AdsWatched,
     DailyClaims,
     BoostsUsed,
-    CardsBought
+    CardsBought,
+    PlaySeconds,
+    MaxIncomePerSecond,
+    Experience
 }
 
 public enum BoostType { Income, ZekSpeed, NoEscapes }
@@ -30,6 +33,11 @@ public class PrisonBalance
     public float costMultiplier = 1f;
     [Range(0f, 1f)] public float baseEscapeChance = 0.2f;
     public double[] workshopCosts = { 500, 1000, 5000, 50000 };
+    public int[] workshopLevels = Array.Empty<int>();
+
+    public int GetRequiredLevel(int workshopIndex) =>
+        workshopLevels != null && workshopIndex >= 0 && workshopIndex < workshopLevels.Length
+            ? Mathf.Max(1, workshopLevels[workshopIndex]) : 1;
 }
 
 [Serializable]
@@ -86,6 +94,22 @@ public class GameBalance : ScriptableObject
     public float catchProgressDecay = 0.6f;
     [Tooltip("Як часто (секунд) можна пропонувати повернути втікача за рекламу")]
     public float escapeOfferCooldown = 90f;
+
+    [Header("Player Levels")]
+    public int maxPlayerLevel = 100;
+    public double levelBaseXp = 100;
+    public double levelXpGrowth = 1.18;
+    public int levelUpGems = 2;
+    public int xpPerWood = 1;
+    public int xpConveyorBought = 10;
+    public int xpZekUpgrade = 5;
+    public int xpGuardHired = 20;
+    public int xpGuardUpgrade = 10;
+    public int xpWorkshopBought = 50;
+    public int xpPrisonBought = 150;
+    public int xpZekCaught = 15;
+    public int xpAchievement = 25;
+    public int xpDailyClaim = 10;
 
     [Header("Prisons")]
     public PrisonBalance[] prisons = Array.Empty<PrisonBalance>();

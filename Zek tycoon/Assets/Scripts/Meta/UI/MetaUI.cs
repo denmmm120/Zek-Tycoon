@@ -204,6 +204,7 @@ public class MetaUI : MonoBehaviour
             catchProgress = 0f;
             Feedback.Vibrate(40);
             Toast(LocalizationManager.Get("toast_zek_caught"));
+            PlayerLevel.AddXp(GameBalance.Default.xpZekCaught);
         }
     }
 
@@ -215,9 +216,16 @@ public class MetaUI : MonoBehaviour
         escapees.RemoveAll(z => z == null || !z.CanBeCaught);
 
         ZekWorker target = null;
-        if (current != null && currentWindow == null && !SettingsUI.IsOpen)
-            foreach (ZekWorker zek in escapees)
-                if (zek.Workshop == current) { target = zek; break; }
+        if (currentWindow == null && !SettingsUI.IsOpen && escapees.Count > 0)
+        {
+            if (catchTarget != null && escapees.Contains(catchTarget)) target = catchTarget;
+            else
+            {
+                foreach (ZekWorker zek in escapees)
+                    if (zek.Workshop == current) { target = zek; break; }
+                if (target == null) target = escapees[0];
+            }
+        }
 
         if (target != catchTarget)
         {

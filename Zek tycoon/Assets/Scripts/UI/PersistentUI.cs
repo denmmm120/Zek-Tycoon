@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -36,12 +37,73 @@ public class PersistentUI : MonoBehaviour
 
         // Вигляд як у вікон гри: темна панель, плашки з іконками, кольорові кнопки
         mapButtonFrame = TopBarStyle.Apply(transform, settingsButton, mapButton);
+        Button levelChip = TopBarStyle.AddLevelChip(transform);
+        if (levelChip != null)
+        {
+            levelChip.onClick.AddListener(OpenAccount);
+            levelLabel = FindChild<TextMeshProUGUI>(TopBarStyle.LevelTextName);
+            levelFill = FindChild<Image>(TopBarStyle.LevelFillName);
+        }
+
+        SplitIntoOwnCanvas("ChipMoney", false);
+        SplitIntoOwnCanvas(TopBarStyle.LevelChipName, true);
+
+        Button leaderboardButton = TopBarStyle.AddLeaderboardButton(transform);
+        if (leaderboardButton != null)
+        {
+            leaderboardButton.onClick.AddListener(OpenLeaderboard);
+            leaderboardLabel = leaderboardButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        }
+        RefreshLeaderboardLabel();
     }
 
     private GameObject mapButtonFrame;
+    private TextMeshProUGUI leaderboardLabel;
+    private TextMeshProUGUI levelLabel;
+    private Image levelFill;
 
-    private void OnEnable() => SceneManager.sceneLoaded += OnSceneLoaded;
-    private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
+    private void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        LocalizationManager.OnLanguageChanged += RefreshLeaderboardLabel;
+        LocalizationManager.OnLanguageChanged += RefreshLevel;
+        PlayerLevel.Changed += RefreshLevel;
+    }
+
+    private void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        LocalizationManager.OnLanguageChanged -= RefreshLeaderboardLabel;
+        LocalizationManager.OnLanguageChanged -= RefreshLevel;
+        PlayerLevel.Changed -= RefreshLevel;
+    }
+
+    private void Start() => RefreshLevel();
+
+    private void RefreshLevel()
+    {
+        if (levelLabel != null) levelLabel.text = LocalizationManager.Get("zek_level_short", PlayerLevel.Level);
+        if (levelFill != null) UIFactory.SetProgress(levelFill, PlayerLevel.Progress01);
+    }
+
+    private static void OpenAccount()
+    {
+        if (SettingsUI.IsOpen) return;
+        Feedback.Tap(null);
+        LeaderboardWindow.OpenAccount();
+    }
+
+    private void RefreshLeaderboardLabel()
+    {
+        if (leaderboardLabel != null) leaderboardLabel.text = LocalizationManager.Get("meta_leaderboard");
+    }
+
+    private static void OpenLeaderboard()
+    {
+        if (SettingsUI.IsOpen) return;
+        Feedback.Tap(null);
+        MetaUI.Open(new LeaderboardWindow());
+    }
 
     private void OnDestroy()
     {
@@ -56,6 +118,7 @@ public class PersistentUI : MonoBehaviour
 
         Camera cam = Camera.main;
         if (cam != null) canvas.worldCamera = cam;
+        RefreshLevel();
     }
 
     private static void OpenSettings()
@@ -69,6 +132,15 @@ public class PersistentUI : MonoBehaviour
     {
         if (mapButtonFrame != null) mapButtonFrame.SetActive(visible);
         else if (mapButton != null) mapButton.SetActive(visible);
+    }
+
+    private void SplitIntoOwnCanvas(string childName, bool interactive)
+    {
+        RectTransform part = FindChild<RectTransform>(childName);
+        if (part == null || part.GetComponent<Canvas>() != null) return;
+
+        part.gameObject.AddComponent<Canvas>();
+        if (interactive) part.gameObject.AddComponent<GraphicRaycaster>();
     }
 
     private T FindChild<T>(string childName) where T : Component

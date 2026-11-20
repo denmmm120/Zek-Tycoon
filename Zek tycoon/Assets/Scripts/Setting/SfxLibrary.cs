@@ -129,7 +129,7 @@ public static class Sfx
     public static void PlayEscape(Vector3 worldPosition)
     {
         SfxLibrary library = SfxLibrary.Default;
-        if (library != null && IsOnScreen(worldPosition)) Play(library.escape, library.escapeVolume);
+        if (library != null) Play(library.escape, library.escapeVolume);
     }
 }
 

@@ -67,11 +67,25 @@ internal static class ZekUiStyleEditor
         {
             foreach (PersistentUI panel in root.GetComponentsInChildren<PersistentUI>(true))
             {
-                if (TopBarStyle.IsApplied(panel.transform)) continue;
+                if (TopBarStyle.IsApplied(panel.transform))
+                {
+                    if (TopBarStyle.HasLeaderboardButton(panel.transform) && TopBarStyle.HasLevelChip(panel.transform)) continue;
+
+                    UIFactory.ResetRoundedCache();
+                    Undo.RegisterFullObjectHierarchyUndo(panel.gameObject, "Add Top Button and Level");
+                    TopBarStyle.AddLeaderboardButton(panel.transform);
+                    TopBarStyle.AddLevelChip(panel.transform);
+                    foreach (Transform child in panel.GetComponentsInChildren<Transform>(true))
+                        EditorUtility.SetDirty(child.gameObject);
+                    changed = true;
+                    continue;
+                }
 
                 UIFactory.ResetRoundedCache();
                 Undo.RegisterFullObjectHierarchyUndo(panel.gameObject, "Apply Top Bar Style");
                 TopBarStyle.Apply(panel.transform);
+                TopBarStyle.AddLeaderboardButton(panel.transform);
+                TopBarStyle.AddLevelChip(panel.transform);
                 foreach (Transform child in panel.GetComponentsInChildren<Transform>(true))
                     EditorUtility.SetDirty(child.gameObject);
                 changed = true;

@@ -50,7 +50,17 @@ public static class MetaProgress
         found.value += amount;
         SaveSystem.Instance.MarkDirty();
 
-        if (stat != StatId.MoneyEarned || ClaimableCount() != before) Changed?.Invoke();
+        bool quiet = stat == StatId.MoneyEarned || stat == StatId.PlaySeconds ||
+                     stat == StatId.MaxIncomePerSecond || stat == StatId.Experience;
+        if (!quiet || ClaimableCount() != before) Changed?.Invoke();
+
+        PlayerLevel.OnStat(stat, amount);
+    }
+
+    public static void SetMax(StatId stat, double value)
+    {
+        double current = Get(stat);
+        if (value > current) Add(stat, value - current);
     }
 
     // ---------- Досягнення ----------
@@ -85,6 +95,7 @@ public static class MetaProgress
         Data.claimedAchievements.Add(def.id);
         EconomyManager.Instance.AddGems(def.gems);
         GameAnalytics.Event("achievement_claimed", ("id", def.id), ("gems", def.gems));
+        PlayerLevel.AddXp(GameBalance.Default.xpAchievement);
         Changed?.Invoke();
         return true;
     }

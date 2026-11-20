@@ -5,7 +5,11 @@ public enum GameLanguage
 {
     English = 0,
     Ukrainian = 1,
-    Spanish = 2
+    Spanish = 2,
+    German = 3,
+    Italian = 4,
+    Polish = 5,
+    Chinese = 6
 }
 
 /// <summary>
@@ -23,6 +27,10 @@ public class LocalizationData : ScriptableObject
         [TextArea] public string english;
         [TextArea] public string ukrainian;
         [TextArea] public string spanish;
+        [TextArea] public string german;
+        [TextArea] public string italian;
+        [TextArea] public string polish;
+        [TextArea] public string chinese;
         [Tooltip("Необов'язково: текст, як він зараз набраний у сцені (якщо відрізняється від english). " +
                  "За ним LocalizationManager сам знаходить написи в сцені й чіпляє до них LocalizedText.")]
         public string sceneText;
@@ -33,6 +41,10 @@ public class LocalizationData : ScriptableObject
             {
                 GameLanguage.Ukrainian => ukrainian,
                 GameLanguage.Spanish => spanish,
+                GameLanguage.German => german,
+                GameLanguage.Italian => italian,
+                GameLanguage.Polish => polish,
+                GameLanguage.Chinese => chinese,
                 _ => english
             };
             return string.IsNullOrEmpty(value) ? english : value;

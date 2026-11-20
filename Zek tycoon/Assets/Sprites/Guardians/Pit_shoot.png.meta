@@ -1,0 +1,429 @@
+fileFormatVersion: 2
+guid: 52f46672028c34a89b1aa9fb121ce7ca
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -6215879201553356693
+    second: Pit_shoot_0
+  - first:
+      213: 375773784709408168
+    second: Pit_shoot_1
+  - first:
+      213: 1280815790162339120
+    second: Pit_shoot_2
+  - first:
+      213: 3968704537569699528
+    second: Pit_shoot_3
+  - first:
+      213: 1792862358385637946
+    second: Pit_shoot_4
+  - first:
+      213: 4241204940255247823
+    second: Pit_shoot_5
+  - first:
+      213: -5673214150235230277
+    second: Pit_shoot_6
+  - first:
+      213: 7256858860764655983
+    second: Pit_shoot_7
+  - first:
+      213: 3697379371592683556
+    second: Pit_shoot_8
+  - first:
+      213: -2484924457939309737
+    second: Pit_shoot_9
+  - first:
+      213: -5010119740229490554
+    second: Pit_shoot_10
+  - first:
+      213: -2213507588340148034
+    second: Pit_shoot_11
+  - first:
+      213: -5481843640511708535
+    second: Pit_shoot_12
+  - first:
+      213: -6167771547457252300
+    second: Pit_shoot_13
+  - first:
+      213: -4996034376295066968
+    second: Pit_shoot_14
+  - first:
+      213: 3821519137442184560
+    second: Pit_shoot_15
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 300
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Pit_shoot_0
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 10
+        width: 269
+        height: 442
+      alignment: 9
+      pivot: {x: 0.55103344, y: 0.3964706}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b686ca0acc2ccb9a0800000000000000
+      internalID: -6215879201553356693
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_1
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 14
+        width: 316
+        height: 449
+      alignment: 9
+      pivot: {x: 0.65205055, y: 0.38789317}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8a522892444073500800000000000000
+      internalID: 375773784709408168
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_2
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 13
+        width: 348
+        height: 458
+      alignment: 9
+      pivot: {x: 0.64464384, y: 0.3950918}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0356653dc2f56c110800000000000000
+      internalID: 1280815790162339120
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_3
+      rect:
+        serializedVersion: 2
+        x: 1486
+        y: 9
+        width: 298
+        height: 455
+      alignment: 9
+      pivot: {x: 0.53838986, y: 0.3994287}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8c6a254ffbba31730800000000000000
+      internalID: 3968704537569699528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_4
+      rect:
+        serializedVersion: 2
+        x: 1997
+        y: 12
+        width: 344
+        height: 473
+      alignment: 9
+      pivot: {x: 0.57981414, y: 0.39358145}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3abeb2e0d681e810800000000000000
+      internalID: 1792862358385637946
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_6
+      rect:
+        serializedVersion: 2
+        x: 2553
+        y: 0
+        width: 395
+        height: 512
+      alignment: 9
+      pivot: {x: 0.44140372, y: 0.37508562}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bbf6280d9c1b441b0800000000000000
+      internalID: -5673214150235230277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_9
+      rect:
+        serializedVersion: 2
+        x: 4543
+        y: 4
+        width: 332
+        height: 449
+      alignment: 9
+      pivot: {x: 0.58790094, y: 0.40405557}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75be8d60f56c38dd0800000000000000
+      internalID: -2484924457939309737
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_10
+      rect:
+        serializedVersion: 2
+        x: 3092
+        y: 8
+        width: 372
+        height: 460
+      alignment: 9
+      pivot: {x: 0.51032674, y: 0.38031012}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 688e27914aa787ab0800000000000000
+      internalID: -5010119740229490554
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_13
+      rect:
+        serializedVersion: 2
+        x: 3606
+        y: 3
+        width: 383
+        height: 410
+      alignment: 9
+      pivot: {x: 0.57354945, y: 0.35634518}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4349c02b47ca76aa0800000000000000
+      internalID: -6167771547457252300
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pit_shoot_15
+      rect:
+        serializedVersion: 2
+        x: 4071
+        y: 5
+        width: 383
+        height: 411
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07d39918863c80530800000000000000
+      internalID: 3821519137442184560
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 6c93e6f9316fe406ebc04b18c6f80756
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Pit_shoot_0: -6215879201553356693
+      Pit_shoot_1: 375773784709408168
+      Pit_shoot_10: -5010119740229490554
+      Pit_shoot_11: -2213507588340148034
+      Pit_shoot_12: -5481843640511708535
+      Pit_shoot_13: -6167771547457252300
+      Pit_shoot_14: -4996034376295066968
+      Pit_shoot_15: 3821519137442184560
+      Pit_shoot_2: 1280815790162339120
+      Pit_shoot_3: 3968704537569699528
+      Pit_shoot_4: 1792862358385637946
+      Pit_shoot_5: 4241204940255247823
+      Pit_shoot_6: -5673214150235230277
+      Pit_shoot_7: 7256858860764655983
+      Pit_shoot_8: 3697379371592683556
+      Pit_shoot_9: -2484924457939309737
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

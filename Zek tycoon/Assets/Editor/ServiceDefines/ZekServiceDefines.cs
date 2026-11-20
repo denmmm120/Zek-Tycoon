@@ -20,6 +20,7 @@ internal static class ZekServiceDefines
         ("ZEK_LEVELPLAY", "com.unity.services.levelplay", null),
         ("ZEK_UGS_AUTH", "com.unity.services.authentication", null),
         ("ZEK_UGS_CLOUDSAVE", "com.unity.services.cloudsave", null),
+        ("ZEK_UGS_LEADERBOARDS", "com.unity.services.leaderboards", null),
         ("ZEK_UGS_ANALYTICS", "com.unity.services.analytics", null),
         ("ZEK_NOTIFICATIONS", "com.unity.mobile.notifications", null),
         ("ZEK_GPGS", "com.google.play.games", "Assets/GooglePlayGames"),

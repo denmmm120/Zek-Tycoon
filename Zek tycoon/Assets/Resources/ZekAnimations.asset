@@ -12,40 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2f6b8c1d9e4a47b3a5d07c3e1f8b6a92, type: 3}
   m_Name: ZekAnimations
   m_EditorClassIdentifier: Assembly-CSharp::ZekAnimationSet
-  idle:
-  - {fileID: 6601359638762417487, guid: 563b77fa38e4a442dba6508111c06250, type: 3}
-  - {fileID: -6251687134523625740, guid: 563b77fa38e4a442dba6508111c06250, type: 3}
-  - {fileID: 8495134761846370309, guid: 563b77fa38e4a442dba6508111c06250, type: 3}
-  - {fileID: -5251359885903847308, guid: 563b77fa38e4a442dba6508111c06250, type: 3}
-  walk:
-  - {fileID: 3736732861189692257, guid: 3b701576cf29c504e97e5df14b3df28e, type: 3}
-  - {fileID: -670911993142895232, guid: 3b701576cf29c504e97e5df14b3df28e, type: 3}
-  - {fileID: -227476935239414615, guid: 3b701576cf29c504e97e5df14b3df28e, type: 3}
-  - {fileID: -8014136807370948033, guid: 3b701576cf29c504e97e5df14b3df28e, type: 3}
-  - {fileID: 3248194843243288461, guid: 3b701576cf29c504e97e5df14b3df28e, type: 3}
-  - {fileID: 6855195099212517238, guid: 3b701576cf29c504e97e5df14b3df28e, type: 3}
-  chop:
-  - {fileID: 1782644077458048448, guid: 1dbdf3dea6dd94d8fba113f51b8c59d3, type: 3}
-  - {fileID: 3018254207665827817, guid: 1dbdf3dea6dd94d8fba113f51b8c59d3, type: 3}
-  - {fileID: 1033637576753997394, guid: 1dbdf3dea6dd94d8fba113f51b8c59d3, type: 3}
-  - {fileID: 5195187030844093068, guid: 1dbdf3dea6dd94d8fba113f51b8c59d3, type: 3}
-  - {fileID: -2720508313204746138, guid: 1dbdf3dea6dd94d8fba113f51b8c59d3, type: 3}
-  receive:
-  - {fileID: 8590740199519843960, guid: d0bb250fa2d354529b9e2ae9894ac4a4, type: 3}
-  - {fileID: 6460021017311487543, guid: d0bb250fa2d354529b9e2ae9894ac4a4, type: 3}
-  - {fileID: -5496406174648703503, guid: d0bb250fa2d354529b9e2ae9894ac4a4, type: 3}
-  - {fileID: -4970960606232438978, guid: d0bb250fa2d354529b9e2ae9894ac4a4, type: 3}
-  coin:
-  - {fileID: 4419102919098715391, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: 1707971082817616804, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: 5057182545131017003, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: 5460179620858063038, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: -8984461675559509793, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: -6108852094146921721, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: -6830602407624587240, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  - {fileID: 58016269644138741, guid: b051105d873e54c79910850985e31a1c, type: 3}
-  idleFps: 4
-  walkFps: 10
-  chopFps: 8
-  receiveFps: 8
-  coinFps: 14
+  zekController: {fileID: 9100000, guid: 12ef073d0efd4ca7a46cc42ce9933935, type: 2}
+  coinController: {fileID: 9100000, guid: 04b2b5e3d55d4bd4a180ef1560e947fd, type: 2}
+  icon: {fileID: 6601359638762417487, guid: 90b9ff6cc2fa34984ad578141ca523d2, type: 3}

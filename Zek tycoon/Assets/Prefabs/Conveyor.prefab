@@ -507,7 +507,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &215560998237786324
 RectTransform:
   m_ObjectHideFlags: 0
@@ -783,7 +783,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b309e0f52f274c35bb79883795307e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ConveyorStorage
-  pricePerWood: 5
 --- !u!1 &7315882044430456355
 GameObject:
   m_ObjectHideFlags: 0
@@ -851,7 +850,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -2940289970318158038, guid: e7935c44a4abd4d29a707200c33501d1, type: 3}
+  m_Sprite: {fileID: -8001777679095257841, guid: 0a808acd7ebcf465080966552992bd4e, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

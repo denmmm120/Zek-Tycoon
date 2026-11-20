@@ -120,6 +120,10 @@ public class MetaRunner : MonoBehaviour
         secondTimer = 0f;
 
         Boosts.Cleanup();
+        PlayerLevel.EnsureMigrated();
+        MetaProgress.Add(StatId.PlaySeconds);
+        if (WorkshopManager.Instance != null) MetaProgress.SetMax(StatId.MaxIncomePerSecond, Leaderboard.CurrentScore);
+        Leaderboard.Tick();
 
         if (!permissionRequested && WorkshopManager.Instance != null && !TutorialManager.IsActive &&
             PlayerPrefs.GetInt("TutorialDone", 0) == 1)

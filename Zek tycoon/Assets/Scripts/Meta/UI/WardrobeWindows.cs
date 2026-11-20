@@ -180,6 +180,6 @@ public class WardrobeWindow : MetaWindow
     {
         if (target == SkinTarget.Guard) return GuardSkins.PreviewSprite;
         ZekAnimationSet set = ZekAnimationSet.Default;
-        return set != null && set.idle != null && set.idle.Length > 0 ? set.idle[0] : null;
+        return set != null ? set.icon : null;
     }
 }

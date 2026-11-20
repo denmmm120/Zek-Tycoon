@@ -132,7 +132,7 @@ public static class ShopRewards
         return Math.Round(Math.Max(product.minCoins, coins));
     }
 
-    private static double TotalAutomatedIncome()
+    public static double TotalAutomatedIncome()
     {
         SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
         double total = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
