@@ -46,14 +46,24 @@ public class OfflineEarningsManager : MonoBehaviour
         if (paused)
         {
             pausedAtUtc = TrustedTime.UtcNow;
+            TrustedTime.MarkStale();
         }
         else if (pausedAtUtc.HasValue)
         {
-            // Інші в'язниці рахують свій час самі (за часом останнього візиту)
-            double income = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
-            ProcessTimeAway(TrustedTime.UtcNow - pausedAtUtc.Value, income);
+            DateTime pausedAt = pausedAtUtc.Value;
             pausedAtUtc = null;
+            StartCoroutine(ProcessResume(pausedAt));
         }
+    }
+
+    // Після повернення з фону спершу звіряємо час із сервером, а вже потім рахуємо, скільки гравця не було
+    private System.Collections.IEnumerator ProcessResume(DateTime pausedAt)
+    {
+        yield return TrustedTime.WaitUntilFresh();
+
+        // Інші в'язниці рахують свій час самі (за часом останнього візиту)
+        double income = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
+        ProcessTimeAway(TrustedTime.UtcNow - pausedAt, income);
     }
 
     /// <summary>Скасувати нарахування (наприклад, після скидання прогресу).</summary>

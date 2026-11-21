@@ -3411,3 +3411,201 @@ MonoBehaviour:
     polish: "Mo\u017ce p\u00f3\u017aniej"
     chinese: "\u4ee5\u540e\u518d\u8bf4"
     sceneText: 
+  - key: prestige_warning
+    english: "Prestige resets ALL your money, prisons, workshops, prisoners and guards!"
+    ukrainian: "\u041f\u0440\u0435\u0441\u0442\u0438\u0436 \u0441\u043a\u0438\u0434\u0430\u0454 \u0412\u0421\u0406 \u0433\u0440\u043e\u0448\u0456, \u0432'\u044f\u0437\u043d\u0438\u0446\u0456, \u0446\u0435\u0445\u0438, \u0437\u0435\u043a\u0456\u0432 \u0456 \u043e\u0445\u043e\u0440\u043e\u043d\u0446\u0456\u0432!"
+    spanish: "\u00a1El prestigio reinicia TODO tu dinero, prisiones, talleres, presos y guardias!"
+    german: "Prestige setzt ALLES zur\u00fcck: Geld, Gef\u00e4ngnisse, Werkst\u00e4tten, H\u00e4ftlinge und Wachen!"
+    italian: "Il prestigio azzera TUTTO: soldi, prigioni, laboratori, detenuti e guardie!"
+    polish: "Presti\u017c resetuje WSZYSTKO: pieni\u0105dze, wi\u0119zienia, warsztaty, wi\u0119\u017ani\u00f3w i stra\u017cnik\u00f3w!"
+    chinese: "\u58f0\u671b\u91cd\u7f6e\u4f1a\u6e05\u7a7a\u4f60\u6240\u6709\u7684\u91d1\u94b1\u3001\u76d1\u72f1\u3001\u8f66\u95f4\u3001\u56da\u72af\u548c\u5b88\u536b\uff01"
+    sceneText: 
+  - key: toast_resetting
+    english: "Resetting progress\u2026"
+    ukrainian: "\u0421\u043a\u0438\u0434\u0430\u043d\u043d\u044f \u043f\u0440\u043e\u0433\u0440\u0435\u0441\u0443\u2026"
+    spanish: "Reiniciando el progreso\u2026"
+    german: "Fortschritt wird zur\u00fcckgesetzt\u2026"
+    italian: "Azzeramento dei progressi\u2026"
+    polish: "Resetowanie post\u0119pu\u2026"
+    chinese: "\u6b63\u5728\u91cd\u7f6e\u8fdb\u5ea6\u2026"
+    sceneText: 
+  - key: xp_short
+    english: "XP"
+    ukrainian: "XP"
+    spanish: "XP"
+    german: "EP"
+    italian: "XP"
+    polish: "PD"
+    chinese: "\u7ecf\u9a8c"
+    sceneText: 
+  - key: lb_name_bad
+    english: "This name is not allowed. Please choose another one."
+    ukrainian: "\u0422\u0430\u043a\u0435 \u0456\u043c'\u044f \u043d\u0435 \u043c\u043e\u0436\u043d\u0430 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u0442\u0438. \u041e\u0431\u0435\u0440\u0438 \u0456\u043d\u0448\u0435."
+    spanish: "Este nombre no est\u00e1 permitido. Elige otro."
+    german: "Dieser Name ist nicht erlaubt. Bitte w\u00e4hle einen anderen."
+    italian: "Questo nome non \u00e8 consentito. Scegline un altro."
+    polish: "Ta nazwa jest niedozwolona. Wybierz inn\u0105."
+    chinese: "\u8be5\u540d\u79f0\u4e0d\u53ef\u7528\uff0c\u8bf7\u6362\u4e00\u4e2a\u3002"
+    sceneText: 
+  - key: lb_hidden_name
+    english: "Player"
+    ukrainian: "\u0413\u0440\u0430\u0432\u0435\u0446\u044c"
+    spanish: "Jugador"
+    german: "Spieler"
+    italian: "Giocatore"
+    polish: "Gracz"
+    chinese: "\u73a9\u5bb6"
+    sceneText: 
+  - key: promo_locked
+    english: "Too many attempts. Try again in {0} s"
+    ukrainian: "\u0417\u0430\u0431\u0430\u0433\u0430\u0442\u043e \u0441\u043f\u0440\u043e\u0431. \u0421\u043f\u0440\u043e\u0431\u0443\u0439 \u0449\u0435 \u0440\u0430\u0437 \u0437\u0430 {0} \u0441"
+    spanish: "Demasiados intentos. Int\u00e9ntalo de nuevo en {0} s"
+    german: "Zu viele Versuche. Versuche es in {0} s erneut"
+    italian: "Troppi tentativi. Riprova tra {0} s"
+    polish: "Zbyt wiele pr\u00f3b. Spr\u00f3buj ponownie za {0} s"
+    chinese: "\u5c1d\u8bd5\u6b21\u6570\u8fc7\u591a\uff0c\u8bf7\u5728 {0} \u79d2\u540e\u91cd\u8bd5"
+    sceneText: 
+  - key: promo_level
+    english: "This code works from level {0}"
+    ukrainian: "\u0426\u0435\u0439 \u043a\u043e\u0434 \u0434\u0456\u0454 \u0437 {0} \u0440\u0456\u0432\u043d\u044f"
+    spanish: "Este c\u00f3digo funciona desde el nivel {0}"
+    german: "Dieser Code gilt ab Level {0}"
+    italian: "Questo codice \u00e8 valido dal livello {0}"
+    polish: "Ten kod dzia\u0142a od poziomu {0}"
+    chinese: "\u6b64\u5151\u6362\u7801\u9700\u8fbe\u5230 {0} \u7ea7\u624d\u80fd\u4f7f\u7528"
+    sceneText: 
+  - key: promo_reward_boost
+    english: "Boost: {0}"
+    ukrainian: "\u0411\u0443\u0441\u0442: {0}"
+    spanish: "Potenciador: {0}"
+    german: "Boost: {0}"
+    italian: "Potenziamento: {0}"
+    polish: "Wzmocnienie: {0}"
+    chinese: "\u52a0\u6210\uff1a{0}"
+    sceneText: 
+  - key: wheel_title
+    english: "WHEEL OF FORTUNE"
+    ukrainian: "\u041a\u041e\u041b\u0415\u0421\u041e \u0424\u041e\u0420\u0422\u0423\u041d\u0418"
+    spanish: "RUEDA DE LA FORTUNA"
+    german: "GL\u00dcCKSRAD"
+    italian: "RUOTA DELLA FORTUNA"
+    polish: "KO\u0141O FORTUNY"
+    chinese: "\u5e78\u8fd0\u8f6c\u76d8"
+    sceneText: 
+  - key: wheel_hud
+    english: "Fortune"
+    ukrainian: "\u0424\u043e\u0440\u0442\u0443\u043d\u0430"
+    spanish: "Fortuna"
+    german: "Gl\u00fcck"
+    italian: "Fortuna"
+    polish: "Fortuna"
+    chinese: "\u8f6c\u76d8"
+    sceneText: 
+  - key: wheel_free
+    english: "Free spin"
+    ukrainian: "\u041a\u0440\u0443\u0442\u0438\u0442\u0438 \u0431\u0435\u0437\u043a\u043e\u0448\u0442\u043e\u0432\u043d\u043e"
+    spanish: "Giro gratis"
+    german: "Gratis drehen"
+    italian: "Giro gratis"
+    polish: "Darmowy obr\u00f3t"
+    chinese: "\u514d\u8d39\u8f6c\u4e00\u6b21"
+    sceneText: 
+  - key: wheel_free_in
+    english: "Free in {0}"
+    ukrainian: "\u0411\u0435\u0437\u043a\u043e\u0448\u0442\u043e\u0432\u043d\u043e \u0447\u0435\u0440\u0435\u0437 {0}"
+    spanish: "Gratis en {0}"
+    german: "Gratis in {0}"
+    italian: "Gratis tra {0}"
+    polish: "Za darmo za {0}"
+    chinese: "{0} \u540e\u514d\u8d39"
+    sceneText: 
+  - key: wheel_no_free
+    english: "The free spin is already used"
+    ukrainian: "\u0411\u0435\u0437\u043a\u043e\u0448\u0442\u043e\u0432\u043d\u0435 \u043e\u0431\u0435\u0440\u0442\u0430\u043d\u043d\u044f \u0432\u0436\u0435 \u0432\u0438\u043a\u043e\u0440\u0438\u0441\u0442\u0430\u043d\u043e"
+    spanish: "El giro gratis ya se us\u00f3"
+    german: "Der Gratis-Dreh wurde schon genutzt"
+    italian: "Il giro gratis \u00e8 gi\u00e0 stato usato"
+    polish: "Darmowy obr\u00f3t zosta\u0142 ju\u017c wykorzystany"
+    chinese: "\u514d\u8d39\u6b21\u6570\u5df2\u7528\u5b8c"
+    sceneText: 
+  - key: wheel_odds
+    english: "Drop chances"
+    ukrainian: "\u0428\u0430\u043d\u0441\u0438 \u0432\u0438\u043f\u0430\u0434\u0456\u043d\u043d\u044f"
+    spanish: "Probabilidades"
+    german: "Gewinnchancen"
+    italian: "Probabilit\u00e0"
+    polish: "Szanse"
+    chinese: "\u83b7\u5f97\u6982\u7387"
+    sceneText: 
+  - key: wheel_won
+    english: "You won: {0}"
+    ukrainian: "\u0412\u0438\u0433\u0440\u0430\u0448: {0}"
+    spanish: "Has ganado: {0}"
+    german: "Gewonnen: {0}"
+    italian: "Hai vinto: {0}"
+    polish: "Wygrana: {0}"
+    chinese: "\u83b7\u5f97\uff1a{0}"
+    sceneText: 
+  - key: wheel_prize_coins
+    english: "{0} h of income (${1})"
+    ukrainian: "{0} \u0433\u043e\u0434 \u0434\u043e\u0445\u043e\u0434\u0443 (${1})"
+    spanish: "{0} h de ingresos (${1})"
+    german: "{0} Std. Einkommen (${1})"
+    italian: "{0} h di guadagno (${1})"
+    polish: "{0} godz. dochodu (${1})"
+    chinese: "{0} \u5c0f\u65f6\u6536\u5165\uff08${1}\uff09"
+    sceneText: 
+  - key: wheel_prize_skin
+    english: "Random skin"
+    ukrainian: "\u0412\u0438\u043f\u0430\u0434\u043a\u043e\u0432\u0438\u0439 \u0441\u043a\u0456\u043d"
+    spanish: "Aspecto aleatorio"
+    german: "Zuf\u00e4lliger Skin"
+    italian: "Aspetto casuale"
+    polish: "Losowa sk\u00f3rka"
+    chinese: "\u968f\u673a\u76ae\u80a4"
+    sceneText: 
+  - key: wheel_prize_xp
+    english: "{0}% of a level in XP"
+    ukrainian: "{0}% \u0434\u043e\u0441\u0432\u0456\u0434\u0443 \u0434\u043e \u0440\u0456\u0432\u043d\u044f"
+    spanish: "{0}% de un nivel en XP"
+    german: "{0}% eines Levels als EP"
+    italian: "{0}% di un livello in XP"
+    polish: "{0}% poziomu w PD"
+    chinese: "\u5347\u7ea7\u6240\u9700\u7ecf\u9a8c\u7684 {0}%"
+    sceneText: 
+  - key: wheel_short_hours
+    english: "{0} h"
+    ukrainian: "{0} \u0433\u043e\u0434"
+    spanish: "{0} h"
+    german: "{0} Std."
+    italian: "{0} h"
+    polish: "{0} godz."
+    chinese: "{0}\u5c0f\u65f6"
+    sceneText: 
+  - key: wheel_short_boost_income_x2
+    english: "x2 $"
+    ukrainian: "x2 $"
+    spanish: "x2 $"
+    german: "x2 $"
+    italian: "x2 $"
+    polish: "x2 $"
+    chinese: "x2 $"
+    sceneText: 
+  - key: wheel_short_boost_speed_x2
+    english: "x2 speed"
+    ukrainian: "x2 \u0448\u0432\u0438\u0434\u043a."
+    spanish: "x2 veloc."
+    german: "x2 Tempo"
+    italian: "x2 veloc."
+    polish: "x2 szybk."
+    chinese: "x2 \u901f\u5ea6"
+    sceneText: 
+  - key: wheel_short_skin
+    english: "SKIN"
+    ukrainian: "\u0421\u041a\u0406\u041d"
+    spanish: "ASPECTO"
+    german: "SKIN"
+    italian: "SKIN"
+    polish: "SK\u00d3RKA"
+    chinese: "\u76ae\u80a4"
+    sceneText: 

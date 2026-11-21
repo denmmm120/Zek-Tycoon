@@ -32,6 +32,43 @@ public static class UgsServices
 #endif
     }
 
+    /// <summary>
+    /// Скидання прогресу: видаляємо онлайн-акаунт гравця (разом з ним Unity видаляє його хмарне збереження
+    /// й запис у таблиці лідерів), виходимо й заходимо як зовсім новий анонімний гравець з новим ім'ям.
+    /// Без інтернету видалити старий акаунт не вийде, але гра однаково починає з новим акаунтом.
+    /// </summary>
+    public static async Task ResetAccountAsync()
+    {
+#if ZEK_UGS_AUTH
+        try
+        {
+            if (!await InitializeAsync()) return;
+            IAuthenticationService auth = AuthenticationService.Instance;
+
+            if (auth.IsSignedIn)
+            {
+                try { await auth.DeleteAccountAsync(); }
+                catch (Exception) { }
+            }
+
+            try { if (auth.IsSignedIn) auth.SignOut(true); }
+            catch (Exception) { }
+            try { auth.ClearSessionToken(); }
+            catch (Exception) { }
+            IsSignedIn = false;
+
+            try { await auth.SignInAnonymouslyAsync(); }
+            catch (Exception) { }
+            IsSignedIn = auth.IsSignedIn;
+        }
+        catch (Exception)
+        {
+        }
+#else
+        await Task.CompletedTask;
+#endif
+    }
+
     private static async Task<bool> InitializeInternal()
     {
         try

@@ -116,6 +116,11 @@ public class SaveData
     public List<string> ownedSkins = new List<string>();
     public string equippedSkin;
     public string equippedGuardSkin;
+    /// <summary>Колесо фортуни: коли було останнє безкоштовне обертання (ticks UTC) і скільки обертань усього.</summary>
+    public long wheelLastFreeTicks;
+    public int wheelSpins;
+    /// <summary>Виграш, який ще не видано (гру закрили, поки колесо крутилося). -1 — немає.</summary>
+    public int wheelPendingPrize = -1;
     /// <summary>Уже використані промокоди (у нижньому регістрі).</summary>
     public List<string> redeemedPromoCodes = new List<string>();
     /// <summary>Оброблені покупки (ID транзакцій) — щоб повторна доставка не видала нагороду двічі.</summary>

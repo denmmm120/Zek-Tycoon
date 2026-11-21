@@ -442,6 +442,13 @@ public class PrestigeWindow : MetaWindow
 
     public override void Build(RectTransform content)
     {
+        // Попередження першим і червоним — гравці пропускали, що престиж скидає гроші, цехи й зеків
+        Image warningBox = UIFactory.Box(content, new Color(0.45f, 0.1f, 0.08f, 1f), "Warning");
+        TextMeshProUGUI warning = UIFactory.Label(warningBox.transform, L("prestige_warning"), 32f,
+            new Color(1f, 0.85f, 0.8f), TextAlignmentOptions.Center, FontStyles.Bold);
+        UIFactory.Stretch(warning.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 10f), new Vector2(-20f, -10f));
+        UIFactory.Size(warningBox, -1, 150f);
+
         Paragraph(content, L("prestige_info", Mathf.RoundToInt(GameBalance.Default.prestigeBonusPerPoint * 100f)), 32f);
         Paragraph(content, L("prestige_tokens_info"), 28f, new Color(0.79f, 0.64f, 1f));
 

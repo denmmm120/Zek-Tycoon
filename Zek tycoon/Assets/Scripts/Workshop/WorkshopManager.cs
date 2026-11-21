@@ -331,10 +331,12 @@ public class WorkshopManager : MonoBehaviour
             lastVisit = SaveSystem.Instance.PreviousSessionExitUtc;
 
         if (!lastVisit.HasValue) yield break;
-        TimeSpan timeAway = TrustedTime.UtcNow - lastVisit.Value;
 
-        // Чекаємо кадр, щоб EconomyManager встиг завантажити баланс
+        // Чекаємо кадр, щоб EconomyManager встиг завантажити баланс, і свіжу звірку часу з сервером
+        // (одразу після запуску годинник пристрою ще не перевірено — особливо на iPhone)
         yield return null;
+        yield return TrustedTime.WaitUntilFresh();
+        TimeSpan timeAway = TrustedTime.UtcNow - lastVisit.Value;
 
         if (OfflineEarningsManager.Instance != null)
             OfflineEarningsManager.Instance.AddAwayEarnings(timeAway, income);

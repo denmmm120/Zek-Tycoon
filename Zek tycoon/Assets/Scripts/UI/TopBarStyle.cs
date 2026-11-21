@@ -135,6 +135,58 @@ public static class TopBarStyle
         return button;
     }
 
+    public const string WheelButtonName = "ButtonWheel";
+
+    /// <summary>
+    /// Кнопка колеса фортуни під верхньою панеллю праворуч — навпроти плашки «Цех 1 / 4».
+    /// Повертає кнопку, іконку колеса (щоб її крутити) і плашку «!» (є безкоштовне обертання).
+    /// </summary>
+    public static Button AddWheelButton(Transform root, out RectTransform wheelIcon, out GameObject badge)
+    {
+        wheelIcon = null;
+        badge = null;
+        RectTransform canvasRect = root as RectTransform;
+        if (canvasRect == null) return null;
+
+        Button button = UIFactory.Button(canvasRect, string.Empty, UIFactory.Panel, null, 24f);
+        button.name = WheelButtonName;
+        RectTransform rect = (RectTransform)button.transform;
+        rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
+        rect.pivot = new Vector2(1f, 1f);
+        rect.sizeDelta = new Vector2(150f, 160f);
+        rect.anchoredPosition = new Vector2(-Inset, -(Inset + Height + 12f)); // так само, як «Цех 1 / 4» ліворуч
+
+        Image icon = UIFactory.Icon(rect, FortuneWheel.WheelSprite, 112f);
+        icon.name = "WheelIcon";
+        wheelIcon = icon.rectTransform;
+        wheelIcon.anchorMin = wheelIcon.anchorMax = new Vector2(0.5f, 1f);
+        wheelIcon.pivot = new Vector2(0.5f, 0.5f);
+        wheelIcon.sizeDelta = new Vector2(112f, 112f);
+        wheelIcon.anchoredPosition = new Vector2(0f, -66f);
+
+        TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (label != null)
+        {
+            label.name = "WheelLabel";
+            UIFactory.Stretch(label.rectTransform, new Vector2(0f, 0f), new Vector2(1f, 0.26f), new Vector2(6f, 4f), new Vector2(-6f, 0f));
+            label.color = UIFactory.Gold;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.text = LocalizationManager.Get("wheel_hud");
+        }
+
+        Image badgeImage = UIFactory.Box(rect, UIFactory.Red, "Badge");
+        RectTransform badgeRect = badgeImage.rectTransform;
+        badgeRect.anchorMin = badgeRect.anchorMax = new Vector2(1f, 1f);
+        badgeRect.pivot = new Vector2(0.5f, 0.5f);
+        badgeRect.sizeDelta = new Vector2(44f, 44f);
+        badgeRect.anchoredPosition = new Vector2(-10f, -10f);
+        TextMeshProUGUI badgeText = UIFactory.Label(badgeRect, "!", 28f, Color.white, TextAlignmentOptions.Center, FontStyles.Bold);
+        UIFactory.Fill(badgeText.rectTransform);
+        badge = badgeImage.gameObject;
+
+        return button;
+    }
+
     public static bool HasLeaderboardButton(Transform root) => Find<Button>(root, LeaderboardName) != null;
 
     public static Button AddLeaderboardButton(Transform root)

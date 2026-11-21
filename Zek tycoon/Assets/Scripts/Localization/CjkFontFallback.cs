@@ -28,17 +28,42 @@ public static class CjkFontFallback
     {
         if (font != null) return;
 
-        foreach (var (family, style) in Candidates)
+        // Спершу пробуємо шрифти, які справді є в системі (так шукається швидше).
+        // TextMeshPro пише в консоль рядок про кожен ненайдений шрифт — на час пошуку вимикаємо лог,
+        // щоб не засмічувати консоль 9 «помилками», які насправді не є помилками.
+        var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        try
         {
-            try
+            foreach (string name in Font.GetOSInstalledFontNames()) installed.Add(name);
+        }
+        catch (Exception)
+        {
+        }
+
+        var ordered = new List<(string family, string style)>();
+        foreach (var candidate in Candidates) if (installed.Contains(candidate.family)) ordered.Add(candidate);
+        foreach (var candidate in Candidates) if (!installed.Contains(candidate.family)) ordered.Add(candidate);
+
+        bool logWasEnabled = Debug.unityLogger.logEnabled;
+        Debug.unityLogger.logEnabled = false;
+        try
+        {
+            foreach (var (family, style) in ordered)
             {
-                font = TMP_FontAsset.CreateFontAsset(family, style);
+                try
+                {
+                    font = TMP_FontAsset.CreateFontAsset(family, style);
+                }
+                catch (Exception)
+                {
+                    font = null;
+                }
+                if (font != null) break;
             }
-            catch (Exception)
-            {
-                font = null;
-            }
-            if (font != null) break;
+        }
+        finally
+        {
+            Debug.unityLogger.logEnabled = logWasEnabled;
         }
         if (font == null) return;
 

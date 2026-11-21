@@ -7,15 +7,16 @@ using UnityEngine.UI;
 /// <summary>Збирає елементи інтерфейсу з коду: панелі із заокругленими кутами, тексти, кнопки, списки.</summary>
 public static class UIFactory
 {
-    public static readonly Color Panel = new Color(0.16f, 0.12f, 0.09f, 0.97f);
-    public static readonly Color PanelLight = new Color(0.26f, 0.2f, 0.15f, 1f);
-    public static readonly Color Text = new Color(0.98f, 0.95f, 0.88f, 1f);
-    public static readonly Color TextMuted = new Color(0.78f, 0.72f, 0.62f, 1f);
-    public static readonly Color Green = new Color(0.3f, 0.7f, 0.3f, 1f);
-    public static readonly Color Blue = new Color(0.25f, 0.5f, 0.85f, 1f);
-    public static readonly Color Gold = new Color(0.95f, 0.72f, 0.2f, 1f);
-    public static readonly Color Gray = new Color(0.4f, 0.38f, 0.35f, 1f);
-    public static readonly Color Red = new Color(0.85f, 0.25f, 0.2f, 1f);
+    // Кольори беруться з Assets/Resources/UiTheme.asset — їх можна міняти в інспекторі, навіть під час гри
+    public static Color Panel => UiTheme.Current.panel;
+    public static Color PanelLight => UiTheme.Current.panelLight;
+    public static Color Text => UiTheme.Current.text;
+    public static Color TextMuted => UiTheme.Current.textMuted;
+    public static Color Green => UiTheme.Current.green;
+    public static Color Blue => UiTheme.Current.blue;
+    public static Color Gold => UiTheme.Current.gold;
+    public static Color Gray => UiTheme.Current.gray;
+    public static Color Red => UiTheme.Current.red;
 
     public static TMP_FontAsset Font;
     public static Sprite GemIcon;
@@ -96,6 +97,7 @@ public static class UIFactory
         var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
         if (Font != null) label.font = Font;
         label.text = text;
+        size *= UiTheme.Current.fontScale; // загальний розмір тексту вікон — у UiTheme
         label.fontSize = size;
         label.fontSizeMax = size;
         label.fontSizeMin = Mathf.Min(14f, size);

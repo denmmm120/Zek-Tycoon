@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4c3c668ffc4749a19e945e36413ac55d, type: 3}
+  m_Name: UiTheme
+  m_EditorClassIdentifier: Assembly-CSharp::UiTheme
+  panel: {r: 0.16, g: 0.12, b: 0.09, a: 0.97}
+  panelLight: {r: 0.26, g: 0.2, b: 0.15, a: 1}
+  text: {r: 0.98, g: 0.95, b: 0.88, a: 1}
+  textMuted: {r: 0.78, g: 0.72, b: 0.62, a: 1}
+  fontScale: 1
+  green: {r: 0.3, g: 0.7, b: 0.3, a: 1}
+  blue: {r: 0.25, g: 0.5, b: 0.85, a: 1}
+  gold: {r: 0.95, g: 0.72, b: 0.2, a: 1}
+  gray: {r: 0.4, g: 0.38, b: 0.35, a: 1}
+  red: {r: 0.85, g: 0.25, b: 0.2, a: 1}

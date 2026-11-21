@@ -120,6 +120,37 @@ public class RandomEventDef
     public int minPlayerLevel = 1;
 }
 
+public enum WheelPrizeType
+{
+    /// <summary>Гроші: Amount — скільки годин поточного доходу.</summary>
+    Coins,
+    /// <summary>Кристали: Amount — кількість.</summary>
+    Gems,
+    /// <summary>Безкоштовний буст: Boost Id з розділу Boosts.</summary>
+    Boost,
+    /// <summary>Випадковий скін, якого ще немає (якщо всі є — Fallback Gems кристалів).</summary>
+    Skin,
+    /// <summary>Досвід: Amount — частка досвіду, потрібного до наступного рівня (0.3 = 30%).</summary>
+    Xp
+}
+
+/// <summary>Сектор колеса фортуни. Ключ підпису: wheel_prize_{id}.</summary>
+[Serializable]
+public class WheelPrizeDef
+{
+    public string id;
+    public WheelPrizeType type;
+    [Tooltip("Coins — годин доходу, Gems — кристалів, Xp — частка рівня")]
+    public float amount = 1f;
+    [Tooltip("Для Boost: ID бусту")]
+    public string boostId;
+    [Tooltip("Для Skin: скільки кристалів дати, якщо всі скіни вже є")]
+    public int fallbackGems = 30;
+    [Tooltip("Шанс випадіння відносно інших секторів (показується гравцю у відсотках)")]
+    [Min(0f)] public float weight = 1f;
+    public Color color = Color.white;
+}
+
 [Serializable]
 public class PrisonBalance
 {
@@ -211,7 +242,7 @@ public class GameBalance : ScriptableObject
     [Tooltip("Скільки досвіду треба на перший рівень")]
     public double levelBaseXp = 200;
     [Tooltip("У скільки разів кожен наступний рівень дорожчий за попередній")]
-    public double levelXpGrowth = 1.28;
+    public double levelXpGrowth = 1.2;
     public int levelUpGems = 2;
     [Tooltip("Досвід за одне здане дерево (можна дробове, наприклад 0.6)")]
     public float xpPerWood = 0.6f;
@@ -239,7 +270,7 @@ public class GameBalance : ScriptableObject
     public int offlineDoubleGemsCost = 10;
 
     [Header("Prestige")]
-    public double prestigeBaseEarnings = 1000000;
+    public double prestigeBaseEarnings = 200000000;
     public double prestigeExponent = 0.5;
     public float prestigeBonusPerPoint = 0.1f;
     [Tooltip("Скільки знаків престижу (валюта магазину престижу) дає кожне очко престижу")]
@@ -265,6 +296,15 @@ public class GameBalance : ScriptableObject
     [Tooltip("Додаткові кристали, коли виконано всі тижневі завдання")]
     public int weeklyAllBonusGems = 25;
 
+    [Header("Fortune Wheel")]
+    [Tooltip("Ціна одного обертання в кристалах")]
+    public int wheelSpinGems = 10;
+    [Tooltip("Раз на скільки годин дається безкоштовне обертання")]
+    public float wheelFreeSpinHours = 24f;
+    [Tooltip("З якого рівня гравця з'являється колесо")]
+    public int wheelMinPlayerLevel = 3;
+    public WheelPrizeDef[] wheelPrizes = Array.Empty<WheelPrizeDef>();
+
     [Header("Random Events")]
     public RandomEventDef[] randomEvents = Array.Empty<RandomEventDef>();
     [Tooltip("Найменша пауза між подіями (секунд)")]
@@ -277,6 +317,10 @@ public class GameBalance : ScriptableObject
     [Header("Guards (cards)")]
     public GuardDataSO[] starterGuards = Array.Empty<GuardDataSO>();
     public GuardDataSO[] guardCards = Array.Empty<GuardDataSO>();
+
+    [Header("Remote balance (без оновлення гри)")]
+    [Tooltip("Посилання на balance.json (наприклад, на GitHub Pages). Гра завантажує його при запуску й накладає числа поверх цих. Порожньо — вимкнено")]
+    public string remoteBalanceUrl;
 
     [Header("Anti-cheat time")]
     public string timeServerUrl = "https://www.google.com";
@@ -295,7 +339,15 @@ public class GameBalance : ScriptableObject
         {
             if (cached == null)
             {
-                cached = Resources.Load<GameBalance>(RESOURCE);
+                GameBalance asset = Resources.Load<GameBalance>(RESOURCE);
+                // Під час гри працюємо з копією: віддалені зміни балансу не мають потрапити у файл проєкту
+                if (asset != null && Application.isPlaying)
+                {
+                    cached = Instantiate(asset);
+                    cached.name = asset.name;
+                    RemoteBalance.ApplyCached(cached);
+                }
+                else cached = asset;
                 if (cached == null) cached = CreateInstance<GameBalance>();
             }
             return cached;

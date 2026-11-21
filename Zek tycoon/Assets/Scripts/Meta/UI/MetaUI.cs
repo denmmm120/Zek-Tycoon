@@ -32,7 +32,8 @@ public class MetaUI : MonoBehaviour
 
     private MetaWindow currentWindow;
     private float refreshTimer;
-    private bool dailyShownThisSession;
+    // День, за який вікно щоденної нагороди вже показано (гра може пролежати у фоні до наступного дня)
+    private System.DateTime dailyShownForDay;
     private bool starterShownThisSession;
     private TextMeshProUGUI incomeLabel;
     private string lastBoostSignature;
@@ -523,9 +524,11 @@ public class MetaUI : MonoBehaviour
         RefreshBadges();
         if (currentWindow != null) currentWindow.Refresh();
 
-        if (show && !TutorialManager.IsActive && !dailyShownThisSession && currentWindow == null && DailyReward.CanClaim)
+        // Після повернення з фону чекаємо звірки часу, щоб правильно визначити, чи настав новий день
+        if (show && !TutorialManager.IsActive && currentWindow == null && !TrustedTime.IsStale &&
+            dailyShownForDay != TrustedTime.LocalToday && DailyReward.CanClaim)
         {
-            dailyShownThisSession = true;
+            dailyShownForDay = TrustedTime.LocalToday;
             OpenWindow(TabbedWindows.Rewards(TabbedWindows.RewardsDaily));
         }
 
