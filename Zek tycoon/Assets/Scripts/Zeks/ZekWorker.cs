@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -112,6 +113,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     {
         LocalizationManager.OnLanguageChanged -= RefreshLevelLabel;
         ZekSkins.Changed -= ApplySkin;
+        escapers.Remove(this); // вимкнений зек не має блокувати втечі інших
     }
 
     // Скін з магазину: відтінок і, якщо задано, власні кадри анімації
@@ -347,8 +349,10 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         // Шанс перевіряється не після кожної ходки, а не частіше ніж раз на escapeCheckInterval секунд.
         // Під час туторіалу випадкових втеч немає: гравець ще не знає про них, туторіал сам покаже одну.
         // Риса зека та бунт (випадкова подія) змінюють і шанс, і частоту перевірок.
+        // Тікає лише один зек за раз, і не тоді, коли гравець читає якесь вікно (він би не встиг зловити)
         bool checkNow = Time.time - lastEscapeCheckTime >= EscapeCheckInterval;
-        float escape = checkNow && workshop != null && !TutorialManager.IsActive && !Boosts.NoEscapes
+        float escape = checkNow && workshop != null && !TutorialManager.IsActive && !Boosts.NoEscapes &&
+                       !AnyEscaping && !IsPlayerBusy
             ? EffectiveEscapeChance : 0f;
         if (checkNow) lastEscapeCheckTime = Time.time;
         if (Random.value < escape)
@@ -396,6 +400,29 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
     public bool IsEscaping => isEscaping;
 
+    // Зеки, що тікають просто зараз (у всій грі)
+    private static readonly HashSet<ZekWorker> escapers = new HashSet<ZekWorker>();
+
+    /// <summary>Чи тікає зараз хоч один зек. Поки тікає один, нові втечі не починаються.</summary>
+    public static bool AnyEscaping
+    {
+        get
+        {
+            escapers.RemoveWhere(z => z == null || !z.isEscaping || !z.isActiveAndEnabled);
+            return escapers.Count > 0;
+        }
+    }
+
+    /// <summary>Гравець зараз у вікні (покращення, налаштування тощо) — кнопки «Лови!» не видно, тож утікач чекає.</summary>
+    public static bool IsPlayerBusy => MetaUI.IsWindowOpen;
+
+    /// <summary>Повертає на роботу всіх утікачів (увімкнули буст «Без втеч»). Це не рахується як спіймання.</summary>
+    public static void ReturnAllEscaping()
+    {
+        foreach (ZekWorker zek in new List<ZekWorker>(escapers))
+            if (zek != null && zek.isEscaping && !zek.caught) zek.caught = true;
+    }
+
     /// <summary>Чи можна зараз спіймати цього зека (він тікає, і це не показова втеча в туторіалі).</summary>
     public bool CanBeCaught => isEscaping && catchAllowed && !caught;
 
@@ -429,6 +456,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         currentState = WorkerState.Escaping;
         currentWoodCarried = 0;
         isEscaping = true;
+        escapers.Add(this);
         caught = false;
         catchAllowed = !TutorialManager.IsActive || forcedCatchable;
         bool tutorialCatch = TutorialManager.IsActive && forcedCatchable;
@@ -455,6 +483,13 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         if (spriteRenderer != null) spriteRenderer.flipX = direction < 0f;
         while (Mathf.Abs(transform.position.x - exitPoint.x) > 0.02f && !caught)
         {
+            // Поки гравець у вікні (кнопки «Лови!» не видно), утікач стоїть — зловити можна буде, щойно вікно закриють
+            if (IsPlayerBusy && !tutorialCatch)
+            {
+                yield return null;
+                continue;
+            }
+
             // У навчанні утікач біжить повільніше — щоб гравець устиг розібратися з кнопкою
             float runSpeed = moveSpeed * GameBalance.Default.escapeRunSpeedMultiplier * (tutorialCatch ? 0.5f : 1f);
             transform.position = Vector3.MoveTowards(transform.position, exitPoint, runSpeed * Time.deltaTime);
@@ -467,7 +502,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             float waited = 0f;
             while (waited < GameBalance.Default.escapeReturnDelay && !caught)
             {
-                waited += Time.deltaTime;
+                if (!IsPlayerBusy) waited += Time.deltaTime;
                 yield return null;
             }
         }
@@ -558,11 +593,27 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
                         boosted ? new Color(1f, 0.8f, 0.25f) : new Color(0.6f, 1f, 0.45f),
                         spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder + 6);
                 }
+
+                // Скільки досвіду дала ця ходка — над грошима, блакитним
+                if (storage.LastXp > 0)
+                {
+                    FloatingText.Spawn(coinPosition + new Vector3(0.45f, 0.65f, 0f),
+                        "+" + FormatXp(storage.LastXp) + " " + LocalizationManager.Get("xp_short"),
+                        new Color(0.45f, 0.85f, 1f), spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder + 6);
+                }
             }
         }
 
         currentWoodCarried = 0;
         currentState = WorkerState.Waiting;
+    }
+
+    // Досвід буває дробовим (0.6 за дерево): до 10 — з одним знаком після коми, далі — як гроші (1.2K)
+    private static string FormatXp(double xp)
+    {
+        if (xp >= 10) return NumberFormatter.Format(System.Math.Round(xp));
+        double rounded = System.Math.Round(xp, 1);
+        return rounded.ToString(rounded % 1 == 0 ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     // ---------- Натискання ----------

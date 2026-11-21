@@ -48,6 +48,7 @@ public class MetaRunner : MonoBehaviour
     private void Start()
     {
         StartCoroutine(TrustedTime.Sync(GameBalance.Default.timeServerUrl));
+        StartCoroutine(RemoteBalance.Fetch()); // свіжий баланс з сервера (без оновлення гри)
 
         if (BuildFlavor.ShopEnabled) Store.Initialize();
         GameNotifications.Initialize();
@@ -140,6 +141,7 @@ public class MetaRunner : MonoBehaviour
     {
         if (paused)
         {
+            TrustedTime.MarkStale(); // після повернення час звіряється заново
             TrustedTime.Save();
             GameNotifications.OnPaused(TotalOfflineIncome());
             SendProgressSnapshot();

@@ -177,13 +177,17 @@ MonoBehaviour:
     animations: {fileID: 0}
     guardAnimator: {fileID: 0}
   promoCodes:
-  - code: ZEKSTART
+  - code: 
+    codeHash: 969251d6123b4c80abff5ca890a2c7965172a41478ea8a4bc5b4a2fd58a8d114
+    note: "Test - 50 gems + 10K"
     gems: 50
     coins: 10000
     coinsHours: 0
     skinIds: []
     validUntil:
-  - code: CAMO2026
+  - code: 
+    codeHash: ea80d568915543f2f2aac8d3830aecd11ecebee422c03387224d4d77539e4fd3
+    note: "Test - Camo guard skin"
     gems: 0
     coins: 0
     coinsHours: 1

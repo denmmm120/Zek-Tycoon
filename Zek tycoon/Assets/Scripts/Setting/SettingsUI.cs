@@ -76,8 +76,25 @@ public class SettingsUI : MonoBehaviour
     /// <summary>Залишено для старих кнопок у сценах.</summary>
     public void ResetGame() => ResetProgress();
 
-    public static void ResetProgress()
+    private static bool resetting;
+
+    /// <summary>
+    /// Повне скидання: прогрес на пристрої, онлайн-акаунт (ім'я в таблиці лідерів, хмарне збереження) — гра починається з нуля.
+    /// </summary>
+    public static async void ResetProgress()
     {
+        if (resetting) return;
+        resetting = true;
+        MetaUI.Toast(LocalizationManager.Get("toast_resetting"));
+
+        // Спершу акаунт: інакше хмарне збереження старого акаунта повернуло б прогрес, а ім'я лишилось би старим.
+        // Чекаємо не довше кількох секунд — без інтернету скидаємо лише те, що на пристрої.
+        System.Threading.Tasks.Task account = UgsServices.ResetAccountAsync();
+        await System.Threading.Tasks.Task.WhenAny(account, System.Threading.Tasks.Task.Delay(8000));
+        Leaderboard.ResetLocal();
+        GooglePlayLogin.ResetLocal();
+        resetting = false;
+
         if (SaveSystem.Instance != null)
         {
             SaveSystem.Instance.ResetGame();

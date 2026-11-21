@@ -23,6 +23,13 @@ public static class GooglePlayLogin
 
     public static event Action Changed;
 
+    /// <summary>Після скидання прогресу новий акаунт ще не прив'язаний до Google Play.</summary>
+    public static void ResetLocal()
+    {
+        PlayerPrefs.DeleteKey(LinkedKey);
+        Changed?.Invoke();
+    }
+
     public static bool IsBusy { get; private set; }
 
     /// <summary>Чи можна взагалі увійти через Google Play (плагін встановлено, гра запущена на Android).</summary>

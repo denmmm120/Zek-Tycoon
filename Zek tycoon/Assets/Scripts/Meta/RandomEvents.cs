@@ -121,7 +121,7 @@ public class RandomEvents : MonoBehaviour
             if (def == null || def.weight <= 0f || PlayerLevel.Level < def.minPlayerLevel) continue;
             // Без утеч (буст) бунт і підкоп не мають сенсу
             if (Boosts.NoEscapes && (def.type == RandomEventType.Riot || def.type == RandomEventType.Tunnel)) continue;
-            if (def.type == RandomEventType.Tunnel && FindTunnelZek() == null) continue;
+            if (def.type == RandomEventType.Tunnel && (ZekWorker.AnyEscaping || FindTunnelZek() == null)) continue; // тікає лише один зек за раз
             pool.Add(def);
             total += def.weight;
         }
@@ -222,7 +222,8 @@ public class RandomEvents : MonoBehaviour
     private void OnEscapeCompleted(ZekWorker zek, int lostLevel)
     {
         if (active == null) return;
-        if (active.type == RandomEventType.Inspection) failed = true;
+        // Під бустом «Без втеч» інспекція не зривається (буст і є захистом від утеч)
+        if (active.type == RandomEventType.Inspection && !Boosts.NoEscapes) failed = true;
         if (active.type == RandomEventType.Tunnel && zek == tunnelZek) failed = true;
     }
 

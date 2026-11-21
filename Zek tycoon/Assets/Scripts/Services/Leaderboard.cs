@@ -17,7 +17,8 @@ public static class Leaderboard
     public const int TopCount = 50;
     public const int MaxNameLength = 20;
 
-    private const float SubmitInterval = 60f;
+    // Як часто відправляти зміни доходу (новий рівень відправляється одразу)
+    private const float SubmitInterval = 15f;
     private const string NameChosenKey = "LeaderboardNameChosen";
 
     public struct Row
@@ -76,18 +77,13 @@ public static class Leaderboard
     public static double CurrentScore => Math.Floor(IncomeRate.TotalPerSecond);
 
     /// <summary>
-    /// Що відправляємо в таблицю: найкращий дохід за секунду + рівень гравця / 1000 у дробовій частині.
-    /// Таблиця «Keep best score» приймає лише більший результат (і лише тоді оновлює рівень у метаданих).
-    /// Дробова частина росте з кожним рівнем, тож новий рівень завжди потрапляє в таблицю. На екрані показується ціла частина.
+    /// Що відправляємо в таблицю: поточний дохід за секунду + рівень гравця / 1000 у дробовій частині.
+    /// Дробова частина змінюється з кожним рівнем, тож новий рівень потрапляє в таблицю, навіть якщо дохід той самий.
+    /// На екрані показується лише ціла частина. Таблиця в Unity Cloud має бути з Update type «Keep latest score»,
+    /// інакше Unity не прийме менший дохід (наприклад, після престижу).
     /// </summary>
-    private static double SubmitScore
-    {
-        get
-        {
-            double best = Math.Max(MetaProgress.Get(StatId.MaxIncomePerSecond), CurrentScore);
-            return Math.Floor(Math.Max(0, best)) + Math.Min(PlayerLevel.Level, 999) / 1000.0;
-        }
-    }
+    private static double SubmitScore =>
+        Math.Floor(Math.Max(0, CurrentScore)) + Math.Min(PlayerLevel.Level, 999) / 1000.0;
 
     public static string PlayerName
     {
@@ -123,6 +119,17 @@ public static class Leaderboard
         return result.Length >= 3 ? result : null;
     }
 
+    /// <summary>Після скидання прогресу: забуваємо таблицю й вибране ім'я старого акаунта.</summary>
+    public static void ResetLocal()
+    {
+        Top = new List<Row>();
+        Me = null;
+        lastSubmittedScore = -1;
+        lastSubmitTime = -SubmitInterval;
+        PlayerPrefs.DeleteKey(NameChosenKey);
+        Changed?.Invoke();
+    }
+
     public static void MarkDirty()
     {
         lastSubmittedScore = -1;
@@ -142,7 +149,7 @@ public static class Leaderboard
         if (!IsAvailable || submitting) return;
         double score = SubmitScore;
         lastSubmitTime = Time.unscaledTime;
-        if (score < 1 || Math.Abs(score - lastSubmittedScore) < 0.0005) return;
+        if (score <= 0 || Math.Abs(score - lastSubmittedScore) < 0.0005) return;
 
         submitting = true;
         try
@@ -165,7 +172,7 @@ public static class Leaderboard
     public static async Task<bool> SetPlayerName(string input)
     {
         string name = SanitizeName(input);
-        if (name == null) return false;
+        if (name == null || !NameFilter.IsAllowed(name)) return false;
 #if ZEK_UGS_AUTH
         if (!await UgsServices.InitializeAsync() || !UgsServices.IsSignedIn) return false;
         try
@@ -210,7 +217,7 @@ public static class Leaderboard
 
             lastSubmittedScore = -1;
             double score = SubmitScore;
-            if (score >= 1)
+            if (score > 0)
             {
                 try
                 {
@@ -264,7 +271,9 @@ public static class Leaderboard
     private static Row ToRow(LeaderboardEntry entry, string myId) => new Row
     {
         rank = entry.Rank + 1,
-        name = CleanName(entry.PlayerName),
+        // Неприйнятні імена інших гравців не показуємо (своє гравець бачить у рядку імені)
+        name = entry.PlayerId == myId ? CleanName(entry.PlayerName)
+            : NameFilter.ForDisplay(CleanName(entry.PlayerName), LocalizationManager.Get("lb_hidden_name")),
         score = Math.Floor(entry.Score), // дробова частина — службова (рівень), на екрані не потрібна
         isMe = entry.PlayerId == myId,
         level = ParseLevel(entry.Metadata)

@@ -75,8 +75,13 @@ public class SkinDef
 [Serializable]
 public class PromoCodeDef
 {
-    [Tooltip("Текст промокоду. Регістр і пробіли по краях не важливі")]
+    [Tooltip("Текст промокоду. ⚠ Перед збіркою натисніть ⋮ → Hash promo codes на ShopConfig: текст заміниться на хеш, " +
+             "і код неможливо буде витягнути з файлів гри. Регістр і пробіли по краях не важливі")]
     public string code;
+    [Tooltip("Хеш коду (заповнюється командою Hash promo codes). Сам текст коду в гру не потрапляє")]
+    public string codeHash;
+    [Tooltip("Для себе: що це за код (наприклад, «стрім 12.12»). Сам код сюди не пишіть")]
+    public string note;
     public int gems;
     [Tooltip("Фіксована кількість монет")]
     public double coins;
@@ -84,8 +89,14 @@ public class PromoCodeDef
     public float coinsHours;
     [Tooltip("ID скінів зі списку Skins")]
     public string[] skinIds = Array.Empty<string>();
+    [Tooltip("ID бусту з GameBalance → Boosts, який увімкнеться безкоштовно (наприклад, income_x2)")]
+    public string boostId;
+    [Tooltip("Перший день дії у форматі 2026-12-01 (порожньо — одразу)")]
+    public string validFrom;
     [Tooltip("Останній день дії у форматі 2026-12-31 (порожньо — без обмеження)")]
     public string validUntil;
+    [Tooltip("З якого рівня гравця код працює")]
+    [Min(1)] public int minPlayerLevel = 1;
 }
 
 /// <summary>

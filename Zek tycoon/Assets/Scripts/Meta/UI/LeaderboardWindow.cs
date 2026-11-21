@@ -224,9 +224,16 @@ public class LeaderboardWindow : MetaWindow
     {
         if (savingName || nameInput == null) return;
 
-        if (Leaderboard.SanitizeName(nameInput.text) == null)
+        string sanitized = Leaderboard.SanitizeName(nameInput.text);
+        if (sanitized == null)
         {
             nameMessage = L("lb_name_invalid");
+            MetaUI.Rebuild();
+            return;
+        }
+        if (!NameFilter.IsAllowed(sanitized))
+        {
+            nameMessage = L("lb_name_bad");
             MetaUI.Rebuild();
             return;
         }

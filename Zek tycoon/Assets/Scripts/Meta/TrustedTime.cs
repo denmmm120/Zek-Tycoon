@@ -32,6 +32,26 @@ public static class TrustedTime
 
     public static event Action Synced;
 
+    /// <summary>
+    /// Час ще не звірено після запуску або повернення з фону. Поки так, офлайн-дохід чекає звірки (WaitUntilFresh),
+    /// щоб не порахувати відсутність за неточним годинником пристрою.
+    /// </summary>
+    public static bool IsStale { get; private set; } = true;
+
+    /// <summary>Гра йде у фон — після повернення час треба звірити заново.</summary>
+    public static void MarkStale() => IsStale = true;
+
+    /// <summary>Чекає свіжої звірки з сервером, але не довше timeoutSeconds (без інтернету — береться годинник пристрою).</summary>
+    public static IEnumerator WaitUntilFresh(float timeoutSeconds = 5f)
+    {
+        float waited = 0f;
+        while (IsStale && waited < timeoutSeconds)
+        {
+            waited += Time.unscaledDeltaTime;
+            yield return null;
+        }
+    }
+
     public static DateTime UtcNow
     {
         get
@@ -109,6 +129,7 @@ public static class TrustedTime
                 anchorUtcTicks = server.Ticks + halfTrip * TimeSpan.TicksPerMillisecond;
                 anchorElapsedMs = receivedAt;
                 IsSynced = true;
+                IsStale = false;
                 Save();
                 PlayerPrefs.Save();
                 Synced?.Invoke();

@@ -55,6 +55,55 @@ public class PersistentUI : MonoBehaviour
             leaderboardLabel = leaderboardButton.GetComponentInChildren<TextMeshProUGUI>(true);
         }
         RefreshLeaderboardLabel();
+
+        wheelButton = TopBarStyle.AddWheelButton(transform, out wheelIcon, out wheelBadge);
+        if (wheelButton != null)
+        {
+            wheelButton.onClick.AddListener(OpenWheel);
+            wheelButton.gameObject.SetActive(false);
+        }
+    }
+
+    // ---------- Колесо фортуни ----------
+
+    private Button wheelButton;
+    private RectTransform wheelIcon;
+    private GameObject wheelBadge;
+    private float wheelTimer;
+
+    private static void OpenWheel()
+    {
+        if (SettingsUI.IsOpen || MetaUI.IsWindowOpen) return;
+        Feedback.Tap(null);
+        MetaUI.Open(new FortuneWheelWindow());
+    }
+
+    private void Update()
+    {
+        if (wheelButton == null) return;
+
+        // Колесо повільно обертається, а з безкоштовним обертанням — швидше, щоб привернути увагу
+        if (wheelButton.gameObject.activeSelf && wheelIcon != null)
+            wheelIcon.Rotate(0f, 0f, -(wheelBadge != null && wheelBadge.activeSelf ? 90f : 20f) * Time.unscaledDeltaTime);
+
+        wheelTimer -= Time.unscaledDeltaTime;
+        if (wheelTimer > 0f) return;
+        wheelTimer = 0.5f;
+
+        bool show = WorkshopManager.Instance != null && FortuneWheel.IsAvailable && !SettingsUI.IsOpen;
+        if (wheelButton.gameObject.activeSelf != show) wheelButton.gameObject.SetActive(show);
+        if (show && wheelBadge != null)
+        {
+            bool free = FortuneWheel.HasFreeSpin;
+            if (wheelBadge.activeSelf != free) wheelBadge.SetActive(free);
+        }
+    }
+
+    private void RefreshWheelLabel()
+    {
+        if (wheelButton == null) return;
+        TextMeshProUGUI label = wheelButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (label != null && label.name == "WheelLabel") label.text = LocalizationManager.Get("wheel_hud");
     }
 
     private GameObject mapButtonFrame;
@@ -67,6 +116,7 @@ public class PersistentUI : MonoBehaviour
         SceneManager.sceneLoaded += OnSceneLoaded;
         LocalizationManager.OnLanguageChanged += RefreshLeaderboardLabel;
         LocalizationManager.OnLanguageChanged += RefreshLevel;
+        LocalizationManager.OnLanguageChanged += RefreshWheelLabel;
         PlayerLevel.Changed += RefreshLevel;
     }
 
@@ -75,6 +125,7 @@ public class PersistentUI : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
         LocalizationManager.OnLanguageChanged -= RefreshLeaderboardLabel;
         LocalizationManager.OnLanguageChanged -= RefreshLevel;
+        LocalizationManager.OnLanguageChanged -= RefreshWheelLabel;
         PlayerLevel.Changed -= RefreshLevel;
     }
 

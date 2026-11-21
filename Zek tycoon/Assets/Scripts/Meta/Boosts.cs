@@ -59,6 +59,12 @@ public static class Boosts
         return true;
     }
 
+    /// <summary>Безкоштовний буст (нагорода за промокод тощо).</summary>
+    public static void Grant(BoostDef def, string source)
+    {
+        if (def != null) Activate(def, source);
+    }
+
     public static void BuyWithAd(BoostDef def, Action<bool> done)
     {
         if (def == null || !def.allowAd)
@@ -89,6 +95,10 @@ public static class Boosts
             active.Add(found);
         }
         found.endTicks = Math.Max(found.endTicks, now) + duration;
+
+        // «Без втеч» діє одразу: утікачі, що вже біжать, повертаються на роботу
+        // (інакше їхня втеча ще могла б зірвати, наприклад, «Інспекцію»)
+        if (def.type == BoostType.NoEscapes) ZekWorker.ReturnAllEscaping();
 
         MetaProgress.Add(StatId.BoostsUsed);
         GameAnalytics.Event("boost_activated", ("boost", def.id), ("source", source));

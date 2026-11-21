@@ -414,6 +414,9 @@ public class SettingsWindow : MetaWindow
     public override string TitleKey => "ui_settings_title";
     public override bool RequiresPrison => false;
 
+    // Налаштування закриваються лише хрестиком: повзунки звуку легко «промахнути» повз вікно
+    public override bool CloseOnOutsideTap => false;
+
     public override void Build(RectTransform content)
     {
         AddSlider(content, "ui_music", GameAudioSettings.MusicVolume, GameAudioSettings.SetMusicVolume);

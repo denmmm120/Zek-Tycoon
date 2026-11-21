@@ -12,6 +12,7 @@ public class PromoCodeWindow : MetaWindow
     private TextMeshProUGUI result;
 
     public override string TitleKey => "title_promo";
+    public override bool CloseOnOutsideTap => false; // відкривається з налаштувань — закривається так само, хрестиком
     public override bool RequiresPrison => false;
 
     public override void Build(RectTransform content)

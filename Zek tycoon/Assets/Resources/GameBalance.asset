@@ -42,7 +42,7 @@ MonoBehaviour:
   traitRerollGems: 15
   maxPlayerLevel: 100
   levelBaseXp: 200
-  levelXpGrowth: 1.28
+  levelXpGrowth: 1.2
   levelUpGems: 2
   xpPerWood: 0.6
   xpWoodWorkshopBonus: 0.1
@@ -60,52 +60,52 @@ MonoBehaviour:
   - sceneName: Prison_1
     resource: {fileID: 11400000, guid: 9333c7b416a2415eaeb68638d24845b1, type: 2}
     incomeMultiplier: 1
-    costMultiplier: 1
+    costMultiplier: 1.2
     baseEscapeChance: 0.15
     workshopCosts:
     - 500
-    - 1000
-    - 5000
-    - 50000
-    workshopLevels: 0100000003000000060000000a000000i
+    - 1500
+    - 10000
+    - 80000
+    workshopLevels: 0100000002000000060000000c000000i
   - sceneName: Prison_2
     resource: {fileID: 11400000, guid: 53430deb4455442fbf6081966bbc86c9, type: 2}
-    incomeMultiplier: 50
-    costMultiplier: 100
+    incomeMultiplier: 40
+    costMultiplier: 400
     baseEscapeChance: 0.15
     workshopCosts:
     - 500
-    - 1000
-    - 5000
-    - 50000
-    workshopLevels: 0d000000100000001300000016000000i
+    - 1500
+    - 10000
+    - 80000
+    workshopLevels: 10000000130000001800000020000000i
   - sceneName: Prison_3
     resource: {fileID: 11400000, guid: 708fb178390e48f0b63341c008e4f901, type: 2}
-    incomeMultiplier: 2500
-    costMultiplier: 10000
+    incomeMultiplier: 1600
+    costMultiplier: 64000
     baseEscapeChance: 0.15
     workshopCosts:
     - 500
-    - 1000
-    - 5000
-    - 50000
-    workshopLevels: 190000001c0000002000000024000000i
+    - 1500
+    - 10000
+    - 80000
+    workshopLevels: 23000000270000002c00000031000000i
   - sceneName: Prison_4
     resource: {fileID: 11400000, guid: 568733afa161457d8c73b83341720c23, type: 2}
-    incomeMultiplier: 125000
-    costMultiplier: 1000000
+    incomeMultiplier: 64000
+    costMultiplier: 12800000
     baseEscapeChance: 0.15
     workshopCosts:
     - 500
-    - 1000
-    - 5000
-    - 50000
-    workshopLevels: 280000002c0000003000000034000000i
+    - 1500
+    - 10000
+    - 80000
+    workshopLevels: 3300000036000000390000003e000000i
   maxOfflineHours: 2
   offlineEarningsMultiplier: 0.5
   minSecondsAway: 30
   offlineDoubleGemsCost: 10
-  prestigeBaseEarnings: 1000000
+  prestigeBaseEarnings: 200000000
   prestigeExponent: 0.5
   prestigeBonusPerPoint: 0.1
   prestigeTokensPerPoint: 1
@@ -457,6 +457,66 @@ MonoBehaviour:
   weeklyQuestCount: 3
   dailyAllBonusGems: 5
   weeklyAllBonusGems: 25
+  wheelSpinGems: 10
+  wheelFreeSpinHours: 24
+  wheelMinPlayerLevel: 3
+  wheelPrizes:
+  - id: coins_small
+    type: 0
+    amount: 0.5
+    boostId: 
+    fallbackGems: 50
+    weight: 28
+    color: {r: 0.95, g: 0.75, b: 0.25, a: 1}
+  - id: gems_small
+    type: 1
+    amount: 5
+    boostId: 
+    fallbackGems: 50
+    weight: 22
+    color: {r: 0.45, g: 0.35, b: 0.9, a: 1}
+  - id: boost_income
+    type: 2
+    amount: 1
+    boostId: income_x2
+    fallbackGems: 50
+    weight: 14
+    color: {r: 0.3, g: 0.7, b: 0.3, a: 1}
+  - id: coins_big
+    type: 0
+    amount: 2
+    boostId: 
+    fallbackGems: 50
+    weight: 12
+    color: {r: 1, g: 0.55, b: 0.2, a: 1}
+  - id: xp
+    type: 4
+    amount: 0.3
+    boostId: 
+    fallbackGems: 50
+    weight: 10
+    color: {r: 0.3, g: 0.7, b: 0.95, a: 1}
+  - id: boost_speed
+    type: 2
+    amount: 1
+    boostId: speed_x2
+    fallbackGems: 50
+    weight: 9
+    color: {r: 0.2, g: 0.55, b: 0.5, a: 1}
+  - id: gems_big
+    type: 1
+    amount: 25
+    boostId: 
+    fallbackGems: 50
+    weight: 4
+    color: {r: 0.65, g: 0.3, b: 0.85, a: 1}
+  - id: skin
+    type: 3
+    amount: 1
+    boostId: 
+    fallbackGems: 50
+    weight: 1
+    color: {r: 0.9, g: 0.25, b: 0.3, a: 1}
   randomEvents:
   - id: inspection
     type: 0
@@ -525,6 +585,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e54d83d825f94905bdfc8df8b72ed674, type: 2}
   - {fileID: 11400000, guid: a91097b1deda4fedbed162092f9acee7, type: 2}
   - {fileID: 11400000, guid: dcf786aac1de40fd809e250aef6593ac, type: 2}
+  remoteBalanceUrl: https://anastasiisush.github.io/Policy/balance.json
   timeServerUrl: https://www.google.com
   privacyPolicyUrl: https://anastasiisush.github.io/Policy/
   privacyPolicyVersion: 1
