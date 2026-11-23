@@ -4,17 +4,9 @@ using System.Linq;
 using UnityEditor;
 using UnityEditor.Build;
 
-/// <summary>
-/// Вмикає код сервісів, коли встановлено відповідний пакет:
-///  Ads Mediation (LevelPlay) → ZEK_LEVELPLAY, Authentication → ZEK_UGS_AUTH, Cloud Save → ZEK_UGS_CLOUDSAVE,
-///  Analytics → ZEK_UGS_ANALYTICS, Mobile Notifications → ZEK_NOTIFICATIONS, Google Play Games → ZEK_GPGS,
-///  In-App Purchasing → ZEK_IAP.
-/// Лежить в окремій збірці, тож працює, навіть якщо основний код тимчасово не компілюється.
-/// </summary>
 [InitializeOnLoad]
 internal static class ZekServiceDefines
 {
-    // Пакет або папка в Assets (Google Play Games for Unity ставиться і як .unitypackage, і як пакет)
     private static readonly (string define, string package, string folder)[] Services =
     {
         ("ZEK_LEVELPLAY", "com.unity.services.levelplay", null),
@@ -34,7 +26,6 @@ internal static class ZekServiceDefines
         NamedBuildTarget.Standalone,
     };
 
-    // Під Web сервісні символи не ставляться взагалі (ці SDK там не працюють), а прапорець itch.io — так
     private static readonly NamedBuildTarget[] ItchTargets =
     {
         NamedBuildTarget.Android,
@@ -42,12 +33,11 @@ internal static class ZekServiceDefines
         NamedBuildTarget.WebGL,
     };
 
-    // ---------- Збірка для itch.io ----------
 
     private const string ItchDefine = "ZEK_ITCHIO";
+    private const string FakeStoreDefine = "IAP_FAKE_STORE_DEFAULT";
     private const string ItchMenu = "Tools/Zek Tycoon/Itch.io Build";
 
-    /// <summary>Сервіси, яких немає в збірці для itch.io: реклама, магазин Google Play і Google Play Games.</summary>
     private static readonly HashSet<string> DisabledForItch = new HashSet<string> { "ZEK_LEVELPLAY", "ZEK_IAP", "ZEK_GPGS" };
 
     private static bool IsItchBuild
@@ -120,6 +110,12 @@ internal static class ZekServiceDefines
             var defines = new List<string>(current.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries));
             bool itch = defines.Contains(ItchDefine);
             bool changed = false;
+
+            if (!defines.Contains(FakeStoreDefine))
+            {
+                defines.Add(FakeStoreDefine);
+                changed = true;
+            }
             foreach (var (define, package, _) in Services)
             {
                 bool want = found.Contains(package) && !(itch && DisabledForItch.Contains(define));

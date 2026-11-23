@@ -3,12 +3,6 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using UnityEngine;
 
-/// <summary>
-/// Промокоди в ShopConfig: замінює текст коду на його хеш, щоб код не можна було витягнути з файлів гри.
-///  - ⋮ (меню компонента) на ShopConfig → Hash promo codes, або Tools → Zek Tycoon → Hash promo codes;
-///  - перед кожною збіркою це робиться автоматично.
-/// Сам код після хешування ніде не зберігається — запишіть його собі (поле Note — для підказки, без самого коду).
-/// </summary>
 public class PromoCodeTools : IPreprocessBuildWithReport
 {
     public int callbackOrder => 0;
@@ -48,7 +42,6 @@ public class PromoCodeTools : IPreprocessBuildWithReport
     [MenuItem("Tools/Zek Tycoon/Copy promo code hash…", priority = 41)]
     private static void CopyHash()
     {
-        // Для balance.json: хеш нового коду, який видається без оновлення гри
         string code = EditorInputDialog.Show("Хеш промокоду", "Введіть код:", "");
         if (string.IsNullOrWhiteSpace(code)) return;
         string hash = PromoCodes.Hash(code);
@@ -57,7 +50,6 @@ public class PromoCodeTools : IPreprocessBuildWithReport
     }
 }
 
-/// <summary>Просте вікно з полем введення (у Unity немає вбудованого).</summary>
 public class EditorInputDialog : EditorWindow
 {
     private string message;

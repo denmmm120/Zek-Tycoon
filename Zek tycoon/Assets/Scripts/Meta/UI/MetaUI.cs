@@ -300,10 +300,10 @@ public class MetaUI : MonoBehaviour
 
         if (BuildFlavor.ShopEnabled)
             AddBarButton(row, "shop", "meta_shop", new Color(0.95f, 0.5f, 0.15f), () => OpenWindow(new ShopWindow()));
-        AddBarButton(row, "wardrobe", "meta_wardrobe", new Color(0.65f, 0.35f, 0.9f), () => OpenWindow(new WardrobeWindow()));
         // «Нагороди»: щоденна нагорода, завдання й досягнення — вкладки одного вікна (id лишився "achievements" для туторіалу)
         AddBarButton(row, "achievements", "meta_achievements", UIFactory.Gold, () => OpenWindow(TabbedWindows.Rewards()));
-        AddBarButton(row, "cards", "meta_cards", UIFactory.Blue, () => OpenWindow(new CardsWindow()));
+        // «Персонажі»: охоронці (картки й скіни) і зеки (скіни) — одне вікно замість «Скінів» і «Охоронців»
+        AddBarButton(row, "characters", "meta_characters", UIFactory.Blue, () => OpenWindow(new CharactersWindow()));
         AddBarButton(row, "boosts", "meta_boosts", UIFactory.Green, () => OpenWindow(new BoostsWindow()));
         AddBarButton(row, "prestige", "meta_prestige", new Color(0.6f, 0.35f, 0.85f), () => OpenWindow(TabbedWindows.Prestige()));
     }

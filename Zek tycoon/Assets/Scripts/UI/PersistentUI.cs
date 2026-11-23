@@ -80,6 +80,7 @@ public class PersistentUI : MonoBehaviour
 
     private void Update()
     {
+        AnimateXpPopup();
         if (wheelButton == null) return;
 
         // Колесо повільно обертається, а з безкоштовним обертанням — швидше, щоб привернути увагу
@@ -118,6 +119,7 @@ public class PersistentUI : MonoBehaviour
         LocalizationManager.OnLanguageChanged += RefreshLevel;
         LocalizationManager.OnLanguageChanged += RefreshWheelLabel;
         PlayerLevel.Changed += RefreshLevel;
+        PlayerLevel.XpGained += ShowXpGained;
     }
 
     private void OnDisable()
@@ -127,6 +129,7 @@ public class PersistentUI : MonoBehaviour
         LocalizationManager.OnLanguageChanged -= RefreshLevel;
         LocalizationManager.OnLanguageChanged -= RefreshWheelLabel;
         PlayerLevel.Changed -= RefreshLevel;
+        PlayerLevel.XpGained -= ShowXpGained;
     }
 
     private void Start() => RefreshLevel();
@@ -135,6 +138,57 @@ public class PersistentUI : MonoBehaviour
     {
         if (levelLabel != null) levelLabel.text = LocalizationManager.Get("zek_level_short", PlayerLevel.Level);
         if (levelFill != null) UIFactory.SetProgress(levelFill, PlayerLevel.Progress01);
+    }
+
+    // ---------- «+N XP» біля рівня ----------
+
+    private TextMeshProUGUI xpPopup;
+    private double xpPopupAmount;
+    private float xpPopupTime;
+    private const float XpPopupDuration = 1.4f;
+
+    /// <summary>Досвід за покупку, досягнення, завдання тощо: «+N XP» вилітає з плашки рівня (кілька поспіль — додаються).</summary>
+    private void ShowXpGained(double amount)
+    {
+        if (levelLabel == null) return;
+        RectTransform chip = levelLabel.transform.parent as RectTransform;
+        if (chip == null) return;
+
+        if (xpPopup == null)
+        {
+            xpPopup = UIFactory.Label(chip, string.Empty, 40f, new Color(0.45f, 0.85f, 1f), TextAlignmentOptions.Center, FontStyles.Bold);
+            xpPopup.name = "XpPopup";
+            xpPopup.enableAutoSizing = false;
+            xpPopup.textWrappingMode = TextWrappingModes.NoWrap;
+            xpPopup.outlineWidth = 0.2f;
+            xpPopup.outlineColor = new Color32(20, 30, 50, 255);
+            if (levelLabel.font != null) xpPopup.font = levelLabel.font;
+            RectTransform rect = xpPopup.rectTransform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
+            rect.pivot = new Vector2(0.5f, 1f);
+            rect.sizeDelta = new Vector2(260f, 60f);
+            Canvas popupCanvas = xpPopup.gameObject.AddComponent<Canvas>(); // поверх сусідніх плашок
+            popupCanvas.overrideSorting = true;
+            popupCanvas.sortingOrder = 50;
+        }
+
+        // Якщо попередній підпис ще видно — додаємо до нього
+        xpPopupAmount = xpPopupTime > 0f ? xpPopupAmount + amount : amount;
+        xpPopupTime = XpPopupDuration;
+        xpPopup.text = "+" + NumberFormatter.Format(xpPopupAmount) + " " + LocalizationManager.Get("xp_short");
+        xpPopup.gameObject.SetActive(true);
+    }
+
+    private void AnimateXpPopup()
+    {
+        if (xpPopup == null || xpPopupTime <= 0f) return;
+        xpPopupTime -= Time.unscaledDeltaTime;
+        float t = 1f - Mathf.Clamp01(xpPopupTime / XpPopupDuration);
+        xpPopup.rectTransform.anchoredPosition = new Vector2(0f, -10f - 50f * t);
+        Color color = xpPopup.color;
+        color.a = t < 0.7f ? 1f : Mathf.InverseLerp(1f, 0.7f, t);
+        xpPopup.color = color;
+        if (xpPopupTime <= 0f) xpPopup.gameObject.SetActive(false);
     }
 
     private static void OpenAccount()

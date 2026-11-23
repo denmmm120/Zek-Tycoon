@@ -74,7 +74,7 @@ public class QuestsWindow : MetaWindow
 
             Button claim = quest.claimed
                 ? UIFactory.Button(row, L("ui_claimed"), UIFactory.Gray, null, 28f)
-                : UIFactory.PriceButton(row, UIFactory.GemIcon, "+" + def.gems, UIFactory.Gold, () => OnClaim(period, quest), 32f);
+                : UIFactory.PriceButton(row, UIFactory.GemIcon, GemsAndXp(def.gems, def.xp), UIFactory.Gold, () => OnClaim(period, quest), 32f);
             UIFactory.Size(claim, 220f, 110f);
             claim.interactable = !quest.claimed;
 
@@ -104,7 +104,7 @@ public class QuestsWindow : MetaWindow
             return;
         }
         Feedback.Purchase(row != null ? row.claim.transform : null);
-        MetaUI.Toast(L("toast_gems", def.gems));
+        MetaUI.Toast(GemsAndXpToast(def.gems, def.xp));
         MetaUI.Rebuild();
     }
 

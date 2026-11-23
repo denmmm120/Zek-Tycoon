@@ -56,6 +56,95 @@ public class PromoCodeWindow : MetaWindow
 }
 
 // ======================================================================
+// Персонажі: один розділ для охоронців і зеків
+//   Охоронці → підвкладки «Картки» (купівля охоронців) і «Скіни»
+//   Зеки     → скіни зеків
+// ======================================================================
+
+public class CharactersWindow : MetaWindow
+{
+    public enum Section { Guards, Zeks }
+    public enum GuardPage { Cards, Skins }
+
+    private static Section lastSection = Section.Guards;
+    private static GuardPage lastGuardPage = GuardPage.Cards;
+
+    private Section section;
+    private GuardPage guardPage;
+    private MetaWindow inner;
+
+    private static readonly Color SectionColor = new Color(0.65f, 0.35f, 0.9f);
+
+    /// <summary>Відкривається там, де гравець був минулого разу.</summary>
+    public CharactersWindow() : this(lastSection, lastGuardPage) { }
+
+    public CharactersWindow(Section section, GuardPage guardPage = GuardPage.Cards)
+    {
+        this.section = section;
+        this.guardPage = guardPage;
+    }
+
+    /// <summary>Вкладка зі скінами зеків чи охоронців (з магазину).</summary>
+    public static CharactersWindow Skins(SkinTarget target) =>
+        target == SkinTarget.Guard ? new CharactersWindow(Section.Guards, GuardPage.Skins) : new CharactersWindow(Section.Zeks);
+
+    public override string TitleKey => "title_characters";
+    public override bool RequiresPrison => inner != null ? inner.RequiresPrison : false;
+
+    public override void Build(RectTransform content)
+    {
+        lastSection = section;
+        lastGuardPage = guardPage;
+
+        // Верхній вибір: Охоронці / Зеки
+        RectTransform sections = TabRow(content, 110f);
+        AddTabButton(sections, L("wardrobe_tab_guards"), section == Section.Guards, SectionColor, 34f, () => section = Section.Guards);
+        AddTabButton(sections, L("wardrobe_tab_zeks"), section == Section.Zeks, SectionColor, 34f, () => section = Section.Zeks);
+
+        if (section == Section.Guards)
+        {
+            // Підвибір охоронців: Картки / Скіни
+            RectTransform pages = TabRow(content, 84f);
+            AddTabButton(pages, L("characters_cards"), guardPage == GuardPage.Cards, UIFactory.Blue, 28f, () => guardPage = GuardPage.Cards);
+            AddTabButton(pages, L("characters_skins"), guardPage == GuardPage.Skins, UIFactory.Blue, 28f, () => guardPage = GuardPage.Skins);
+
+            inner = guardPage == GuardPage.Cards ? new CardsWindow() : new WardrobeWindow(SkinTarget.Guard, false);
+        }
+        else
+        {
+            inner = new WardrobeWindow(SkinTarget.Zek, false);
+        }
+
+        inner.Build(content);
+    }
+
+    private static RectTransform TabRow(RectTransform content, float height)
+    {
+        RectTransform row = UIFactory.HRow(content, 14f, new RectOffset(), TextAnchor.MiddleCenter);
+        row.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
+        UIFactory.Size(row, -1, height);
+        return row;
+    }
+
+    private void AddTabButton(RectTransform row, string label, bool selected, Color color, float fontSize, System.Action select)
+    {
+        Button button = UIFactory.Button(row, label, selected ? color : UIFactory.PanelLight, () =>
+        {
+            if (selected) return;
+            inner?.OnClosed();
+            select();
+            Feedback.Tap(null);
+            MetaUI.Rebuild();
+        }, fontSize);
+        UIFactory.Size(button, -1, -1, 1f);
+    }
+
+    public override void Refresh() => inner?.Refresh();
+
+    public override void OnClosed() => inner?.OnClosed();
+}
+
+// ======================================================================
 // Гардероб: скіни зеків і охоронців
 // ======================================================================
 
@@ -63,12 +152,15 @@ public class WardrobeWindow : MetaWindow
 {
     private static SkinTarget lastTab = SkinTarget.Zek;
     private readonly SkinTarget tab;
+    private readonly bool showTabs;
 
     public WardrobeWindow() : this(lastTab) { }
 
-    public WardrobeWindow(SkinTarget tab)
+    /// <param name="showTabs">false — вікно вбудоване в «Персонажі», де вкладки «Охоронці / Зеки» вже є</param>
+    public WardrobeWindow(SkinTarget tab, bool showTabs = true)
     {
         this.tab = tab;
+        this.showTabs = showTabs;
         lastTab = tab;
     }
 
@@ -79,11 +171,14 @@ public class WardrobeWindow : MetaWindow
 
     public override void Build(RectTransform content)
     {
-        RectTransform tabs = UIFactory.HRow(content, 14f, new RectOffset(), TextAnchor.MiddleCenter);
-        tabs.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
-        UIFactory.Size(tabs, -1, 110f);
-        AddTab(tabs, SkinTarget.Zek, "wardrobe_tab_zeks");
-        AddTab(tabs, SkinTarget.Guard, "wardrobe_tab_guards");
+        if (showTabs)
+        {
+            RectTransform tabs = UIFactory.HRow(content, 14f, new RectOffset(), TextAnchor.MiddleCenter);
+            tabs.GetComponent<HorizontalLayoutGroup>().childForceExpandWidth = true;
+            UIFactory.Size(tabs, -1, 110f);
+            AddTab(tabs, SkinTarget.Zek, "wardrobe_tab_zeks");
+            AddTab(tabs, SkinTarget.Guard, "wardrobe_tab_guards");
+        }
 
         AddDefaultRow(content);
 
@@ -107,7 +202,7 @@ public class WardrobeWindow : MetaWindow
         {
             if (target == tab) return;
             Feedback.Tap(null);
-            MetaUI.Open(new WardrobeWindow(target));
+            MetaUI.Open(CharactersWindow.Skins(target));
         }, 34f);
         UIFactory.Size(button, -1, -1, 1f);
     }

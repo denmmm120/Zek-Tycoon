@@ -51,6 +51,64 @@ public class RandomEvents : MonoBehaviour
         instance = host.AddComponent<RandomEvents>();
     }
 
+    // ---------- Для тестів (вікно Tools → Zek Tycoon → Event Tester) ----------
+
+    /// <summary>Назва події, що йде зараз (або null).</summary>
+    public static string ActiveEventId => instance != null && instance.active != null ? instance.active.id : null;
+
+    /// <summary>Скільки секунд лишилось до наступної події (від'ємне — ще не заплановано).</summary>
+    public static float SecondsUntilNext => instance != null ? instance.nextEventIn : -1f;
+
+    /// <summary>Скільки секунд лишилось до кінця поточної події.</summary>
+    public static float ActiveTimeLeft => instance != null && instance.active != null ? instance.timeLeft : 0f;
+
+    /// <summary>Чому події зараз не йдуть самі (null — усе гаразд).</summary>
+    public static string BlockReason
+    {
+        get
+        {
+            if (WorkshopManager.Instance == null) return "not_in_prison";
+            if (TutorialManager.IsActive) return "tutorial";
+            if (PlayerLevel.Level < Balance.eventMinPlayerLevel) return "player_level";
+            if (Balance.randomEvents == null || Balance.randomEvents.Length == 0) return "no_events";
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Запускає подію просто зараз, оминаючи паузу, рівень гравця й вагу. Поточна подія скасовується.
+    /// Повертає null, якщо подію запущено, або причину, чому ні.
+    /// </summary>
+    public static string DebugStart(string id)
+    {
+        if (instance == null) return "RandomEvents ще не створено (запусти Play Mode)";
+        if (WorkshopManager.Instance == null) return "Події працюють лише у в'язниці (Prison_1…4)";
+
+        RandomEventDef def = null;
+        foreach (RandomEventDef candidate in Balance.randomEvents)
+            if (candidate != null && candidate.id == id) { def = candidate; break; }
+        if (def == null) return "Немає події з id '" + id + "' у GameBalance";
+
+        if (def.type == RandomEventType.Tunnel && FindTunnelZek() == null)
+            return "Для підкопу потрібен зек, що працює в поточному цеху (натисни RUN або найми охоронця)";
+
+        if (instance.active != null) instance.Finish(false, true);
+        instance.StartEvent(def);
+        return instance.active == def ? null : "Подію скасовано одразу після старту";
+    }
+
+    /// <summary>Наступна випадкова подія — через стільки секунд.</summary>
+    public static void DebugScheduleIn(float seconds)
+    {
+        if (instance != null) instance.nextEventIn = Mathf.Max(0.1f, seconds);
+    }
+
+    /// <summary>Завершує поточну подію: успіхом (з нагородою) або провалом.</summary>
+    public static void DebugFinish(bool success)
+    {
+        if (instance != null && instance.active != null) instance.Finish(success);
+    }
+
     private void OnEnable()
     {
         SceneManager.sceneLoaded += OnSceneLoaded;

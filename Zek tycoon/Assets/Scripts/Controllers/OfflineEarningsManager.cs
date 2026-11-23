@@ -2,11 +2,12 @@ using System;
 using UnityEngine;
 
 /// <summary>
-/// Видає дохід, який в'язниця накопичила без гравця:
-///  - коли гравець заходить у в'язницю (після іншої в'язниці, карти або запуску гри) — викликає WorkshopManager,
-///  - після повернення з фону на телефоні — для поточної в'язниці.
-/// Заробляють лише цехи з охоронцем. Після довгої відсутності показується вікно OfflineEarningsWindow,
-/// де дохід можна подвоїти за рекламу або кристали.
+/// Офлайн-дохід: скільки грошей заробили цехи з охоронцем, поки гравця не було.
+/// - Після повернення з фону рахує дохід поточної в'язниці; WorkshopManager викликає AddAwayEarnings для в'язниць,
+///   у які гравець заходить після перерви.
+/// - Ліміт годин і частка доходу — GameBalance → Offline Earnings + бонуси магазину престижу.
+/// - Після довгої відсутності показує вікно OfflineEarningsWindow (забрати, x2 за рекламу або кристали).
+/// Синглтон, живе в сцені Boot.
 /// </summary>
 public class OfflineEarningsManager : MonoBehaviour
 {
@@ -14,7 +15,6 @@ public class OfflineEarningsManager : MonoBehaviour
 
     private const string LEGACY_EXIT_KEY = "LastExitTime";
 
-    // Ліміт годин, множник, мінімальна відсутність і ціна подвоєння — у GameBalance → Offline Earnings
     private static GameBalance Balance => GameBalance.Default;
 
     private double pendingEarnings;
@@ -31,11 +31,9 @@ public class OfflineEarningsManager : MonoBehaviour
         }
         Instance = this;
 
-        // Старий ключ більше не використовується — час виходу тепер у файлі збереження
         PlayerPrefs.DeleteKey(LEGACY_EXIT_KEY);
     }
 
-    /// <summary>Нарахувати дохід в'язниці за час, поки гравця в ній не було.</summary>
     public void AddAwayEarnings(TimeSpan timeAway, double incomePerSecond)
     {
         ProcessTimeAway(timeAway, incomePerSecond);
@@ -56,17 +54,14 @@ public class OfflineEarningsManager : MonoBehaviour
         }
     }
 
-    // Після повернення з фону спершу звіряємо час із сервером, а вже потім рахуємо, скільки гравця не було
     private System.Collections.IEnumerator ProcessResume(DateTime pausedAt)
     {
         yield return TrustedTime.WaitUntilFresh();
 
-        // Інші в'язниці рахують свій час самі (за часом останнього візиту)
         double income = WorkshopManager.Instance != null ? WorkshopManager.Instance.GetAutomatedIncomePerSecond() : 0;
         ProcessTimeAway(TrustedTime.UtcNow - pausedAt, income);
     }
 
-    /// <summary>Скасувати нарахування (наприклад, після скидання прогресу).</summary>
     public void CancelPending()
     {
         pendingEarnings = 0;
@@ -79,9 +74,8 @@ public class OfflineEarningsManager : MonoBehaviour
         if (EconomyManager.Instance == null || incomePerSecond <= 0) return;
 
         double seconds = timeAway.TotalSeconds;
-        if (seconds <= 0) return; // годинник перевели назад
+        if (seconds <= 0) return;
 
-        // Магазин престижу додає години до ліміту і підвищує частку офлайн-доходу (не більше 100%)
         double cappedSeconds = Math.Min(seconds, (Balance.maxOfflineHours + PrestigeShop.OfflineHoursBonus) * 3600.0);
         double rate = Math.Min(1.0, Balance.offlineEarningsMultiplier + PrestigeShop.OfflineRateBonus);
         double earned = cappedSeconds * incomePerSecond * rate;
@@ -89,7 +83,6 @@ public class OfflineEarningsManager : MonoBehaviour
 
         pendingEarnings += earned;
 
-        // Вікно показуємо лише після довгої відсутності; дрібні суми видаємо одразу
         if (seconds >= Balance.minSecondsAway)
             Show(timeAway);
         else
@@ -98,7 +91,7 @@ public class OfflineEarningsManager : MonoBehaviour
 
     private void Show(TimeSpan timeAway)
     {
-        if (MetaUI.Current is OfflineEarningsWindow) return; // вікно вже відкрите — сума в ньому оновиться сама
+        if (MetaUI.Current is OfflineEarningsWindow) return;
         MetaUI.Open(new OfflineEarningsWindow(this, timeAway));
     }
 

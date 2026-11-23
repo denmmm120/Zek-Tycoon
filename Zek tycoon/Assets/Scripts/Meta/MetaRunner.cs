@@ -119,8 +119,10 @@ public class MetaRunner : MonoBehaviour
 
         secondTimer += Time.unscaledDeltaTime;
         if (secondTimer < 1f) return;
+        float elapsed = Math.Min(secondTimer, 5f);
         secondTimer = 0f;
 
+        BackgroundIncome.Tick(elapsed); // дохід в'язниць, де гравця зараз немає
         Boosts.Cleanup();
         PlayerLevel.EnsureMigrated();
         Quests.EnsureCurrent();
