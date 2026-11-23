@@ -141,6 +141,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         ApplySkin();
 
         FitToScreen();
+        StandOnGround();
         CalculateWalkPoints();
 
         Conveyor conveyor = GetComponentInParent<Conveyor>();
@@ -175,6 +176,48 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
         ShiftInside(treePoint, left, right);
         ShiftInside(storagePoint, left, right);
+    }
+
+    /// <summary>
+    /// Ставить зека ногами на ту саму висоту, де стоїть склад (на сіру платформу).
+    /// Кадри зеків мають різні прозорі поля знизу, тож без цього зек міг з'являтися нижче платформи.
+    /// </summary>
+    private void StandOnGround()
+    {
+        if (spriteRenderer == null || storagePoint == null) return;
+
+        // Міряємо по кадру анімації «стоїть», а не по картинці з префаба
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            Animate();
+            animator.Update(0f);
+        }
+
+        SpriteRenderer ground = storagePoint.GetComponentInChildren<SpriteRenderer>();
+        if (!TryVisibleBottom(spriteRenderer, out float feet) || !TryVisibleBottom(ground, out float floor)) return;
+
+        float shift = floor - feet;
+        if (Mathf.Abs(shift) > 0.01f) transform.position += new Vector3(0f, shift, 0f);
+    }
+
+    /// <summary>Нижній край намальованої частини спрайта (без прозорих полів) у світових координатах.</summary>
+    private static bool TryVisibleBottom(SpriteRenderer renderer, out float bottom)
+    {
+        bottom = 0f;
+        if (renderer == null || renderer.sprite == null) return false;
+
+        Vector2[] vertices = renderer.sprite.vertices;
+        if (vertices == null || vertices.Length == 0)
+        {
+            bottom = renderer.bounds.min.y;
+            return true;
+        }
+
+        bottom = float.MaxValue;
+        Transform t = renderer.transform;
+        foreach (Vector2 v in vertices)
+            bottom = Mathf.Min(bottom, t.TransformPoint(new Vector3(v.x, renderer.flipY ? -v.y : v.y, 0f)).y);
+        return true;
     }
 
     private static void ShiftInside(Transform target, float left, float right)

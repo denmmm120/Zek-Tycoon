@@ -65,17 +65,27 @@ public static class PlayerLevel
 
     public static bool Meets(int requiredLevel) => Level >= requiredLevel;
 
-    public static void AddXp(double amount)
+    /// <summary>
+    /// Гравець отримав досвід не за дрова (покупка, покращення, досягнення, завдання…) — верхня панель показує «+N XP».
+    /// За дрова підпис уже з'являється над складом, тож про них ця подія не повідомляє.
+    /// </summary>
+    public static event Action<double> XpGained;
+
+    public static void AddXp(double amount) => AddXp(amount, true);
+
+    public static void AddXp(double amount, bool announce)
     {
         if (amount <= 0 || SaveSystem.Instance == null) return;
         EnsureMigrated();
 
         int before = Level;
-        MetaProgress.Add(StatId.Experience, Math.Round(amount));
+        double rounded = Math.Round(amount);
+        MetaProgress.Add(StatId.Experience, rounded);
         int after = Level;
 
         if (after > before) OnLevelUp(before, after);
         Changed?.Invoke();
+        if (announce && rounded > 0) XpGained?.Invoke(rounded);
     }
 
     public static void OnStat(StatId stat, double amount)
@@ -106,7 +116,7 @@ public static class PlayerLevel
         if (whole >= 1)
         {
             woodXpRemainder -= whole;
-            AddXp(whole);
+            AddXp(whole, false); // підпис уже показано над складом
         }
         return xp;
     }

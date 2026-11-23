@@ -100,7 +100,7 @@ MonoBehaviour:
     - 1500
     - 10000
     - 80000
-    workshopLevels: 3300000036000000390000003e000000i
+    workshopLevels: 33000000360000003900000043000000i
   maxOfflineHours: 2
   offlineEarningsMultiplier: 0.5
   minSecondsAway: 30

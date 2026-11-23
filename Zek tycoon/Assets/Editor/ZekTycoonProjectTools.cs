@@ -6,16 +6,10 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Меню Tools → Zek Tycoon. Виправляє і перевіряє сцени та префаби проєкту.
-/// Працює лише в редакторі, у білд не потрапляє.
-/// </summary>
 public static class ZekTycoonProjectTools
 {
-    // Тимчасове посилання на політику конфіденційності. Замініть на справжнє перед релізом!
     private const string PrivacyPolicyUrl =
         "https://anastasiisush.github.io/Policy/";
-    // Поля, без яких скрипт не працюватиме. Решта полів — необов'язкові.
     private static readonly Dictionary<string, string[]> RequiredFields = new Dictionary<string, string[]>
     {
         { nameof(EconomyManager), new[] { "tMoney" } },
@@ -37,7 +31,6 @@ public static class ZekTycoonProjectTools
         string startScene = SceneManager.GetActiveScene().path;
         var report = new StringBuilder("[Zek Tycoon] Fix Project:\n");
 
-        // 1. Префаби — спочатку, бо сцени містять їхні екземпляри
         int prefabFixes = 0;
         foreach (string path in AllPrefabPaths())
         {
@@ -58,7 +51,6 @@ public static class ZekTycoonProjectTools
         }
         report.AppendLine($"Префаби: прибрано порожніх компонентів — {prefabFixes}");
 
-        // 2. Сцени з Build Settings
         foreach (string scenePath in BuildScenePaths())
         {
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -129,7 +121,6 @@ public static class ZekTycoonProjectTools
             }
         }
 
-        // Першою має бути сцена з менеджерами: Boot, а якщо її ще не створено — перша в'язниця
         string first = BuildScenePaths().FirstOrDefault();
         bool hasBoot = BuildScenePaths().Any(p => p.EndsWith("/" + SaveSystem.BootScene + ".unity"));
         string expectedFirst = hasBoot ? SaveSystem.BootScene : SaveSystem.FirstPrisonScene;
@@ -144,10 +135,6 @@ public static class ZekTycoonProjectTools
             Debug.LogWarning($"[Zek Tycoon] Validate: знайдено проблем — {problems.Count}\n• " + string.Join("\n• ", problems));
     }
 
-    /// <summary>
-    /// Прибирає з префабів цехів і зі сцен конвеєри, розставлені вручну.
-    /// Перший конвеєр цеху тепер створюється з префаба під час запуску (Workshop.SpawnFirstConveyor).
-    /// </summary>
     [MenuItem("Tools/Zek Tycoon/Remove Static Conveyors", priority = 2)]
     public static void RemoveStaticConveyors()
     {
@@ -156,7 +143,6 @@ public static class ZekTycoonProjectTools
         string startScene = SceneManager.GetActiveScene().path;
         var report = new StringBuilder("[Zek Tycoon] Remove Static Conveyors:\n");
 
-        // 1. Префаби цехів — із їхніх екземплярів у сценах конвеєр зникне сам
         foreach (string path in AllPrefabPaths())
         {
             GameObject root = PrefabUtility.LoadPrefabContents(path);
@@ -178,7 +164,6 @@ public static class ZekTycoonProjectTools
             }
         }
 
-        // 2. Конвеєри, поставлені прямо в сцені
         foreach (string scenePath in BuildScenePaths())
         {
             Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Single);
@@ -198,11 +183,6 @@ public static class ZekTycoonProjectTools
         if (!string.IsNullOrEmpty(startScene)) EditorSceneManager.OpenScene(startScene, OpenSceneMode.Single);
         Debug.Log(report.ToString());
     }
-
-    /// <summary>
-    /// Залишає в кожній сцені лише перший цех. Решта цехів створюються з нього під час запуску —
-    /// їх кількість і ціни беруться з GameBalance → Prisons → Workshop Costs.
-    /// </summary>
     [MenuItem("Tools/Zek Tycoon/Remove Extra Workshops From Scenes", priority = 3)]
     public static void RemoveExtraWorkshops()
     {
@@ -254,12 +234,6 @@ public static class ZekTycoonProjectTools
         if (!string.IsNullOrEmpty(startScene)) EditorSceneManager.OpenScene(startScene, OpenSceneMode.Single);
         Debug.Log(report.ToString());
     }
-
-    /// <summary>
-    /// Створює сцену-завантажувач Boot і переносить у неї глобальні менеджери з першої в'язниці
-    /// (SaveSystem, EconomyManager, OfflineEarningsManager, верхня панель). Boot стає першою сценою в Build Settings.
-    /// Після цього гра стартує з Boot і одразу відкриває потрібну в'язницю (GameBootstrap).
-    /// </summary>
     [MenuItem("Tools/Zek Tycoon/Create Boot Scene", priority = 4)]
     public static void CreateBootScene()
     {
@@ -283,8 +257,6 @@ public static class ZekTycoonProjectTools
         Scene prison = EditorSceneManager.OpenScene(prisonPath, OpenSceneMode.Single);
         Scene boot = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
 
-        // Переносимо кореневі об'єкти, на яких висять менеджери. Усе, що вони тримають усередині
-        // (тексти грошей на верхній панелі тощо), переїжджає разом із ними, і посилання зберігаються.
         var moved = new List<string>();
         foreach (GameObject root in prison.GetRootGameObjects())
         {
@@ -304,7 +276,6 @@ public static class ZekTycoonProjectTools
             return;
         }
 
-        // Камера, щоб у редакторі не було напису «No cameras rendering» на той кадр, поки відкрита Boot
         SceneManager.SetActiveScene(boot);
         var cameraObject = new GameObject("Boot Camera");
         var camera = cameraObject.AddComponent<Camera>();
@@ -317,7 +288,6 @@ public static class ZekTycoonProjectTools
         EditorSceneManager.MarkSceneDirty(prison);
         EditorSceneManager.SaveScene(prison);
 
-        // Boot — перша сцена білда
         var scenes = EditorBuildSettings.scenes.Where(s => s.path != bootPath).ToList();
         scenes.Insert(0, new EditorBuildSettingsScene(bootPath, true));
         EditorBuildSettings.scenes = scenes.ToArray();
@@ -327,7 +297,6 @@ public static class ZekTycoonProjectTools
         Debug.Log($"[Zek Tycoon] Створено {bootPath}. Перенесено: {string.Join(", ", moved)}. Boot тепер перша сцена в Build Settings.");
     }
 
-    // Лінія конвеєра — дочірній об'єкт цеху, в якому лежить склад
     private static int RemoveStaticLines(Workshop workshop)
     {
         var lines = new HashSet<GameObject>();
@@ -336,7 +305,6 @@ public static class ZekTycoonProjectTools
             Transform line = storage.transform.parent;
             if (line == null || line == workshop.transform) continue;
 
-            // Частину екземпляра префаба в сцені видалити не можна — вона прибирається в самому префабі
             if (PrefabUtility.IsPartOfPrefabInstance(line.gameObject) &&
                 !PrefabUtility.IsAddedGameObjectOverride(line.gameObject)) continue;
 
@@ -360,8 +328,6 @@ public static class ZekTycoonProjectTools
         Debug.Log("[Zek Tycoon] Збереження видалено: " + path);
     }
 
-    // ---------- Допоміжне ----------
-
     private static IEnumerable<string> BuildScenePaths() =>
         EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path);
 
@@ -377,7 +343,6 @@ public static class ZekTycoonProjectTools
             int count = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(go);
             if (count == 0) continue;
 
-            // На екземплярі префаба порожній компонент зазвичай походить із самого префаба — його вже почищено вище
             if (PrefabUtility.IsPartOfPrefabInstance(go))
             {
                 GameObject source = PrefabUtility.GetCorrespondingObjectFromSource(go);

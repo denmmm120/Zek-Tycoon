@@ -6,12 +6,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TextCore.LowLevel;
 
-/// <summary>
-/// Стиль інтерфейсу прямо в редакторі:
-///  - створює спрайт панелей із заокругленими кутами (Assets/Resources/UI/RoundedRect.png);
-///  - щойно відкривається сцена з верхньою панеллю (Boot), застосовує до неї стиль вікон,
-///    тож панель виглядає так само і без запуску гри. Сцену після цього треба зберегти.
-/// </summary>
 [InitializeOnLoad]
 internal static class ZekUiStyleEditor
 {
@@ -57,7 +51,6 @@ internal static class ZekUiStyleEditor
             : "[Zek Tycoon] Верхня панель уже в новому стилі або її не знайдено.");
     }
 
-    /// <summary>Застосовує стиль до верхньої панелі в сцені. true — якщо щось змінилось.</summary>
     private static bool StyleScene(Scene scene)
     {
         if (!scene.IsValid() || !scene.isLoaded) return false;
@@ -91,7 +84,6 @@ internal static class ZekUiStyleEditor
                 changed = true;
             }
 
-            // Панель «Купити цех»
             foreach (WorkshopManager manager in root.GetComponentsInChildren<WorkshopManager>(true))
             {
                 var so = new SerializedObject(manager);
@@ -108,7 +100,6 @@ internal static class ZekUiStyleEditor
                 changed = true;
             }
 
-            // Напис «Цех 1 / 4» у в'язницях
             foreach (WorkshopManager manager in root.GetComponentsInChildren<WorkshopManager>(true))
             {
                 var title = new SerializedObject(manager).FindProperty("workshopTitleText")?.objectReferenceValue as TextMeshProUGUI;
@@ -134,7 +125,6 @@ internal static class ZekUiStyleEditor
         return changed;
     }
 
-    /// <summary>Створює шрифт TextMeshPro (динамічний) з Russo One, якщо його ще немає.</summary>
     private static void EnsureFontAsset()
     {
         if (AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(FontAssetPath) != null) return;
@@ -166,7 +156,6 @@ internal static class ZekUiStyleEditor
         AssetDatabase.ImportAsset(FontAssetPath);
     }
 
-    /// <summary>Створює і налаштовує спрайт панелей, якщо його ще немає.</summary>
     private static void EnsureRoundedSprite()
     {
         if (!File.Exists(SpritePath))

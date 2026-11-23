@@ -5,18 +5,20 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Зберігає прогрес у JSON-файл.
-/// Дані тримаються в пам'яті (Data) і пишуться на диск:
-///  - одразу після важливих дій (SaveGame),
-///  - раз на autosaveInterval секунд, якщо щось змінилось (MarkDirty),
-///  - при згортанні та закритті гри.
+/// Збереження прогресу в JSON-файл (Application.persistentDataPath/savegame.json). Синглтон, живе в сцені Boot.
+/// - Дані тримаються в пам'яті (Data, тип SaveData) і пишуться на диск: SaveGame() — одразу після важливих дій,
+///   MarkDirty() — під час автозбереження раз на кілька секунд, а також при згортанні та закритті гри.
+/// - Запис через тимчасовий файл, щоб збереження не зіпсувалось, якщо гра закриється посеред запису.
+/// - PrestigeReset — скидання для престижу (в'язниці й гроші), ResetGame — повне скидання прогресу,
+///   ApplyCloudSave — підміна даних новішою хмарною копією.
+/// - MigrateIfNeeded доповнює збереження зі старих версій гри, щоб гравці нічого не втратили.
+/// Для тестів: Tools → Zek Tycoon → Delete Save.
 /// </summary>
 public class SaveSystem : MonoBehaviour
 {
     public static SaveSystem Instance { get; private set; }
 
     public const string FirstPrisonScene = "Prison_1";
-    /// <summary>Сцена-завантажувач із глобальними менеджерами (перша в Build Settings).</summary>
     public const string BootScene = "Boot";
     private const string SAVE_FILE = "savegame.json";
 
@@ -24,7 +26,6 @@ public class SaveSystem : MonoBehaviour
 
     public SaveData Data { get; private set; }
 
-    /// <summary>Коли гравець востаннє був у грі до цього запуску (для офлайн-доходу). null — перший запуск.</summary>
     public DateTime? PreviousSessionExitUtc { get; private set; }
 
     private string savePath;
@@ -76,13 +77,11 @@ public class SaveSystem : MonoBehaviour
         }
     }
 
-    /// <summary>Позначити, що дані змінились — збереження відбудеться під час найближчого автозбереження.</summary>
     public void MarkDirty()
     {
         isDirty = true;
     }
 
-    /// <summary>Повертає збережені дані (з пам'яті, без читання диска).</summary>
     public SaveData LoadGame() => Data;
 
     public void SaveGame()
@@ -96,14 +95,13 @@ public class SaveSystem : MonoBehaviour
             Data.totalPrisoners = EconomyManager.Instance.totalPrisoners;
         }
 
-        // Стан в'язниці оновлюємо лише коли ми в ній. На карті дані в'язниць не чіпаємо.
         if (WorkshopManager.Instance != null)
         {
             PrisonSaveData prison = WorkshopManager.Instance.GetPrisonSaveData();
             if (prison != null)
             {
                 Data.SetPrison(prison);
-                Data.lastPrisonScene = prison.sceneName; // на карті не змінюється — запам'ятовуємо саме в'язницю
+                Data.lastPrisonScene = prison.sceneName;
             }
         }
 
@@ -119,10 +117,6 @@ public class SaveSystem : MonoBehaviour
         CloudSave.Push();
     }
 
-    /// <summary>
-    /// Престиж: в'язниці й гроші скидаються, а кристали, картки, досягнення, статистика й очки престижу лишаються.
-    /// Гра відкривається з першої в'язниці, туторіал повторно не показується.
-    /// </summary>
     public void PrestigeReset()
     {
         isResetting = true;
@@ -148,7 +142,6 @@ public class SaveSystem : MonoBehaviour
         SceneManager.LoadScene(FirstPrisonScene);
     }
 
-    /// <summary>Хмарна копія новіша за локальну: підміняємо дані й перезавантажуємо гру з потрібної в'язниці.</summary>
     public void ApplyCloudSave(SaveData cloud)
     {
         if (cloud == null) return;
@@ -159,7 +152,6 @@ public class SaveSystem : MonoBehaviour
         ReadPreviousExit();
         WriteToDisk(Data);
 
-        // Прогрес відновлено з хмари (наприклад, після перевстановлення) — туторіал гравцю вже не потрібен
         if (Data.prisons.Count > 0) TutorialManager.MarkDone();
 
         if (EconomyManager.Instance != null) EconomyManager.Instance.InitializeEconomy();
@@ -179,19 +171,18 @@ public class SaveSystem : MonoBehaviour
         Data = new SaveData();
         PreviousSessionExitUtc = null;
 
-        // Скидаємо PlayerPrefs, але залишаємо налаштування звуку та мову
         float music = PlayerPrefs.GetFloat(GameAudioSettings.MusicKey, 1f);
         float sfx = PlayerPrefs.GetFloat(GameAudioSettings.SfxKey, 1f);
         bool hasLanguage = PlayerPrefs.HasKey(LocalizationManager.LanguageKey);
         int language = PlayerPrefs.GetInt(LocalizationManager.LanguageKey, 0);
         int privacy = PlayerPrefs.GetInt(PrivacyConsent.AcceptedVersionKey, 0);
         PlayerPrefs.DeleteAll();
-        if (privacy > 0) PlayerPrefs.SetInt(PrivacyConsent.AcceptedVersionKey, privacy); // згоду повторно не питаємо
+        if (privacy > 0) PlayerPrefs.SetInt(PrivacyConsent.AcceptedVersionKey, privacy);
         TutorialManager.OnProgressReset();
         if (hasLanguage) PlayerPrefs.SetInt(LocalizationManager.LanguageKey, language);
         PlayerPrefs.SetFloat(GameAudioSettings.MusicKey, music);
         PlayerPrefs.SetFloat(GameAudioSettings.SfxKey, sfx);
-        TrustedTime.Save(); // захищений час переживає скидання прогресу
+        TrustedTime.Save();
         PlayerPrefs.Save();
 
         if (EconomyManager.Instance != null) EconomyManager.Instance.InitializeEconomy();
@@ -211,8 +202,6 @@ public class SaveSystem : MonoBehaviour
     {
         SaveGame();
     }
-
-    // ---------- Диск ----------
 
     private SaveData ReadFromDisk()
     {
@@ -234,7 +223,6 @@ public class SaveSystem : MonoBehaviour
     {
         try
         {
-            // Пишемо у тимчасовий файл і підміняємо — так файл не зіпсується, якщо гра закриється посеред запису
             string tempPath = savePath + ".tmp";
             File.WriteAllText(tempPath, JsonUtility.ToJson(data, true));
             if (File.Exists(savePath)) File.Delete(savePath);
@@ -261,14 +249,12 @@ public class SaveSystem : MonoBehaviour
         if (data.prestigeUpgrades == null) data.prestigeUpgrades = new System.Collections.Generic.List<StatEntry>();
         if (data.ownedProducts == null) data.ownedProducts = new System.Collections.Generic.List<string>();
 
-        // Магазин престижу з'явився пізніше: гравці з престижем отримують знаки за вже зароблені очки
         if (data.prestigeShopVersion < 1)
         {
             data.prestigeShopVersion = 1;
             data.prestigeTokens += data.prestigePoints;
         }
 
-        // v1: усі цехи лежали в одному списку і належали першій в'язниці
         if (data.workshops != null && data.workshops.Count > 0 && data.GetPrison(FirstPrisonScene) == null)
         {
             data.SetPrison(new PrisonSaveData

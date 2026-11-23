@@ -37,6 +37,14 @@ public abstract class MetaWindow
     }
 
     protected static string Percent(float value01) => Mathf.RoundToInt(value01 * 100f) + "%";
+
+    /// <summary>Текст нагороди на кнопці: «+5» і під ним блакитне «+25 XP».</summary>
+    protected static string GemsAndXp(int gems, double xp) =>
+        "+" + gems + (xp > 0 ? "\n<size=70%><color=#73D9FF>+" + NumberFormatter.Format(xp) + " " + L("xp_short") + "</color></size>" : string.Empty);
+
+    /// <summary>Повідомлення після отримання: «+5 кристалів · +25 XP».</summary>
+    protected static string GemsAndXpToast(int gems, double xp) =>
+        L("toast_gems", gems) + (xp > 0 ? "  ·  +" + NumberFormatter.Format(xp) + " " + L("xp_short") : string.Empty);
 }
 
 // ======================================================================
@@ -89,7 +97,7 @@ public class AchievementsWindow : MetaWindow
 
             Button claim = claimed
                 ? UIFactory.Button(row, L("ui_claimed"), UIFactory.Gray, null, 28f)
-                : UIFactory.PriceButton(row, UIFactory.GemIcon, "+" + def.gems, UIFactory.Gold, () => OnClaim(def), 32f);
+                : UIFactory.PriceButton(row, UIFactory.GemIcon, GemsAndXp(def.gems, GameBalance.Default.xpAchievement), UIFactory.Gold, () => OnClaim(def), 32f);
             UIFactory.Size(claim, 220f, 110f);
             claim.interactable = !claimed;
 
@@ -106,7 +114,7 @@ public class AchievementsWindow : MetaWindow
             return;
         }
         Feedback.Purchase(row != null ? row.claim.transform : null);
-        MetaUI.Toast(L("toast_gems", def.gems));
+        MetaUI.Toast(GemsAndXpToast(def.gems, GameBalance.Default.xpAchievement));
         MetaUI.Rebuild();
     }
 
@@ -267,7 +275,7 @@ public class GuardPickerWindow : MetaWindow
 
         if (!GameBalance.Default.guardCards.Any(GuardCards.IsOwned))
         {
-            Button more = UIFactory.Button(content, L("picker_more"), UIFactory.Blue, () => MetaUI.Open(new CardsWindow()), 32f);
+            Button more = UIFactory.Button(content, L("picker_more"), UIFactory.Blue, () => MetaUI.Open(new CharactersWindow(CharactersWindow.Section.Guards, CharactersWindow.GuardPage.Cards)), 32f);
             UIFactory.Size(more, -1, 110f);
         }
     }
@@ -520,7 +528,7 @@ public class DailyWindow : MetaWindow
 
         RectTransform grid = UIFactory.Node("Days", content);
         var layout = grid.gameObject.AddComponent<GridLayoutGroup>();
-        layout.cellSize = new Vector2(205f, 250f);
+        layout.cellSize = new Vector2(205f, 285f);
         layout.spacing = new Vector2(16f, 16f);
         layout.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         layout.constraintCount = 4;
@@ -546,6 +554,16 @@ public class DailyWindow : MetaWindow
             string gems = "+" + DailyReward.GemsForDay(day);
             TextMeshProUGUI amount = UIFactory.Label(column, done ? "<s>" + gems + "</s>" : gems, 36f, UIFactory.Text, TextAlignmentOptions.Center, FontStyles.Bold);
             UIFactory.Size(amount, -1, 56f);
+
+            // Щодня ще й досвід
+            int dailyXp = GameBalance.Default.xpDailyClaim;
+            if (dailyXp > 0)
+            {
+                string xpText = "+" + dailyXp + " " + L("xp_short");
+                TextMeshProUGUI xp = UIFactory.Label(column, done ? "<s>" + xpText + "</s>" : xpText, 26f,
+                    new Color(0.45f, 0.85f, 1f), TextAlignmentOptions.Center, FontStyles.Bold);
+                UIFactory.Size(xp, -1, 32f);
+            }
         }
 
         claim = UIFactory.Button(content, string.Empty, UIFactory.Gold, OnClaim, 42f);

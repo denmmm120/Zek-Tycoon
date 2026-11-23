@@ -1,5 +1,13 @@
 using UnityEngine;
 
+/// <summary>
+/// Камера в'язниці.
+/// - Гравець перетягує пальцем / мишею — камера прокручується лише по вертикалі в межах minY..maxY.
+/// - WorkshopManager викликає MoveToPosition, коли гравець перемикає цех (камера плавно переїжджає по X).
+/// - TutorialManager викликає FocusOnY, щоб показати потрібну кнопку.
+/// Перетягування не починається над UI (кнопки, вікна, налаштування, затемнення туторіалу).
+/// Висить на Main Camera у сценах в'язниць.
+/// </summary>
 public class CameraController : MonoBehaviour
 {
     private Vector3 dragOrigin;
@@ -78,7 +86,6 @@ public class CameraController : MonoBehaviour
         }
     }
 
-    /// <summary>Плавно прокручує камеру по вертикалі так, щоб точка була на екрані (якщо вона зараз поза ним).</summary>
     public void FocusOnY(float worldY)
     {
         Camera view = cam != null ? cam : Camera.main;

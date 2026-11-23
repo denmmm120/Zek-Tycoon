@@ -2,6 +2,14 @@ using System;
 using UnityEngine;
 using TMPro;
 
+/// <summary>
+/// Гаманець гравця: гроші, кристали і кількість зеків. Синглтон (Instance), живе між сценами (сцена Boot).
+/// - Усі покупки йдуть через TrySpendMoney / TrySpendGems, усі нагороди — через AddMoney / AddGems.
+/// - Рахує множники доходу: PassiveIncomeMultiplier (в'язниця × престиж × магазин престижу × «Дохід x2»)
+///   і LiveIncomeMultiplier (те саме × бусти × подія «Термінове замовлення»).
+/// - Значення беруться зі збереження (SaveSystem), стартові — з GameBalance.
+/// - Оновлює тексти грошей / кристалів / зеків на верхній панелі.
+/// </summary>
 public class EconomyManager : MonoBehaviour
 {
     public static EconomyManager Instance { get; private set; }
@@ -18,16 +26,9 @@ public class EconomyManager : MonoBehaviour
     public double money { get; private set; }
     public int gems { get; private set; }
     public int totalPrisoners { get; private set; }
-
-    /// <summary>Множник доходу поточної в'язниці (з GameBalance).</summary>
     public float IncomeMultiplier { get; private set; } = 1.0f;
-
-    /// <summary>Множник для доходу без гравця (офлайн): в'язниця × престиж.</summary>
-    /// <summary>Множник для доходу без гравця (офлайн): в'язниця × престиж × магазин престижу × «Дохід x2 назавжди».</summary>
     public double PassiveIncomeMultiplier =>
         IncomeMultiplier * Prestige.Multiplier * PrestigeShop.IncomeMultiplier * Monetization.PermanentIncomeMultiplier;
-
-    /// <summary>Множник для доходу під час гри: в'язниця × престиж × активні бусти × випадкова подія (термінове замовлення).</summary>
     public double LiveIncomeMultiplier => PassiveIncomeMultiplier * Boosts.GetMultiplier(BoostType.Income) * RandomEvents.IncomeMultiplier;
 
     public event Action OnBalanceChanged;
@@ -136,10 +137,9 @@ public class EconomyManager : MonoBehaviour
         MarkDirty();
     }
 
-    /// <summary>Престиж: гроші повертаються до стартових, кристали лишаються.</summary>
     public void ResetMoneyForPrestige()
     {
-        money = GameBalance.Default.startingMoney + PrestigeShop.StartMoney; // «Стартовий капітал» з магазину престижу
+        money = GameBalance.Default.startingMoney + PrestigeShop.StartMoney;
         OnBalanceChanged?.Invoke();
         RefreshUI();
     }

@@ -4,11 +4,6 @@ using System.Text.RegularExpressions;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Tools → Zek Tycoon → Balance Simulator.
-/// Показує, за скільки часу активної гри гравець відкриває кожен цех і кожну в'язницю з поточним GameBalance,
-/// і експортує balance.json — його можна викласти на GitHub Pages, щоб змінити баланс без оновлення гри.
-/// </summary>
 public class BalanceSimulatorWindow : EditorWindow
 {
     private const string VersionKey = "ZekTycoon.BalanceExportVersion";
@@ -146,8 +141,6 @@ public class BalanceSimulatorWindow : EditorWindow
         return input;
     }
 
-    // ---------- Експорт ----------
-
     [Serializable]
     private class ZekLevelsExport
     {
@@ -165,7 +158,6 @@ public class BalanceSimulatorWindow : EditorWindow
         string zekJson = balance.zekLevels != null
             ? StripReferences(JsonUtility.ToJson(new ZekLevelsExport { zekLevels = balance.zekLevels.levels }))
             : "{}";
-        // {"zekLevels":[...]} → [...]
         Match zek = Regex.Match(zekJson, "^\\{\"zekLevels\":(.*)\\}$", RegexOptions.Singleline);
 
         string json = "{\n  \"version\": " + version + ",\n  \"balance\": " + balanceJson +
@@ -177,7 +169,6 @@ public class BalanceSimulatorWindow : EditorWindow
             "Гравці отримають новий баланс при наступному запуску гри.", "OK");
     }
 
-    /// <summary>Прибирає з JSON посилання на ассети ({"instanceID":…}) — у файлі балансу вони не потрібні.</summary>
     private static string StripReferences(string json)
     {
         json = Regex.Replace(json, "\"\\w+\":\\{\"instanceID\":-?\\d+\\},?", "");

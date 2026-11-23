@@ -40,7 +40,7 @@ public class ShopWindow : MetaWindow
         Button wardrobe = UIFactory.Button(content, L("shop_open_wardrobe"), new Color(0.65f, 0.35f, 0.9f), () =>
         {
             Feedback.Tap(null);
-            MetaUI.Open(new WardrobeWindow());
+            MetaUI.Open(new CharactersWindow(CharactersWindow.Section.Zeks));
         }, 32f);
         UIFactory.Size(wardrobe, -1, 100f);
         foreach (ShopProduct product in config.products)

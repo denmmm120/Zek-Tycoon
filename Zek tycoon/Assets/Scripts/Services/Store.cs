@@ -39,6 +39,9 @@ public static class Store
             controller.OnPurchaseFailed += OnPurchaseFailed;
             controller.OnPurchasesFetched += OnPurchasesFetched;
             controller.OnStoreDisconnected += _ => { IsReady = false; Changed?.Invoke(); };
+            controller.OnStoreConnected += () => Changed?.Invoke();
+            controller.OnPurchasesFetchFailed += _ => { };          // відновлення не вдалося — спробуємо при наступному запуску
+            controller.OnPurchaseDeferred += OnPurchaseDeferred;
 
             await controller.Connect();
 
@@ -75,7 +78,21 @@ public static class Store
     /// <summary>Купити товар. done(true) — оплата пройшла і нагороду видано.</summary>
     public static void Buy(ShopProduct product, Action<bool> done)
     {
-#if ZEK_IAP
+#if UNITY_EDITOR
+        // У редакторі не звертаємось до тестового магазину Unity IAP: його вікно «Buy / Cancel» не працює з новою
+        // системою введення (кнопки не натискаються, вікно не закривається, а дотики проходять крізь нього).
+        // Покупка в редакторі одразу вважається успішною — так зручно перевіряти нагороди. На телефоні — справжній Google Play.
+        if (product == null)
+        {
+            done?.Invoke(false);
+            return;
+        }
+        string message = ShopRewards.Grant(product.id, "editor-" + Guid.NewGuid().ToString("N"));
+        if (!string.IsNullOrEmpty(message)) MetaUI.Toast(message);
+        Debug.Log($"[Store] Тестова покупка в редакторі: {product.id}");
+        Changed?.Invoke();
+        done?.Invoke(true);
+#elif ZEK_IAP
         Product storeProduct = controller != null && product != null ? controller.GetProductById(product.id) : null;
         if (!IsReady || storeProduct == null || !storeProduct.availableToPurchase || pendingCallback != null)
         {
@@ -136,6 +153,14 @@ public static class Store
         Feedback.Vibrate(40);
 
         Finish(productId, true);
+    }
+
+    // Оплата відкладена (наприклад, готівкою в терміналі або чекає дозволу батьків): нагорода прийде,
+    // коли магазин підтвердить оплату (OnPurchasePending), а зараз просто відпускаємо кнопку покупки
+    private static void OnPurchaseDeferred(DeferredOrder order)
+    {
+        MetaUI.Toast(LocalizationManager.Get("toast_purchase_deferred"));
+        Finish(pendingProductId, false);
     }
 
     private static void OnPurchaseFailed(FailedOrder order)
