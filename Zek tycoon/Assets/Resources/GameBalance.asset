@@ -460,17 +460,18 @@ MonoBehaviour:
   wheelSpinGems: 10
   wheelFreeSpinHours: 24
   wheelMinPlayerLevel: 3
+  wheelCoinsBaseIncome: 20
   wheelPrizes:
   - id: coins_small
     type: 0
-    amount: 0.5
+    amount: 500
     boostId: 
     fallbackGems: 50
     weight: 28
     color: {r: 0.95, g: 0.75, b: 0.25, a: 1}
   - id: gems_small
     type: 1
-    amount: 5
+    amount: 1
     boostId: 
     fallbackGems: 50
     weight: 22
@@ -484,14 +485,14 @@ MonoBehaviour:
     color: {r: 0.3, g: 0.7, b: 0.3, a: 1}
   - id: coins_big
     type: 0
-    amount: 2
+    amount: 2000
     boostId: 
     fallbackGems: 50
     weight: 12
     color: {r: 1, g: 0.55, b: 0.2, a: 1}
   - id: xp
     type: 4
-    amount: 0.3
+    amount: 0.1
     boostId: 
     fallbackGems: 50
     weight: 10
@@ -505,7 +506,7 @@ MonoBehaviour:
     color: {r: 0.2, g: 0.55, b: 0.5, a: 1}
   - id: gems_big
     type: 1
-    amount: 25
+    amount: 5
     boostId: 
     fallbackGems: 50
     weight: 4
@@ -513,8 +514,8 @@ MonoBehaviour:
   - id: skin
     type: 3
     amount: 1
-    boostId: 
-    fallbackGems: 50
+    boostId:
+    fallbackGems: 5
     weight: 1
     color: {r: 0.9, g: 0.25, b: 0.3, a: 1}
   randomEvents:

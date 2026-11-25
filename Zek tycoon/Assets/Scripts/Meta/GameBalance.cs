@@ -140,7 +140,7 @@ public class WheelPrizeDef
 {
     public string id;
     public WheelPrizeType type;
-    [Tooltip("Coins — годин доходу, Gems — кристалів, Xp — частка рівня")]
+    [Tooltip("Coins — сума на старті ($, далі росте з доходом — див. wheelCoinsBaseIncome), Gems — кристалів, Xp — частка рівня")]
     public float amount = 1f;
     [Tooltip("Для Boost: ID бусту")]
     public string boostId;
@@ -303,7 +303,22 @@ public class GameBalance : ScriptableObject
     public float wheelFreeSpinHours = 24f;
     [Tooltip("З якого рівня гравця з'являється колесо")]
     public int wheelMinPlayerLevel = 3;
+    [Tooltip("Грошовий сектор дає свою суму (amount, напр. $500), поки дохід не більший за це число $/с; " +
+             "далі сума росте пропорційно доходу: amount × дохід / це число")]
+    public double wheelCoinsBaseIncome = 20;
     public WheelPrizeDef[] wheelPrizes = Array.Empty<WheelPrizeDef>();
+
+    [Header("Tutorial Unlocks")]
+    [Tooltip("Скільки грошей треба назбирати, щоб з'явились стрілки між цехами (і крок туторіалу про новий цех)")]
+    public double tutorialArrowsMoney = 1000;
+    [Tooltip("З якого рівня гравця на нижній панелі з'являється «Персонажі» (охоронці й скіни)")]
+    public int unlockCharactersLevel = 3;
+    [Tooltip("З якого рівня з'являється «Магазин»")]
+    public int unlockShopLevel = 4;
+    [Tooltip("З якого рівня з'являються «Бусти»")]
+    public int unlockBoostsLevel = 5;
+    [Tooltip("З якого рівня з'являється «Престиж»")]
+    public int unlockPrestigeLevel = 8;
 
     [Header("Random Events")]
     public RandomEventDef[] randomEvents = Array.Empty<RandomEventDef>();

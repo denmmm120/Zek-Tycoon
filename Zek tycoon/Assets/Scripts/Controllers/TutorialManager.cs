@@ -29,7 +29,97 @@ public class TutorialManager : MonoBehaviour
     private const float POINTER_BOB_SPEED = 4f;
 
     public static TutorialManager Instance { get; private set; }
-    public static bool IsActive => Instance != null && Instance.isRunning;
+
+    /// <summary>
+    /// Туторіал зараз щось показує. Поки він «спить» (чекає на рівень чи гроші для наступного кроку),
+    /// гра йде як звичайно: втечі, події, вікна.
+    /// </summary>
+    public static bool IsActive => Instance != null && Instance.isRunning && !Instance.dormant;
+
+    // ---------- Поступове відкриття інтерфейсу ----------
+
+    public const string UnlockArrows = "arrows";
+    public const string UnlockWheel = "wheel";
+    public const string UnlockAccount = "account"; // плашка рівня й «Топ» на верхній панелі
+    public const string UnlockMap = "map";
+
+    /// <summary>Друга в'язниця — крок туторіалу «купи нову в'язницю» чекає її рівня.</summary>
+    private const string SecondPrisonScene = "Prison_2";
+
+    private static int SecondPrisonLevel
+    {
+        get
+        {
+            PrisonBalance prison = GameBalance.Default.GetPrison(SecondPrisonScene);
+            return prison != null ? Math.Max(1, prison.GetRequiredLevel(0)) : 10;
+        }
+    }
+    private const string UNLOCK_PREFIX = "TutorialUnlock_";
+    private const string TUTORIAL_VERSION_KEY = "TutorialVersion";
+    private const int TUTORIAL_VERSION = 2;
+
+    // Усе, що відкривається туторіалом: кнопки нижньої панелі, стрілки між цехами, колесо фортуни
+    private static readonly string[] UnlockIds =
+        { "achievements", "characters", "shop", "boosts", "prestige", UnlockArrows, UnlockWheel, UnlockAccount, UnlockMap };
+    private static HashSet<string> unlockedCache;
+    private static int doneCache = -1;
+
+    /// <summary>
+    /// Чи вже показано гравцю цю частину інтерфейсу (кнопку нижньої панелі за id, стрілки, колесо).
+    /// Після туторіалу (або якщо його пропущено) відкрито все.
+    /// </summary>
+    public static bool IsUnlocked(string id)
+    {
+        if (doneCache < 0) doneCache = PlayerPrefs.GetInt(TUTORIAL_DONE_KEY, 0);
+        if (doneCache == 1) return true;
+
+        if (unlockedCache == null)
+        {
+            unlockedCache = new HashSet<string>();
+            foreach (string known in UnlockIds)
+                if (PlayerPrefs.GetInt(UNLOCK_PREFIX + known, 0) == 1) unlockedCache.Add(known);
+        }
+        if (unlockedCache.Contains(id)) return true;
+
+        // Запобіжник: туторіал живе лише в першій в'язниці. Якщо гравець пішов далі, не дочекавшись кроку, —
+        // нічого не ховаємо назавжди
+        bool outsideFirstPrison = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != SaveSystem.FirstPrisonScene;
+        return PlayerLevel.Level >= FallbackLevel(id) ||
+               (outsideFirstPrison && (id == UnlockArrows || id == UnlockMap || id == UnlockAccount));
+    }
+
+    private static int FallbackLevel(string id)
+    {
+        GameBalance b = GameBalance.Default;
+        switch (id)
+        {
+            case "achievements": return 3;
+            case UnlockAccount: return 3;
+            case UnlockMap: return SecondPrisonLevel + 3;
+            case UnlockArrows: return 4;
+            case "characters": return b.unlockCharactersLevel + 3;
+            case UnlockWheel: return b.wheelMinPlayerLevel + 3;
+            case "shop": return b.unlockShopLevel + 3;
+            case "boosts": return b.unlockBoostsLevel + 3;
+            case "prestige": return b.unlockPrestigeLevel + 3;
+            default: return 0;
+        }
+    }
+
+    private static void Unlock(string id)
+    {
+        if (string.IsNullOrEmpty(id)) return;
+        PlayerPrefs.SetInt(UNLOCK_PREFIX + id, 1);
+        PlayerPrefs.Save();
+        if (unlockedCache != null) unlockedCache.Add(id);
+    }
+
+    private static void ResetUnlocks()
+    {
+        foreach (string id in UnlockIds) PlayerPrefs.DeleteKey(UNLOCK_PREFIX + id);
+        unlockedCache = null;
+        doneCache = -1;
+    }
 
     public static Transform OverlayRoot =>
         IsActive && Instance.overlay != null ? Instance.overlay.transform : null;
@@ -41,7 +131,7 @@ public class TutorialManager : MonoBehaviour
     [Tooltip("Кнопка пропуску туторіалу. Якщо порожньо — створюється автоматично в кутку оверлея.")]
     [SerializeField] private Button skipButton;
 
-    private enum Mode { None, Wait, Point, Focus, Tap }
+    private enum Mode { None, Wait, Point, Focus, Tap, Open, Callout }
 
     private class Step
     {
@@ -57,7 +147,31 @@ public class TutorialManager : MonoBehaviour
         public string barButton;
         public Func<object[]> textArgs;
         public Func<Transform> uiTarget;
+
+        /// <summary>Поки false — туторіал «спить», а зверху написано, що зробити далі (goal).</summary>
+        public Func<bool> gate;
+        public Func<string> goal;
+        /// <summary>Що відкривається гравцю, коли крок почався (кнопка панелі, стрілки, колесо).</summary>
+        public string unlock;
+        /// <summary>Крок не потрібен (наприклад, магазин вимкнено) — пропускаємо.</summary>
+        public Func<bool> skip;
+
+        /// <summary>Вікно, про яке крок: Open — чекаємо, поки гравець його відкриє; Callout — пояснення поверх нього.</summary>
+        public Func<MetaWindow, bool> window;
+        public bool callout;
+        /// <summary>Друге пояснення (після дії у вікні) і коли на нього переходити; кнопка «Далі» — лише тоді.</summary>
+        public string calloutDoneKey;
+        public Func<bool> calloutActionDone;
+
+        /// <summary>Кнопка на верхній панелі, яку треба натиснути (без перенесення в інший Canvas, як у button).</summary>
+        public Func<Button> listenButton;
+        /// <summary>Крок зараховується одразу при натисканні (кнопка змінює сцену — Update уже не встигне).</summary>
+        public bool advanceOnClick;
     }
+
+    private bool dormant;
+    private bool calloutNext;
+    private int wokenStep = -1; // крок, який уже почався (його не присипляємо через відкрите вікно)
 
     public static bool ShowsMetaBar =>
         IsActive && Instance.stepIndex >= 0 && Instance.stepIndex < Instance.steps.Count &&
@@ -118,7 +232,10 @@ public class TutorialManager : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
+        UnhookMapButton(); // кнопка карти живе між сценами, а туторіал — ні
         RestoreTopPanel();
+        PersistentUI.SetTutorialGoal(null);
+        MetaUI.HideCallout();
     }
 
     public static void MarkDone()
@@ -127,6 +244,8 @@ public class TutorialManager : MonoBehaviour
         PlayerPrefs.SetInt(TUTORIAL_DONE_KEY, 1);
         PlayerPrefs.DeleteKey(TUTORIAL_STEP_KEY);
         PlayerPrefs.Save();
+        doneCache = 1;
+        PersistentUI.SetTutorialGoal(null);
     }
 
     public static void OnProgressReset()
@@ -134,6 +253,8 @@ public class TutorialManager : MonoBehaviour
         if (Instance != null) Instance.isRunning = false;
         PlayerPrefs.DeleteKey(TUTORIAL_DONE_KEY);
         PlayerPrefs.DeleteKey(TUTORIAL_STEP_KEY);
+        ResetUnlocks();
+        PersistentUI.SetTutorialGoal(null);
     }
 
     private void Start()
@@ -144,6 +265,21 @@ public class TutorialManager : MonoBehaviour
         StartTutorial();
     }
 
+    // Збереження зі старого туторіалу (12 кроків): перші 8 кроків ті самі, а з 9-го (нагороди / бусти / престиж / кінець)
+    // продовжуємо з нового знайомства з нижньою панеллю
+    private static int LoadSavedStep()
+    {
+        int step = PlayerPrefs.GetInt(TUTORIAL_STEP_KEY, 0);
+        if (PlayerPrefs.GetInt(TUTORIAL_VERSION_KEY, 1) < TUTORIAL_VERSION)
+        {
+            if (step > FirstPanelStep) step = FirstPanelStep;
+            PlayerPrefs.SetInt(TUTORIAL_VERSION_KEY, TUTORIAL_VERSION);
+        }
+        return step;
+    }
+
+    private const int FirstPanelStep = 8;
+
     public void StartTutorial()
     {
         if (overlay == null) return;
@@ -152,9 +288,10 @@ public class TutorialManager : MonoBehaviour
         SetupOverlay();
         SetupSkipButton();
 
-        stepIndex = Mathf.Clamp(PlayerPrefs.GetInt(TUTORIAL_STEP_KEY, 0), 0, steps.Count - 1);
+        stepIndex = Mathf.Clamp(LoadSavedStep(), 0, steps.Count - 1);
         mode = Mode.None;
         isRunning = true;
+        dormant = false;
         overlay.SetActive(true);
         GameAnalytics.Event("tutorial_step", ("step", stepIndex + 1), ("step_id", CurrentStepId));
     }
@@ -239,7 +376,12 @@ public class TutorialManager : MonoBehaviour
             done = UpdateEscape
         });
 
-        steps.Add(new Step { textKey = "tutorial_escape_info", tapToContinue = true });
+        steps.Add(new Step
+        {
+            textKey = "tutorial_escape_info",
+            tapToContinue = true,
+            textArgs = () => new object[] { Mathf.Max(0, GameBalance.Default.escapeLevelLoss) }
+        });
 
         catchZek = null;
         catchSucceeded = false;
@@ -265,18 +407,186 @@ public class TutorialManager : MonoBehaviour
             done = () => FirstWorkshop != null && FirstWorkshop.HasGuard
         });
 
-        steps.Add(new Step { textKey = "tutorial_achievements", tapToContinue = true, barButton = "achievements" });
-        steps.Add(new Step { textKey = "tutorial_boosts", tapToContinue = true, barButton = "boosts" });
+        // ---------- Знайомство з інтерфейсом: кнопки з'являються по одній, гравець сам відкриває кожне вікно ----------
+        // (індекс першого з цих кроків — FirstPanelStep)
+        GameBalance balance = GameBalance.Default;
+
+        AddWindowSteps("achievements", "tutorial_rewards_open", "tutorial_rewards_info",
+            w => w is TabbedWindow t && t.TitleKey == "title_rewards");
+
+        // Акаунт: ім'я для таблиці лідерів
         steps.Add(new Step
         {
-            textKey = "tutorial_prestige",
-            tapToContinue = true,
-            barButton = "prestige",
-            textArgs = () => new object[] { Mathf.RoundToInt(GameBalance.Default.prestigeBonusPerPoint * 100f) }
+            textKey = "tutorial_account_open",
+            unlock = UnlockAccount,
+            uiTarget = () => PersistentUI.LevelChip,
+            window = w => w is AccountWindow
+        });
+        steps.Add(new Step
+        {
+            textKey = "tutorial_account_info",
+            calloutDoneKey = "tutorial_account_done",
+            calloutActionDone = () => Leaderboard.HasChosenName,
+            window = w => w is AccountWindow,
+            callout = true
         });
 
+        // Назбирав грошей — з'являються стрілки, а за ними новий цех
+        steps.Add(new Step
+        {
+            textKey = "tutorial_arrows",
+            gate = () => EconomyManager.Instance != null && EconomyManager.Instance.money >= balance.tutorialArrowsMoney,
+            goal = () => LocalizationManager.Get("tutorial_goal_money",
+                NumberFormatter.Format(Math.Floor(EconomyManager.Instance != null ? EconomyManager.Instance.money : 0)),
+                NumberFormatter.Format(balance.tutorialArrowsMoney)),
+            unlock = UnlockArrows,
+            prepare = ShowFirstWorkshop,
+            button = () => WorkshopManager.Instance != null ? WorkshopManager.Instance.RightArrow : null
+        });
+        steps.Add(new Step
+        {
+            textKey = "tutorial_workshop_info",
+            tapToContinue = true,
+            uiTarget = () => WorkshopManager.Instance != null && WorkshopManager.Instance.BuyWorkshopButton != null
+                ? WorkshopManager.Instance.BuyWorkshopButton.transform : null
+        });
+
+        AddWindowSteps("characters", "tutorial_characters_open", "tutorial_characters_info",
+            w => w is CharactersWindow, balance.unlockCharactersLevel, "meta_characters");
+
+        // Колесо фортуни
+        steps.Add(new Step
+        {
+            textKey = "tutorial_wheel_open",
+            gate = () => FortuneWheel.LevelReached,
+            goal = () => LevelGoal(balance.wheelMinPlayerLevel, "wheel_hud"),
+            skip = () => GameBalance.Default.wheelPrizes == null || GameBalance.Default.wheelPrizes.Length < 2,
+            unlock = UnlockWheel,
+            uiTarget = () => PersistentUI.WheelButton,
+            window = w => w is FortuneWheelWindow
+        });
+        steps.Add(new Step
+        {
+            textKey = "tutorial_wheel_info",
+            textArgs = () => new object[] { Mathf.RoundToInt(balance.wheelFreeSpinHours), balance.wheelSpinGems },
+            window = w => w is FortuneWheelWindow,
+            callout = true,
+            skip = () => !TutorialManager.IsUnlocked(UnlockWheel)
+        });
+
+        AddWindowSteps("shop", "tutorial_shop_open", "tutorial_shop_info",
+            w => w is ShopWindow, balance.unlockShopLevel, "meta_shop", () => !BuildFlavor.ShopEnabled);
+
+        AddWindowSteps("boosts", "tutorial_boosts_open", "tutorial_boosts_info",
+            w => w is BoostsWindow, balance.unlockBoostsLevel, "meta_boosts");
+
+        AddWindowSteps("prestige", "tutorial_prestige_open", "tutorial_prestige_info",
+            w => w is TabbedWindow t && t.TitleKey == "title_prestige", balance.unlockPrestigeLevel, "meta_prestige",
+            null, () => new object[] { Mathf.RoundToInt(balance.prestigeBonusPerPoint * 100f) });
+
+        // Нова в'язниця: з'являється карта. Останній крок — натиснути карту (сцена зміниться, тож крок
+        // зараховується одразу при натисканні)
+        prisonStepIndex = steps.Count;
+        steps.Add(new Step
+        {
+            textKey = "tutorial_prison_info",
+            tapToContinue = true,
+            gate = () => PlayerLevel.Level >= SecondPrisonLevel,
+            goal = () => LevelGoal(SecondPrisonLevel, "meta_map"),
+            unlock = UnlockMap,
+            uiTarget = () => MapButtonTarget,
+            textArgs = () => new object[] { NumberFormatter.Format(SecondPrisonCost) }
+        });
         steps.Add(new Step { textKey = "tutorial_outro", tapToContinue = true });
+        steps.Add(new Step
+        {
+            textKey = "tutorial_prison_map",
+            listenButton = () => PersistentUI.MapButton,
+            uiTarget = () => MapButtonTarget,
+            advanceOnClick = true
+        });
     }
+
+    // ---------- Карта натиснута раніше, ніж просив туторіал ----------
+    // Карта з'являється вже на кроці з поясненням. Якщо гравець одразу її натисне, туторіал завершується —
+    // інакше після повернення в першу в'язницю останні кроки показалися б знову.
+
+    private int prisonStepIndex = int.MaxValue;
+    private Button hookedMap;
+
+    private void HookMapButton()
+    {
+        Button map = PersistentUI.MapButton;
+        if (map == hookedMap) return;
+        UnhookMapButton();
+        hookedMap = map;
+        if (hookedMap != null) hookedMap.onClick.AddListener(OnMapClicked);
+    }
+
+    private void UnhookMapButton()
+    {
+        if (hookedMap != null) hookedMap.onClick.RemoveListener(OnMapClicked);
+        hookedMap = null;
+    }
+
+    private void OnMapClicked()
+    {
+        if (!isRunning || dormant || stepIndex < prisonStepIndex) return;
+        GameAnalytics.Event("tutorial_completed");
+        FinishTutorial();
+    }
+
+    private static Transform MapButtonTarget
+    {
+        get
+        {
+            Button map = PersistentUI.MapButton;
+            return map != null && map.gameObject.activeInHierarchy ? map.transform : null;
+        }
+    }
+
+    /// <summary>Ціна другої в'язниці (її перший цех × множник ціни в'язниці).</summary>
+    private static double SecondPrisonCost
+    {
+        get
+        {
+            PrisonBalance prison = GameBalance.Default.GetPrison(SecondPrisonScene);
+            if (prison == null || prison.workshopCosts == null || prison.workshopCosts.Length == 0) return 0;
+            return prison.workshopCosts[0] * prison.costMultiplier;
+        }
+    }
+
+    /// <summary>
+    /// Два кроки для кнопки нижньої панелі: (1) кнопка з'являється, стрілка показує на неї — гравець відкриває вікно;
+    /// (2) пояснення поверх вікна, гравець може в ньому поклацати й натискає «Далі».
+    /// </summary>
+    private void AddWindowSteps(string barId, string openKey, string infoKey, Func<MetaWindow, bool> window,
+        int level = 0, string featureKey = null, Func<bool> skip = null, Func<object[]> infoArgs = null)
+    {
+        steps.Add(new Step
+        {
+            textKey = openKey,
+            barButton = barId,
+            unlock = barId,
+            gate = level > 1 ? () => PlayerLevel.Level >= level : (Func<bool>)null,
+            goal = level > 1 ? () => LevelGoal(level, featureKey) : (Func<string>)null,
+            skip = skip,
+            window = window
+        });
+        steps.Add(new Step
+        {
+            textKey = infoKey,
+            textArgs = infoArgs,
+            window = window,
+            callout = true,
+            skip = () => skip != null && skip()
+        });
+    }
+
+    private static string LevelGoal(int level, string featureKey) =>
+        LocalizationManager.Get("tutorial_goal_level", level,
+            NumberFormatter.Format(Math.Floor(PlayerLevel.XpIntoLevel)), NumberFormatter.Format(Math.Ceiling(PlayerLevel.XpForNextLevel)),
+            string.IsNullOrEmpty(featureKey) ? string.Empty : LocalizationManager.Get(featureKey));
 
     private bool UpdateCatchLesson()
     {
@@ -343,7 +653,29 @@ public class TutorialManager : MonoBehaviour
 
         Step step = steps[stepIndex];
 
-        bool done = step.done != null ? step.done() : targetClicked;
+        if (step.skip != null && step.skip())
+        {
+            NextStep();
+            return;
+        }
+
+        // Наступний крок ще не настав (бракує рівня чи грошей) або гравець зайнятий — туторіал «спить»
+        // CanWake перевіряємо лише на старті кроку: коли крок уже почався, гравець сам відкриває вікно,
+        // і це не привід знову «засинати» (інакше крок «відкрий Персонажі» не міг завершитись)
+        bool gateOpen = step.gate == null || step.gate();
+        bool awake = gateOpen && (wokenStep == stepIndex || CanWake(step));
+        if (awake) wokenStep = stepIndex;
+        if (!awake)
+        {
+            if (!dormant) EnterDormant();
+            UpdateGoal(gateOpen || step.goal == null ? null : step.goal());
+            return;
+        }
+        if (dormant) ExitDormant();
+        if (!string.IsNullOrEmpty(step.unlock) && !IsUnlocked(step.unlock)) Unlock(step.unlock);
+        if (stepIndex >= prisonStepIndex) HookMapButton();
+
+        bool done = IsStepDone(step);
         if (done)
         {
             NextStep();
@@ -352,10 +684,67 @@ public class TutorialManager : MonoBehaviour
 
         Mode wanted = GetMode(step);
         if (wanted != mode) EnterMode(step, wanted);
+        SyncSkipWithTitle();
 
         UpdateText(step);
         UpdatePointer(step);
         UpdateRunPulses();
+        UpdateGoal(null); // поки туторіал щось показує, ціль уже написана в його підказці
+    }
+
+    private bool IsStepDone(Step step)
+    {
+        if (step.done != null) return step.done();
+        if (step.listenButton != null)
+        {
+            // Кнопку могли сховати (немає на екрані) — тоді не тримаємо гравця
+            Button listened = step.listenButton();
+            return targetClicked || listened == null;
+        }
+        if (step.window != null)
+        {
+            bool open = MetaUI.Current != null && step.window(MetaUI.Current);
+            // Пояснення: «Далі» або закрили вікно. Відкриття: вікно відкрито
+            return step.callout ? calloutNext || !open : open;
+        }
+        return targetClicked;
+    }
+
+    // Не перебиваємо гравця: крок починається, коли немає інших вікон, налаштувань і втеч
+    private static bool CanWake(Step step)
+    {
+        if (step.callout) return true; // пояснення до вікна, яке гравець щойно відкрив
+        if (step.gate == null) return true; // кроки основного навчання йдуть одразу
+        return !MetaUI.IsWindowOpen && !SettingsUI.IsOpen && !ZekWorker.AnyEscaping;
+    }
+
+    private void EnterDormant()
+    {
+        ClearHighlights();
+        StopRunPulses();
+        MetaUI.HideCallout();
+        mode = Mode.None;
+        dormant = true;
+        if (overlay != null) overlay.SetActive(false);
+        RestoreTopPanel();
+    }
+
+    private void ExitDormant()
+    {
+        dormant = false;
+        mode = Mode.None;
+        if (overlay != null) overlay.SetActive(true);
+        UpdateGoal(null);
+    }
+
+    private string shownGoal;
+
+    private void UpdateGoal(string text)
+    {
+        if (SettingsUI.IsOpen) text = null;
+        if (text == shownGoal) return;
+        shownGoal = text;
+        PersistentUI.SetTutorialGoal(text);
     }
 
     private readonly HashSet<Transform> runPulses = new HashSet<Transform>();
@@ -393,6 +782,8 @@ public class TutorialManager : MonoBehaviour
     private Mode GetMode(Step step)
     {
         if (step.tapToContinue) return Mode.Tap;
+        if (step.window != null) return step.callout ? Mode.Callout : Mode.Open;
+        if (step.listenButton != null) return Mode.Open;
 
         if (step.cost != null && EconomyManager.Instance != null && EconomyManager.Instance.money < step.cost())
             return Mode.Wait;
@@ -408,9 +799,14 @@ public class TutorialManager : MonoBehaviour
     private void EnterMode(Step step, Mode newMode)
     {
         ClearHighlights();
+        if (mode == Mode.Callout) MetaUI.HideCallout();
         mode = newMode;
+        calloutNext = false;
 
-        bool dim = newMode == Mode.Focus || newMode == Mode.Tap;
+        // Пояснення поверх вікна малює MetaUI — затемнення й підказка туторіалу тоді не потрібні
+        if (overlay != null) overlay.SetActive(newMode != Mode.Callout);
+
+        bool dim = newMode == Mode.Focus || newMode == Mode.Tap || newMode == Mode.Open;
         if (dimImage != null) dimImage.enabled = dim;
         if (tapCatcher != null) tapCatcher.SetActive(newMode == Mode.Tap);
         if (dim) RaiseTopPanel(); else RestoreTopPanel();
@@ -429,11 +825,24 @@ public class TutorialManager : MonoBehaviour
                 if (conveyor != null) HighlightWorld(conveyor.gameObject);
             }
         }
+        else if (newMode == Mode.Open && step.listenButton != null)
+        {
+            // Кнопка верхньої панелі: панель і так піднята над затемненням, лише слухаємо натискання
+            currentButton = step.listenButton();
+            if (currentButton != null) currentButton.onClick.AddListener(OnTargetClicked);
+        }
 
         shownText = null;
     }
 
-    private void OnTargetClicked() => targetClicked = true;
+    private void OnTargetClicked()
+    {
+        targetClicked = true;
+
+        // Кнопка змінює сцену (карта) — зараховуємо крок одразу, поки туторіал ще живий
+        if (isRunning && !dormant && stepIndex >= 0 && stepIndex < steps.Count && steps[stepIndex].advanceOnClick)
+            NextStep();
+    }
 
     private void OnTapAnywhere()
     {
@@ -443,7 +852,13 @@ public class TutorialManager : MonoBehaviour
     private void NextStep()
     {
         ClearHighlights();
+        if (mode == Mode.Callout)
+        {
+            MetaUI.HideCallout();
+            if (overlay != null && !dormant) overlay.SetActive(true);
+        }
         targetClicked = false;
+        calloutNext = false;
         mode = Mode.None;
         stepIndex++;
 
@@ -463,13 +878,18 @@ public class TutorialManager : MonoBehaviour
     {
         ClearHighlights();
         StopRunPulses();
+        MetaUI.HideCallout();
+        UnhookMapButton();
         isRunning = false;
+        dormant = false;
         mode = Mode.None;
         if (overlay != null) overlay.SetActive(false);
         RestoreTopPanel();
+        UpdateGoal(null);
         PlayerPrefs.SetInt(TUTORIAL_DONE_KEY, 1);
         PlayerPrefs.DeleteKey(TUTORIAL_STEP_KEY);
         PlayerPrefs.Save();
+        doneCache = 1; // після туторіалу (чи пропуску) відкрито весь інтерфейс
     }
 
     private void ClearHighlights()
@@ -486,6 +906,19 @@ public class TutorialManager : MonoBehaviour
 
     private void UpdateText(Step step)
     {
+        if (mode == Mode.Callout)
+        {
+            // Спершу — що зробити у вікні; коли зроблено (або дії немає) — пояснення і кнопка «Далі»
+            bool actionDone = step.calloutActionDone == null || step.calloutActionDone();
+            string key = actionDone && !string.IsNullOrEmpty(step.calloutDoneKey) ? step.calloutDoneKey : step.textKey;
+            string calloutText = step.textArgs != null ? LocalizationManager.Get(key, step.textArgs()) : LocalizationManager.Get(key);
+            string signature = calloutText + (actionDone ? "|next" : "|wait");
+            if (signature == shownText) return;
+            shownText = signature;
+            MetaUI.ShowCallout(calloutText, actionDone ? LocalizationManager.Get("tutorial_next") : null, () => calloutNext = true);
+            return;
+        }
+
         if (hintText == null) return;
 
         string text;
@@ -547,8 +980,9 @@ public class TutorialManager : MonoBehaviour
     {
         if (hintText == null) return;
 
-        Vector2 anchorMin = new Vector2(0.05f, 0.61f);
-        Vector2 anchorMax = new Vector2(0.95f, 0.73f);
+        // Під рядком «Цех 1 / 4» + «Пропустити», з відступом, щоб нічого не налазило
+        Vector2 anchorMin = new Vector2(0.04f, 0.565f);
+        Vector2 anchorMax = new Vector2(0.96f, 0.705f);
 
         var backgroundObject = new GameObject("HintBackground", typeof(RectTransform), typeof(Image));
         backgroundObject.layer = overlay.layer;
@@ -558,8 +992,11 @@ public class TutorialManager : MonoBehaviour
         Stretch(backgroundRect, anchorMin, anchorMax);
 
         var background = backgroundObject.GetComponent<Image>();
-        background.color = new Color(0f, 0f, 0f, 0.78f);
+        background.color = new Color(0.08f, 0.06f, 0.04f, 0.92f); // як панелі гри
         background.raycastTarget = false;
+        var frame = backgroundObject.AddComponent<Outline>();
+        frame.effectColor = new Color(1f, 0.82f, 0.3f, 0.9f);
+        frame.effectDistance = new Vector2(3f, -3f);
 
         Stretch(hintText.rectTransform, anchorMin, anchorMax);
         hintText.raycastTarget = false;
@@ -628,6 +1065,7 @@ public class TutorialManager : MonoBehaviour
     private Transform GetPointerTarget(Step step)
     {
         if (step.hidePointer != null && step.hidePointer()) return null;
+        if (mode == Mode.Callout) return null;
 
         if (step.uiTarget != null) return step.uiTarget();
         if (!string.IsNullOrEmpty(step.barButton)) return MetaUI.GetBarButton(step.barButton);
@@ -752,6 +1190,70 @@ public class TutorialManager : MonoBehaviour
             skipButton.gameObject.AddComponent<GraphicRaycaster>();
     }
 
+    // ---------- «Пропустити» — дзеркальна пара до плашки «Цех 1 / 4» ----------
+
+    private RectTransform titlePill;
+    private bool titlePillUnavailable; // плашка в іншому Canvas — тоді кнопка лишається на запасному місці
+    private bool skipStyled;
+    private readonly Vector3[] pillCorners = new Vector3[4];
+    private readonly Vector3[] overlayCorners = new Vector3[4];
+
+    /// <summary>
+    /// Кнопка «Пропустити» стоїть праворуч на тій самій висоті, що й плашка «Цех 1 / 4» ліворуч,
+    /// з тим самим відступом від краю, такого ж розміру й вигляду (фон, шрифт, колір).
+    /// </summary>
+    private void SyncSkipWithTitle()
+    {
+        if (titlePillUnavailable || skipButton == null || overlayRect == null || !skipButton.gameObject.activeInHierarchy) return;
+
+        if (titlePill == null)
+        {
+            GameObject found = GameObject.Find(WorkshopTitleStyle.PillName);
+            if (found == null || !(found.transform is RectTransform rect) || found.GetComponent<Image>() == null) return;
+            // Порівнюємо світові координати — це коректно лише в одному Canvas
+            Canvas pillCanvas = rect.GetComponentInParent<Canvas>();
+            Canvas skipCanvas = skipButton.transform.parent != null ? skipButton.transform.parent.GetComponentInParent<Canvas>() : null;
+            if (pillCanvas == null || skipCanvas == null || pillCanvas.rootCanvas != skipCanvas.rootCanvas)
+            {
+                titlePillUnavailable = true;
+                return;
+            }
+            titlePill = rect;
+            skipStyled = false;
+        }
+
+        var skipRect = (RectTransform)skipButton.transform;
+        if (!skipStyled)
+        {
+            // Фон — та сама картинка (з заокругленими кутами) і колір
+            Image pillImage = titlePill.GetComponent<Image>();
+            Image skipImage = skipButton.GetComponent<Image>();
+            if (pillImage != null && skipImage != null)
+            {
+                skipImage.sprite = pillImage.sprite;
+                skipImage.type = pillImage.type;
+                skipImage.pixelsPerUnitMultiplier = pillImage.pixelsPerUnitMultiplier;
+                skipImage.color = pillImage.color;
+            }
+            foreach (Outline outline in skipButton.GetComponents<Outline>()) Destroy(outline);
+            skipRect.anchorMin = skipRect.anchorMax = new Vector2(1f, 1f);
+            skipRect.pivot = new Vector2(1f, 1f);
+            skipStyled = true;
+        }
+
+        // Розмір плашки (з поправкою, якщо вони в різних Canvas) і дзеркальна позиція
+        Transform parent = skipRect.parent;
+        float scale = parent != null && parent.lossyScale.x > 0f ? titlePill.lossyScale.x / parent.lossyScale.x : 1f;
+        Vector2 size = titlePill.rect.size * scale;
+        if (size.x < 1f || size.y < 1f) return;
+        skipRect.sizeDelta = size;
+
+        titlePill.GetWorldCorners(pillCorners);
+        overlayRect.GetWorldCorners(overlayCorners);
+        float leftGap = pillCorners[1].x - overlayCorners[1].x;
+        skipRect.position = new Vector3(overlayCorners[2].x - leftGap, pillCorners[1].y, skipRect.position.z);
+    }
+
     private Button CreateSkipButton()
     {
         if (overlay == null) return null;
@@ -761,13 +1263,14 @@ public class TutorialManager : MonoBehaviour
 
         var rect = (RectTransform)buttonObject.transform;
         rect.SetParent(overlay.transform, false);
-        rect.anchorMin = rect.anchorMax = new Vector2(1f, 0.775f);
-        rect.pivot = new Vector2(1f, 1f);
-        rect.anchoredPosition = new Vector2(-16f, 0f);
-        rect.sizeDelta = new Vector2(180f, 70f);
+        // Праворуч у рядку «Цех 1 / 4» (колесо під час навчання сховане), над підказкою
+        rect.anchorMin = rect.anchorMax = new Vector2(0.96f, 0.72f);
+        rect.pivot = new Vector2(1f, 0f);
+        rect.anchoredPosition = Vector2.zero;
+        rect.sizeDelta = new Vector2(250f, 72f);
 
         var background = buttonObject.GetComponent<Image>();
-        background.color = new Color(0f, 0f, 0f, 0.75f);
+        background.color = UIFactory.Panel;
 
         var labelObject = new GameObject("Text (TMP)", typeof(RectTransform), typeof(TextMeshProUGUI));
         labelObject.layer = overlay.layer;
@@ -778,13 +1281,22 @@ public class TutorialManager : MonoBehaviour
         labelRect.anchorMax = Vector2.one;
         labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
 
+        // Той самий стиль, що й у плашки «Цех 1 / 4»: шрифт, золотий колір, розрядка
         var label = labelObject.GetComponent<TextMeshProUGUI>();
-        if (hintText != null && hintText.font != null) label.font = hintText.font;
+        TMP_FontAsset titleFont = WorkshopTitleStyle.Font;
+        if (titleFont != null) label.font = titleFont;
+        else if (hintText != null && hintText.font != null) label.font = hintText.font;
         label.text = LocalizationManager.Get("ui_skip");
         labelObject.AddComponent<LocalizedText>().SetKey("ui_skip");
-        label.fontSize = 36f;
+        label.fontSize = 40f;
+        label.enableAutoSizing = true; // довгі переклади («Überspringen») — в один рядок
+        label.fontSizeMin = 18f;
+        label.fontSizeMax = 40f;
+        label.characterSpacing = 2f;
+        label.textWrappingMode = TextWrappingModes.NoWrap;
+        label.margin = new Vector4(20f, 6f, 20f, 6f);
         label.alignment = TextAlignmentOptions.Center;
-        label.color = Color.white;
+        label.color = UIFactory.Gold;
         label.raycastTarget = false;
 
         var button = buttonObject.GetComponent<Button>();

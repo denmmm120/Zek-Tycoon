@@ -110,7 +110,8 @@ public class FortuneWheelWindow : MetaWindow
     {
         switch (prize.type)
         {
-            case WheelPrizeType.Coins: return LocalizationManager.Get("wheel_short_hours", prize.amount.ToString("0.#"));
+            // Сума в доларах (з урахуванням поточного доходу), а не «години доходу»
+            case WheelPrizeType.Coins: return "$" + NumberFormatter.Format(FortuneWheel.CoinsFor(prize));
             case WheelPrizeType.Gems: return "+" + Mathf.RoundToInt(prize.amount);
             case WheelPrizeType.Boost: return LocalizationManager.Get("wheel_short_boost_" + prize.boostId);
             case WheelPrizeType.Skin: return LocalizationManager.Get("wheel_short_skin");
@@ -149,7 +150,7 @@ public class FortuneWheelWindow : MetaWindow
     {
         switch (prize.type)
         {
-            case WheelPrizeType.Coins: return L("wheel_prize_coins", prize.amount.ToString("0.#"), NumberFormatter.Format(FortuneWheel.CoinsFor(prize)));
+            case WheelPrizeType.Coins: return "+$" + NumberFormatter.Format(FortuneWheel.CoinsFor(prize));
             case WheelPrizeType.Gems: return L("toast_gems", Mathf.RoundToInt(prize.amount));
             case WheelPrizeType.Boost: return L("promo_reward_boost", L("boost_" + prize.boostId));
             case WheelPrizeType.Skin: return L("wheel_prize_skin");

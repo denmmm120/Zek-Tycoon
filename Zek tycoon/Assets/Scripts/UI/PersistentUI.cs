@@ -45,6 +45,7 @@ public class PersistentUI : MonoBehaviour
             levelFill = FindChild<Image>(TopBarStyle.LevelFillName);
         }
 
+        FitChipTexts();
         SplitIntoOwnCanvas("ChipMoney", false);
         SplitIntoOwnCanvas(TopBarStyle.LevelChipName, true);
 
@@ -64,6 +65,74 @@ public class PersistentUI : MonoBehaviour
         }
     }
 
+    // ---------- Для туторіалу ----------
+
+    /// <summary>Плашка рівня (відкриває акаунт) — на неї показує туторіал.</summary>
+    public static Transform LevelChip =>
+        Instance != null && Instance.levelLabel != null ? Instance.levelLabel.transform.parent : null;
+
+    /// <summary>Кнопка колеса фортуни, якщо вона зараз на екрані.</summary>
+    public static Transform WheelButton =>
+        Instance != null && Instance.wheelButton != null && Instance.wheelButton.gameObject.activeInHierarchy ? Instance.wheelButton.transform : null;
+
+    private RectTransform goalBanner;
+    private TextMeshProUGUI goalText;
+
+    /// <summary>Напис під верхньою панеллю: що зробити далі, щоб продовжити туторіал (null — сховати).</summary>
+    public static void SetTutorialGoal(string text)
+    {
+        if (Instance == null) return;
+        Instance.SetGoal(text);
+    }
+
+    private void SetGoal(string text)
+    {
+        bool show = !string.IsNullOrEmpty(text);
+        if (!show)
+        {
+            if (goalBanner != null && goalBanner.gameObject.activeSelf) goalBanner.gameObject.SetActive(false);
+            return;
+        }
+
+        if (goalBanner == null)
+        {
+            Image background = UIFactory.Box(transform, new Color(0.08f, 0.06f, 0.04f, 0.92f), "TutorialGoal");
+            Outline frame = background.gameObject.AddComponent<Outline>();
+            frame.effectColor = new Color(1f, 0.82f, 0.3f, 0.9f);
+            frame.effectDistance = new Vector2(3f, -3f);
+            goalBanner = background.rectTransform;
+            // На всю ширину екрана з тими самими відступами, що й верхня панель (вузькі телефони теж)
+            goalBanner.anchorMin = new Vector2(0f, 1f);
+            goalBanner.anchorMax = new Vector2(1f, 1f);
+            goalBanner.pivot = new Vector2(0.5f, 1f);
+            goalBanner.sizeDelta = new Vector2(-20f, 104f);
+            // Під плашкою «Цех 1 / 4» і колесом; AdaptiveUI зсуває його під виріз так само, як верхню панель
+            float offset = TopBarStyle.BelowBarOffset + 175f;
+            SafeAreaOffset safe = FindSafeOffset();
+            goalBanner.anchoredPosition = new Vector2(0f, -offset + (safe != null ? safe.applied : 0f));
+            if (safe != null) goalBanner.gameObject.AddComponent<SafeAreaOffset>().applied = safe.applied;
+            background.raycastTarget = false;
+
+            goalText = UIFactory.Label(goalBanner, string.Empty, 30f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
+            UIFactory.Stretch(goalText.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-20f, -6f));
+            // Довгий текст переноситься на другий рядок і зменшується — але ніколи не виходить за плашку
+            goalText.textWrappingMode = TextWrappingModes.Normal;
+            goalText.overflowMode = TextOverflowModes.Ellipsis;
+            goalText.enableAutoSizing = true;
+            goalText.fontSizeMin = 16f;
+            goalText.fontSizeMax = 30f;
+            goalText.richText = true;
+            goalText.raycastTarget = false;
+            if (levelLabel != null && levelLabel.font != null) goalText.font = levelLabel.font;
+        }
+
+        if (goalText.text != text) goalText.text = text;
+        if (!goalBanner.gameObject.activeSelf) goalBanner.gameObject.SetActive(true);
+    }
+
+    // Зсув під безпечну зону, вже застосований до кнопки колеса (вона теж притиснута до верху)
+    private SafeAreaOffset FindSafeOffset() => wheelButton != null ? wheelButton.GetComponent<SafeAreaOffset>() : null;
+
     // ---------- Колесо фортуни ----------
 
     private Button wheelButton;
@@ -81,17 +150,19 @@ public class PersistentUI : MonoBehaviour
     private void Update()
     {
         AnimateXpPopup();
-        if (wheelButton == null) return;
 
         // Колесо повільно обертається, а з безкоштовним обертанням — швидше, щоб привернути увагу
-        if (wheelButton.gameObject.activeSelf && wheelIcon != null)
+        if (wheelButton != null && wheelButton.gameObject.activeSelf && wheelIcon != null)
             wheelIcon.Rotate(0f, 0f, -(wheelBadge != null && wheelBadge.activeSelf ? 90f : 20f) * Time.unscaledDeltaTime);
 
         wheelTimer -= Time.unscaledDeltaTime;
         if (wheelTimer > 0f) return;
-        wheelTimer = 0.5f;
+        wheelTimer = 0.25f;
 
-        bool show = WorkshopManager.Instance != null && FortuneWheel.IsAvailable && !SettingsUI.IsOpen;
+        ApplyTutorialVisibility();
+        if (wheelButton == null) return;
+
+        bool show =WorkshopManager.Instance != null && FortuneWheel.IsAvailable && !SettingsUI.IsOpen;
         if (wheelButton.gameObject.activeSelf != show) wheelButton.gameObject.SetActive(show);
         if (show && wheelBadge != null)
         {
@@ -132,7 +203,11 @@ public class PersistentUI : MonoBehaviour
         PlayerLevel.XpGained -= ShowXpGained;
     }
 
-    private void Start() => RefreshLevel();
+    private void Start()
+    {
+        RefreshLevel();
+        ApplyTutorialVisibility();
+    }
 
     private void RefreshLevel()
     {
@@ -232,11 +307,54 @@ public class PersistentUI : MonoBehaviour
         SettingsUI.Open();
     }
 
+    private bool mapRequested = true;
+
     /// <summary>Показує / ховає кнопку переходу на карту (ховається, поки відкриті налаштування).</summary>
     public void SetMapButtonVisible(bool visible)
     {
-        if (mapButtonFrame != null) mapButtonFrame.SetActive(visible);
-        else if (mapButton != null) mapButton.SetActive(visible);
+        mapRequested = visible;
+        ApplyTutorialVisibility();
+    }
+
+    /// <summary>Кнопка карти — на неї показує туторіал у кроці про нову в'язницю.</summary>
+    public static Button MapButton =>
+        Instance != null && Instance.mapButton != null ? Instance.mapButton.GetComponent<Button>() : null;
+
+    // Карта, «Топ» і плашка рівня з'являються, коли туторіал до них доходить
+    private void ApplyTutorialVisibility()
+    {
+        bool map = mapRequested && TutorialManager.IsUnlocked(TutorialManager.UnlockMap);
+        GameObject mapObject = mapButtonFrame != null ? mapButtonFrame : mapButton;
+        if (mapObject != null && mapObject.activeSelf != map) mapObject.SetActive(map);
+
+        bool account = TutorialManager.IsUnlocked(TutorialManager.UnlockAccount);
+        Transform chip = levelLabel != null ? levelLabel.transform.parent : null;
+        if (chip != null && chip.gameObject.activeSelf != account) chip.gameObject.SetActive(account);
+        Button top = leaderboardLabel != null ? leaderboardLabel.GetComponentInParent<Button>(true) : null;
+        if (top != null && top.gameObject.activeSelf != account) top.gameObject.SetActive(account);
+    }
+
+    /// <summary>
+    /// Числа на плашках (гроші, кристали, зеки) — трохи менший шрифт, і він сам зменшується, щоб довге число
+    /// («123.45K») не виходило за плашку. Текст обмежено межами плашки (стиль міг бути збережений у сцені без цього).
+    /// </summary>
+    private void FitChipTexts()
+    {
+        foreach (string name in new[] { "TextMoney", "TextGems", "TextPrisoners" })
+        {
+            TextMeshProUGUI text = FindChild<TextMeshProUGUI>(name);
+            if (text == null) continue;
+            text.enableAutoSizing = true;
+            text.fontSizeMax = 46f;
+            text.fontSizeMin = 18f;
+            text.textWrappingMode = TextWrappingModes.NoWrap;
+            text.overflowMode = TextOverflowModes.Overflow;
+
+            // Правий край тексту — не далі за плашку з відступом
+            RectTransform rect = text.rectTransform;
+            if (rect.parent is RectTransform chip && chip.name.StartsWith("Chip") && rect.anchorMax.x >= 0.999f && rect.offsetMax.x > -16f)
+                rect.offsetMax = new Vector2(-16f, rect.offsetMax.y);
+        }
     }
 
     private void SplitIntoOwnCanvas(string childName, bool interactive)

@@ -137,6 +137,9 @@ public static class TopBarStyle
 
     public const string WheelButtonName = "ButtonWheel";
 
+    /// <summary>Відступ від верху екрана до першого ряду під верхньою панеллю («Цех 1 / 4», колесо).</summary>
+    public const float BelowBarOffset = Inset + Height + 12f;
+
     /// <summary>
     /// Кнопка колеса фортуни під верхньою панеллю праворуч — навпроти плашки «Цех 1 / 4».
     /// Повертає кнопку, іконку колеса (щоб її крутити) і плашку «!» (є безкоштовне обертання).
