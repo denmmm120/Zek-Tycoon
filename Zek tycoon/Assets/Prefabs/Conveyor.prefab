@@ -351,6 +351,7 @@ GameObject:
   - component: {fileID: 3437214072279793035}
   - component: {fileID: 1990116635470276504}
   - component: {fileID: 8721066006494746588}
+  - component: {fileID: 39769798621341443}
   m_Layer: 0
   m_Name: zek 1_0 (1)
   m_TagString: Untagged
@@ -488,8 +489,31 @@ MonoBehaviour:
   moveSpeed: 2.5
   chopDuration: 2
   woodCapacity: 5
+  trait: {fileID: 0}
   currentState: 0
   currentWoodCarried: 0
+--- !u!95 &39769798621341443
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3856818749115309564}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 12ef073d0efd4ca7a46cc42ce9933935, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &4617981886898897068
 GameObject:
   m_ObjectHideFlags: 0

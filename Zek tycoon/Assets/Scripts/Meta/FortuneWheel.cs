@@ -15,9 +15,12 @@ public static class FortuneWheel
 
     public static WheelPrizeDef[] Prizes => Balance.wheelPrizes ?? Array.Empty<WheelPrizeDef>();
 
-    /// <summary>Чи показувати колесо (є сектори, рівень гравця достатній, не туторіал).</summary>
-    public static bool IsAvailable =>
-        Prizes.Length > 1 && Data != null && !TutorialManager.IsActive && PlayerLevel.Level >= Math.Max(1, Balance.wheelMinPlayerLevel);
+    /// <summary>Чи досяг гравець рівня колеса (є сектори і рівень достатній).</summary>
+    public static bool LevelReached =>
+        Prizes.Length > 1 && Data != null && PlayerLevel.Level >= Math.Max(1, Balance.wheelMinPlayerLevel);
+
+    /// <summary>Чи показувати колесо: рівень досягнуто і туторіал уже познайомив з ним гравця.</summary>
+    public static bool IsAvailable => LevelReached && TutorialManager.IsUnlocked(TutorialManager.UnlockWheel);
 
     public static int SpinCost => Math.Max(0, Balance.wheelSpinGems);
 
@@ -153,12 +156,16 @@ public static class FortuneWheel
         return text;
     }
 
-    /// <summary>Сума грошей за сектор: години поточного доходу, але не менше невеликого мінімуму в'язниці.</summary>
+    /// <summary>
+    /// Сума грошей за сектор: amount (наприклад, $500) на старті, а далі росте пропорційно доходу за секунду —
+    /// amount × (дохід / wheelCoinsBaseIncome), але не менше amount.
+    /// </summary>
     public static double CoinsFor(WheelPrizeDef prize)
     {
-        double perSecond = IncomeRate.TotalPerSecond;
-        double minimum = 100.0 * Math.Max(1.0, PrisonConfigurator.CostMultiplier);
-        return Math.Round(Math.Max(minimum, perSecond * Math.Max(0f, prize.amount) * 3600.0));
+        double baseCoins = Math.Max(0f, prize.amount);
+        double baseIncome = Math.Max(0.01, Balance.wheelCoinsBaseIncome);
+        double scale = Math.Max(1.0, IncomeRate.TotalPerSecond / baseIncome);
+        return Math.Round(baseCoins * scale);
     }
 
     private static SkinDef RandomMissingSkin()

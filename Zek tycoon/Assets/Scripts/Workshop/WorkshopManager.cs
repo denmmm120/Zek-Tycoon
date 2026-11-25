@@ -197,12 +197,31 @@ public class WorkshopManager : MonoBehaviour
 
     public void SetArrowsVisible(bool visible)
     {
-        if (leftArrowButton != null) leftArrowButton.gameObject.SetActive(visible);
-        if (rightArrowButton != null) rightArrowButton.gameObject.SetActive(visible);
-
         // Панель «Купити цех» теж ховаємо — інакше вона перекриває вікно налаштувань
         navigationHidden = !visible;
+        ApplyArrowsVisibility();
         RefreshUI();
+    }
+
+    /// <summary>Права стрілка «до наступного цеху» — на неї показує туторіал.</summary>
+    public Button RightArrow => rightArrowButton;
+
+    /// <summary>Кнопка купівлі цеху / в'язниці.</summary>
+    public Button BuyWorkshopButton => buyWorkshopButton;
+
+    // Стрілки з'являються, коли туторіал покаже, що можна купити новий цех (до того гравцю нема куди перемикатись)
+    private bool ArrowsAllowed => !navigationHidden && TutorialManager.IsUnlocked(TutorialManager.UnlockArrows);
+
+    private void ApplyArrowsVisibility()
+    {
+        bool visible = ArrowsAllowed;
+        if (leftArrowButton != null && leftArrowButton.gameObject.activeSelf != visible) leftArrowButton.gameObject.SetActive(visible);
+        if (rightArrowButton != null && rightArrowButton.gameObject.activeSelf != visible) rightArrowButton.gameObject.SetActive(visible);
+    }
+
+    private void Update()
+    {
+        ApplyArrowsVisibility();
     }
 
     public void TryBuyCurrentWorkshop()
@@ -260,7 +279,7 @@ public class WorkshopManager : MonoBehaviour
         Workshop currentWorkshop = workshops[currentIndex];
         if (currentWorkshop == null || globalBuyPanel == null) return;
 
-        globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked && !navigationHidden);
+        globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked && !navigationHidden && (currentIndex == 0 || ArrowsAllowed));
         if (currentWorkshop.IsUnlocked) return;
 
         // У некупленій в'язниці перший цех продається як сама в'язниця, а решта чекають на її купівлю

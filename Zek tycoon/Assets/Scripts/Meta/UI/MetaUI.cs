@@ -95,6 +95,78 @@ public class MetaUI : MonoBehaviour
         return entry.button.transform;
     }
 
+    // ---------- Туторіал: підказка поверх вікна ----------
+
+    private RectTransform callout;
+    private TextMeshProUGUI calloutText;
+    private Button calloutButton;
+    private System.Action calloutNext;
+
+    /// <summary>
+    /// Пояснення туторіалу поверх відкритого вікна (внизу екрана): гравець може клацати по вікну,
+    /// а коли прочитає — натискає кнопку. buttonText = null — без кнопки.
+    /// </summary>
+    public static void ShowCallout(string text, string buttonText, System.Action onNext)
+    {
+        if (instance == null || instance.root == null) return;
+        instance.BuildCallout();
+        instance.calloutText.text = text;
+        instance.calloutNext = onNext;
+        bool hasButton = !string.IsNullOrEmpty(buttonText);
+        instance.calloutButton.gameObject.SetActive(hasButton);
+        if (hasButton) UIFactory.SetButtonText(instance.calloutButton, buttonText);
+        instance.callout.SetAsLastSibling();
+        if (!instance.callout.gameObject.activeSelf) instance.callout.gameObject.SetActive(true);
+    }
+
+    public static void HideCallout()
+    {
+        if (instance == null || instance.callout == null) return;
+        instance.callout.gameObject.SetActive(false);
+        instance.calloutNext = null;
+    }
+
+    private void BuildCallout()
+    {
+        if (callout != null) return;
+
+        Image background = UIFactory.Box(root, new Color(0.08f, 0.06f, 0.04f, 0.96f), "TutorialCallout", true);
+        callout = background.rectTransform;
+        callout.anchorMin = new Vector2(0f, 0f);
+        callout.anchorMax = new Vector2(1f, 0f);
+        callout.pivot = new Vector2(0.5f, 0f);
+        callout.offsetMin = new Vector2(30f, 30f);
+        callout.offsetMax = new Vector2(-30f, 30f + 330f);
+        Outline outline = background.gameObject.AddComponent<Outline>();
+        outline.effectColor = UIFactory.Gold;
+        outline.effectDistance = new Vector2(4f, -4f);
+
+        calloutText = UIFactory.Label(callout, string.Empty, 34f, Color.white, TextAlignmentOptions.Center);
+        UIFactory.Stretch(calloutText.rectTransform, new Vector2(0f, 0.36f), Vector2.one, new Vector2(24f, 0f), new Vector2(-24f, -14f));
+        calloutText.textWrappingMode = TextWrappingModes.Normal;
+        calloutText.overflowMode = TextOverflowModes.Ellipsis;
+        calloutText.enableAutoSizing = true;
+        calloutText.fontSizeMin = 18f;
+        calloutText.fontSizeMax = 34f;
+        calloutText.richText = true;
+
+        calloutButton = UIFactory.Button(callout, string.Empty, UIFactory.Green, () =>
+        {
+            System.Action next = calloutNext;
+            calloutNext = null;
+            Feedback.Tap(null);
+            next?.Invoke();
+        }, 32f);
+        RectTransform buttonRect = (RectTransform)calloutButton.transform;
+        buttonRect.anchorMin = buttonRect.anchorMax = new Vector2(0.5f, 0f);
+        buttonRect.pivot = new Vector2(0.5f, 0f);
+        buttonRect.sizeDelta = new Vector2(380f, 100f);
+        buttonRect.anchoredPosition = new Vector2(0f, 18f);
+        PulseScale.Begin(buttonRect);
+
+        callout.gameObject.SetActive(false);
+    }
+
     public static void Toast(string text)
     {
         if (instance == null || instance.toastLabel == null || string.IsNullOrEmpty(text)) return;
@@ -501,7 +573,16 @@ public class MetaUI : MonoBehaviour
     private void Update()
     {
         bool inPrison = WorkshopManager.Instance != null;
-        bool show = inPrison && (!TutorialManager.IsActive || TutorialManager.ShowsMetaBar) && !SettingsUI.IsOpen;
+        // Кнопки панелі з'являються поступово — коли туторіал знайомить з ними гравця
+        bool anyUnlocked = false;
+        foreach (var pair in barButtons)
+        {
+            bool unlocked = TutorialManager.IsUnlocked(pair.Key);
+            if (pair.Value.button != null && pair.Value.button.gameObject.activeSelf != unlocked) pair.Value.button.gameObject.SetActive(unlocked);
+            anyUnlocked |= unlocked;
+        }
+        bool show = inPrison && anyUnlocked && (!TutorialManager.IsActive || TutorialManager.ShowsMetaBar) && !SettingsUI.IsOpen;
+        if (callout != null && callout.gameObject.activeSelf && currentWindow == null) HideCallout();
         if (bar != null && bar.gameObject.activeSelf != show) bar.gameObject.SetActive(show);
         if (boostStrip != null && boostStrip.gameObject.activeSelf != show) boostStrip.gameObject.SetActive(show);
         if (!inPrison && currentWindow != null && currentWindow.RequiresPrison) CloseWindow();
