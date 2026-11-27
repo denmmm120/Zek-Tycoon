@@ -115,7 +115,7 @@ Zek-Tycoon/
 
 ## Автори
 
-[Назва команди]
+Modena
 
-- [Ім’я] — [роль]
-- [Ім’я] — [роль]
+- Anastasiia — Developer, Level Designer
+- Denys — Developer, Level Designer, QA
