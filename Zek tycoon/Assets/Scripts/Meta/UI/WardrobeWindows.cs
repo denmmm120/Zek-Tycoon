@@ -217,7 +217,7 @@ public class WardrobeWindow : MetaWindow
     private void AddSkinRow(RectTransform content, SkinDef skin)
     {
         bool owned = Skins.IsOwned(skin.id);
-        RectTransform row = SkinCard(content, tab, "Skin_" + skin.id, skin.tint, L(skin.nameKey), owned ? SkinColor : UIFactory.Gray);
+        RectTransform row = SkinCard(content, tab, "Skin_" + skin.id, skin.tint, L(skin.nameKey), owned ? SkinColor : UIFactory.Gray, skin.preview);
 
         if (owned)
         {
@@ -255,7 +255,8 @@ public class WardrobeWindow : MetaWindow
     }
 
     /// <summary>Картка скіна: рамка, картинка зека чи охоронця з відтінком скіна і назва. Повертає рядок для кнопки.</summary>
-    public static RectTransform SkinCard(RectTransform content, SkinTarget target, string name, Color tint, string title, Color frameColor)
+    public static RectTransform SkinCard(RectTransform content, SkinTarget target, string name, Color tint, string title, Color frameColor,
+        Sprite preview = null)
     {
         Image frame = UIFactory.Box(content, frameColor, name);
         UIFactory.Size(frame, -1, 200f);
@@ -264,8 +265,9 @@ public class WardrobeWindow : MetaWindow
 
         RectTransform row = UIFactory.HRow(inner.transform, 18f, new RectOffset(18, 18, 12, 12));
         UIFactory.Fill(row);
-        Image icon = UIFactory.Icon(row, PreviewSprite(target), 150f);
-        icon.color = tint;
+        // Справжній скін (власна картинка) показуємо як є; скін-відтінок — звичайним персонажем у його кольорі
+        Image icon = UIFactory.Icon(row, preview != null ? preview : PreviewSprite(target), 150f);
+        icon.color = preview != null ? Color.white : tint;
 
         TextMeshProUGUI label = UIFactory.Label(row, title, 38f, UIFactory.Text, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
         UIFactory.Size(label, -1, -1, 1f);

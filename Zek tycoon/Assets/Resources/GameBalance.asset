@@ -76,7 +76,7 @@ MonoBehaviour:
     - 80000
     workshopLevels: 0100000002000000060000000c000000i
   - sceneName: Prison_2
-    resource: {fileID: 11400000, guid: 53430deb4455442fbf6081966bbc86c9, type: 2}
+    resource: {fileID: 11400000, guid: 708fb178390e48f0b63341c008e4f901, type: 2}
     incomeMultiplier: 40
     costMultiplier: 400
     baseEscapeChance: 0.15
@@ -87,7 +87,7 @@ MonoBehaviour:
     - 80000
     workshopLevels: 10000000130000001800000020000000i
   - sceneName: Prison_3
-    resource: {fileID: 11400000, guid: 708fb178390e48f0b63341c008e4f901, type: 2}
+    resource: {fileID: 11400000, guid: bceca005a5e64eb6b913d722af2340e9, type: 2}
     incomeMultiplier: 1600
     costMultiplier: 64000
     baseEscapeChance: 0.15
@@ -98,7 +98,7 @@ MonoBehaviour:
     - 80000
     workshopLevels: 23000000270000002c00000031000000i
   - sceneName: Prison_4
-    resource: {fileID: 11400000, guid: 568733afa161457d8c73b83341720c23, type: 2}
+    resource: {fileID: 11400000, guid: 2a91de7a0dab4c7091f11b5aa1ea9744, type: 2}
     incomeMultiplier: 64000
     costMultiplier: 12800000
     baseEscapeChance: 0.15

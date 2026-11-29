@@ -10,12 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 2716f4bcfd0a4744692e5ceda2dd4722, type: 3}
-  m_Name: Stone
+  m_Name: Gold
   m_EditorClassIdentifier: Assembly-CSharp::PrisonResourceSO
-  nameKey: res_stone
-  siteKey: site_stone
+  nameKey: res_gold
+  siteKey: site_gold
   valueMultiplier: 1
-  nodeSprite: {fileID: 0}
+  nodeSprite: {fileID: -2462429450962221460, guid: a50d60805bf0ad5418c356a9447a0515, type: 3}
   nodeTint: {r: 1, g: 1, b: 1, a: 1}
-  icon: {fileID: 0}
-  textColor: {r: 0.8, g: 0.8, b: 0.85, a: 1}
+  storageSprite: {fileID: 2760852026551697860, guid: 00e4ab481fe9c7d48815badaea5714f0, type: 3}
+  zekAnimator: {fileID: 22100000, guid: 643bcd56a87f47b287b49d4f20d8db7a, type: 2}
+  icon: {fileID: -2462429450962221460, guid: a50d60805bf0ad5418c356a9447a0515, type: 3}
+  textColor: {r: 1, g: 0.82, b: 0.3, a: 1}

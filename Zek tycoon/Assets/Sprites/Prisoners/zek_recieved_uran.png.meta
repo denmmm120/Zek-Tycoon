@@ -1,19 +1,19 @@
 fileFormatVersion: 2
-guid: 67ce0c5f11814478ba3692830273a5fa
+guid: cd8d3cb8bcc713746b857a1a807d30a0
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 8793639957104055765
-    second: idle_0
+      213: -8961373830178123570
+    second: zek_recieved_uran_0
   - first:
-      213: 6084859605308855041
-    second: idle_1
+      213: -7813701059227877535
+    second: zek_recieved_uran_1
   - first:
-      213: 8603369663158992956
-    second: idle_2
+      213: -8662759596046851773
+    second: zek_recieved_uran_2
   - first:
-      213: -5906421172241655209
-    second: idle_3
+      213: -18563731771480441
+    second: zek_recieved_uran_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -60,7 +60,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 230
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -120,119 +120,93 @@ TextureImporter:
     ignorePlatformSupport: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: WebGL
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
-  - serializedVersion: 4
-    buildTarget: iOS
-    maxTextureSize: 2048
-    resizeAlgorithm: 0
-    textureFormat: -1
-    textureCompression: 1
-    compressionQuality: 50
-    crunchedCompression: 0
-    allowsAlphaSplitting: 0
-    overridden: 0
-    ignorePlatformSupport: 0
-    androidETC2FallbackOverride: 0
-    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: idle_0
+      name: zek_recieved_uran_0
       rect:
         serializedVersion: 2
-        x: 20
-        y: 3
-        width: 417
-        height: 448
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        x: 62
+        y: 1
+        width: 356
+        height: 495
+      alignment: 9
+      pivot: {x: 0.36, y: 0.4304}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 5d55ed543f8490a70800000000000000
-      internalID: 8793639957104055765
+      spriteID: ec050c81bfdc2a380800000000000000
+      internalID: -8961373830178123570
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: idle_1
+      name: zek_recieved_uran_1
       rect:
         serializedVersion: 2
-        x: 537
+        x: 571
+        y: 1
+        width: 341
+        height: 484
+      alignment: 9
+      pivot: {x: 0.38615045, y: 0.43875465}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16ff0af0948209390800000000000000
+      internalID: -7813701059227877535
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: zek_recieved_uran_2
+      rect:
+        serializedVersion: 2
+        x: 1149
         y: 4
-        width: 417
-        height: 451
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 347
+        height: 480
+      alignment: 9
+      pivot: {x: 0.375419, y: 0.434}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 103de827293c17450800000000000000
-      internalID: 6084859605308855041
+      spriteID: 341650f6b02b7c780800000000000000
+      internalID: -8662759596046851773
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: idle_2
-      rect:
-        serializedVersion: 2
-        x: 1088
-        y: 4
-        width: 417
-        height: 451
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: c30c6f3402f456770800000000000000
-      internalID: 8603369663158992956
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: idle_3
+      name: zek_recieved_uran_3
       rect:
         serializedVersion: 2
         x: 1673
         y: 4
-        width: 417
-        height: 448
-      alignment: 0
-      pivot: {x: 0, y: 0}
+        width: 345
+        height: 484
+      alignment: 9
+      pivot: {x: 0.3884557, y: 0.44553307}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 75a90b6cc3d280ea0800000000000000
-      internalID: -5906421172241655209
+      spriteID: 7862e02626c0ebff0800000000000000
+      internalID: -18563731771480441
       vertices: []
       indices: 
       edges: []
@@ -251,10 +225,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      idle_0: 8793639957104055765
-      idle_1: 6084859605308855041
-      idle_2: 8603369663158992956
-      idle_3: -5906421172241655209
+      zek_recieved_uran_0: -8961373830178123570
+      zek_recieved_uran_1: -7813701059227877535
+      zek_recieved_uran_2: -8662759596046851773
+      zek_recieved_uran_3: -18563731771480441
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
