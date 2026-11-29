@@ -139,6 +139,11 @@ public class RandomEvents : MonoBehaviour
 
     private void ScheduleNext()
     {
+        if (PromoMode.Enabled)
+        {
+            nextEventIn = Mathf.Max(1f, Balance.promoEventInterval);
+            return;
+        }
         float min = Mathf.Max(10f, Balance.eventMinInterval);
         float max = Mathf.Max(min, Balance.eventMaxInterval);
         nextEventIn = Random.Range(min, max);

@@ -79,7 +79,7 @@ public static class PlayerLevel
         EnsureMigrated();
 
         int before = Level;
-        double rounded = Math.Round(amount);
+        double rounded = Math.Round(amount * PromoMode.XpMultiplier);
         MetaProgress.Add(StatId.Experience, rounded);
         int after = Level;
 

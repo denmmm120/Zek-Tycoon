@@ -193,10 +193,38 @@ public class BoostDef
 /// Уся економіка гри в одному місці: ціни, множники, нагороди, досягнення, бусти, картки охоронців.
 /// Файл лежить у Assets/Resources/GameBalance.asset — гра завантажує його сама.
 /// </summary>
+/// <summary>
+/// Промо-режим для зйомки реклами: усе прискорено (див. розділ Promo Video Mode у GameBalance.asset).
+/// Коли promoMode вимкнено, усі множники дорівнюють 1 і гра працює як завжди.
+/// </summary>
+public static class PromoMode
+{
+    public static bool Enabled => GameBalance.Default.promoMode;
+    public static double IncomeMultiplier => Enabled ? Math.Max(1f, GameBalance.Default.promoIncomeMultiplier) : 1.0;
+    public static float ZekSpeedMultiplier => Enabled ? Mathf.Max(1f, GameBalance.Default.promoZekSpeedMultiplier) : 1f;
+    public static double XpMultiplier => Enabled ? Math.Max(1f, GameBalance.Default.promoXpMultiplier) : 1.0;
+}
+
 [CreateAssetMenu(fileName = "GameBalance", menuName = "Tycoon/Game Balance")]
 public class GameBalance : ScriptableObject
 {
     private const string RESOURCE = "GameBalance";
+
+    [Header("Promo Video Mode (ЛИШЕ ДЛЯ ЗЙОМКИ РЕКЛАМИ — перед релізом вимкнути!)")]
+    [Tooltip("Прискорена гра для запису промо-відео: швидкий дохід, досвід, втечі й події")]
+    public bool promoMode = false;
+    [Tooltip("У скільки разів більше грошей (і живий, і фоновий дохід)")]
+    [Min(1f)] public float promoIncomeMultiplier = 30f;
+    [Tooltip("У скільки разів швидше працюють зеки (ходьба, рубка, розвантаження)")]
+    [Min(1f)] public float promoZekSpeedMultiplier = 2f;
+    [Tooltip("У скільки разів більше досвіду — рівні й нові вкладки відкриваються швидко")]
+    [Min(1f)] public float promoXpMultiplier = 15f;
+    [Tooltip("Як часто зек може втекти (секунд між перевірками)")]
+    [Min(1f)] public float promoEscapeCheckInterval = 5f;
+    [Tooltip("Найменший шанс утечі на одну перевірку (щоб «Лови!» точно з'явилось у кадрі)")]
+    [Range(0f, 1f)] public float promoMinEscapeChance = 0.5f;
+    [Tooltip("Пауза між випадковими подіями (секунд)")]
+    [Min(1f)] public float promoEventInterval = 8f;
 
     [Header("Start")]
     public double startingMoney = 0;

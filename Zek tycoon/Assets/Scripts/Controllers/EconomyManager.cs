@@ -28,7 +28,8 @@ public class EconomyManager : MonoBehaviour
     public int totalPrisoners { get; private set; }
     public float IncomeMultiplier { get; private set; } = 1.0f;
     public double PassiveIncomeMultiplier =>
-        IncomeMultiplier * Prestige.Multiplier * PrestigeShop.IncomeMultiplier * Monetization.PermanentIncomeMultiplier;
+        IncomeMultiplier * Prestige.Multiplier * PrestigeShop.IncomeMultiplier * Monetization.PermanentIncomeMultiplier *
+        PromoMode.IncomeMultiplier;
     public double LiveIncomeMultiplier => PassiveIncomeMultiplier * Boosts.GetMultiplier(BoostType.Income) * RandomEvents.IncomeMultiplier;
 
     public event Action OnBalanceChanged;

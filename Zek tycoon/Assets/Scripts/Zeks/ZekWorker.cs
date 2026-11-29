@@ -61,7 +61,7 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     // Множник швидкості роботи від охоронця цеху: прискорює і ходьбу, і рубку, і розвантаження
     private float WorkSpeedMultiplier =>
         Mathf.Max(0.01f, (workshop != null ? workshop.GetSpeedMultiplier() : 1f) * Boosts.GetMultiplier(BoostType.ZekSpeed) *
-                         PrestigeShop.ZekSpeedMultiplier);
+                         PrestigeShop.ZekSpeedMultiplier * PromoMode.ZekSpeedMultiplier);
     private float EffectiveSpeed => moveSpeed * WorkSpeedMultiplier * (trait != null ? trait.moveSpeedMultiplier : 1f);
     private float EffectiveChopDuration => chopDuration / (WorkSpeedMultiplier * (trait != null ? Mathf.Max(0.1f, trait.workSpeedMultiplier) : 1f));
     private float EffectiveUnloadDuration => UNLOAD_DURATION / WorkSpeedMultiplier;
@@ -71,12 +71,14 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
     /// <summary>Шанс утечі на одну перевірку: цех (охоронець) × риса × випадкова подія (бунт).</summary>
     private float EffectiveEscapeChance =>
-        workshop == null ? 0f : Mathf.Clamp01(workshop.GetCurrentEscapeChance() *
-                                              (trait != null ? trait.escapeChanceMultiplier : 1f) * RandomEvents.EscapeMultiplier *
-                                              PrestigeShop.EscapeMultiplier);
+        workshop == null ? 0f : Mathf.Clamp01(Mathf.Max(PromoMode.Enabled ? GameBalance.Default.promoMinEscapeChance : 0f,
+                                                        workshop.GetCurrentEscapeChance() *
+                                                        (trait != null ? trait.escapeChanceMultiplier : 1f) * RandomEvents.EscapeMultiplier *
+                                                        PrestigeShop.EscapeMultiplier));
 
     private static float EscapeCheckInterval =>
-        Mathf.Max(1f, GameBalance.Default.escapeCheckInterval * RandomEvents.EscapeIntervalMultiplier);
+        Mathf.Max(1f, (PromoMode.Enabled ? GameBalance.Default.promoEscapeCheckInterval : GameBalance.Default.escapeCheckInterval) *
+                      RandomEvents.EscapeIntervalMultiplier);
 
     /// <summary>Нова риса (зміна за кристали, новий зек після втечі, відновлення зі збереження).</summary>
     public void SetTrait(ZekTraitSO newTrait)
