@@ -15,7 +15,9 @@ MonoBehaviour:
   nameKey: res_coal
   siteKey: site_coal
   valueMultiplier: 1
-  nodeSprite: {fileID: 0}
+  nodeSprite: {fileID: 6482737013037613852, guid: dd214d570de6a4643b242a44490becfd, type: 3}
   nodeTint: {r: 1, g: 1, b: 1, a: 1}
-  icon: {fileID: 0}
+  storageSprite: {fileID: -4481273973615848251, guid: 2dfd5d5b63e8b294d9d4b6de69c0badd, type: 3}
+  zekAnimator: {fileID: 22100000, guid: 77a23d2c7b3443a892feb6ee573660ff, type: 2}
+  icon: {fileID: 6482737013037613852, guid: dd214d570de6a4643b242a44490becfd, type: 3}
   textColor: {r: 0.62, g: 0.62, b: 0.7, a: 1}

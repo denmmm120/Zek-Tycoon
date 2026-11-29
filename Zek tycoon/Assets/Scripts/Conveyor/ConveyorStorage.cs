@@ -7,6 +7,12 @@ public class ConveyorStorage : MonoBehaviour
     /// <summary>Скільки досвіду дала остання здача ресурсу (для підпису «+XP» над складом).</summary>
     public double LastXp { get; private set; }
 
+    // Awake, а не Start: зек у своєму Start рахує, де стати, за розмірами складу — картинка вже має бути потрібна
+    private void Awake()
+    {
+        PrisonResources.ApplyLook(this);
+    }
+
     /// <summary>
     /// Ціна дерева в цьому цеху. Дорожчий цех платить більше, але слабше, ніж росте його ціна
     /// (workshopIncomeExponent у GameBalance: 1 — пропорційно ціні цеху, менше — повільніше).

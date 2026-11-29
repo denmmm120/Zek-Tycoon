@@ -77,21 +77,13 @@ MonoBehaviour:
     skinId: shadow
     fallbackPrice: $1.99
     badgeKey:
-  - id: guard_skin_gold
+  - id: guard_skin_pharaoh
     kind: 2
     gems: 0
     coinsHours: 0
     minCoins: 0
-    skinId: guard_gold
+    skinId: guard_pharaoh
     fallbackPrice: $2.99
-    badgeKey:
-  - id: guard_skin_spec
-    kind: 2
-    gems: 0
-    coinsHours: 0
-    minCoins: 0
-    skinId: guard_spec
-    fallbackPrice: $1.99
     badgeKey:
   - id: starter_pack
     kind: 4
@@ -158,24 +150,13 @@ MonoBehaviour:
     nameKey: skin_shadow
     tint: {r: 0.45, g: 0.45, b: 0.6, a: 1}
     animations: {fileID: 0}
-  - id: guard_gold
+  - id: guard_pharaoh
     target: 1
-    nameKey: skin_guard_gold
-    tint: {r: 1, g: 0.84, b: 0.3, a: 1}
+    nameKey: skin_guard_pharaoh
+    tint: {r: 1, g: 1, b: 1, a: 1}
     animations: {fileID: 0}
-    guardAnimator: {fileID: 0}
-  - id: guard_spec
-    target: 1
-    nameKey: skin_guard_spec
-    tint: {r: 0.5, g: 0.6, b: 0.85, a: 1}
-    animations: {fileID: 0}
-    guardAnimator: {fileID: 0}
-  - id: guard_camo
-    target: 1
-    nameKey: skin_guard_camo
-    tint: {r: 0.6, g: 0.8, b: 0.45, a: 1}
-    animations: {fileID: 0}
-    guardAnimator: {fileID: 0}
+    guardAnimator: {fileID: 22100000, guid: 0bb51f58f4b84b6ab2d65cb4992cb8ef, type: 2}
+    preview: {fileID: 8793639957104055765, guid: 2a69908a48b0f9f4d85418d691194f36, type: 3}
   promoCodes:
   - code: 
     codeHash: 969251d6123b4c80abff5ca890a2c7965172a41478ea8a4bc5b4a2fd58a8d114
@@ -187,10 +168,18 @@ MonoBehaviour:
     validUntil:
   - code: 
     codeHash: ea80d568915543f2f2aac8d3830aecd11ecebee422c03387224d4d77539e4fd3
-    note: "Test - Camo guard skin"
+    note: "Test - 1h of income"
     gems: 0
     coins: 0
     coinsHours: 1
-    skinIds:
-    - guard_camo
+    skinIds: []
     validUntil: 2026-12-31
+  - code:
+    codeHash: 6d50cef7c1b8c3e2ab670f0d457b2885c74816d65f5d33af71539e7e76d0821d
+    note: "KLEOPATRA_YES - Pharaoh guard skin"
+    gems: 0
+    coins: 0
+    coinsHours: 0
+    skinIds:
+    - guard_pharaoh
+    validUntil:

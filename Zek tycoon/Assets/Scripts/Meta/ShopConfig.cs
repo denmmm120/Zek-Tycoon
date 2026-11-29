@@ -70,6 +70,8 @@ public class SkinDef
     public ZekAnimationSet animations;
     [Tooltip("Guard: необов'язково — власний аніматор для всіх охоронців")]
     public RuntimeAnimatorController guardAnimator;
+    [Tooltip("Картинка скіна у вікнах (гардероб, магазин). Порожньо — звичайний зек / охоронець з відтінком скіна")]
+    public Sprite preview;
 }
 
 [Serializable]

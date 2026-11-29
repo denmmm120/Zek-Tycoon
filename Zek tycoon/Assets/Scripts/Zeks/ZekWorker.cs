@@ -123,7 +123,11 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         ZekAnimationSet skinAnimations = ZekSkins.Animations;
         if (skinAnimations != null && skinAnimations != animations) animations = skinAnimations;
 
+        // Скін зі своїми кадрами — головніший; інакше анімації ресурсу в'язниці (кайло, вугілля, золото, уран)
         RuntimeAnimatorController controller = animations != null ? animations.zekController : null;
+        bool skinHasOwnFrames = animations != null && animations != ZekAnimationSet.Default;
+        RuntimeAnimatorController resourceController = PrisonResources.ZekAnimator;
+        if (!skinHasOwnFrames && resourceController != null) controller = resourceController;
         if (animator != null && controller != null && animator.runtimeAnimatorController != controller)
         {
             animator.runtimeAnimatorController = controller;

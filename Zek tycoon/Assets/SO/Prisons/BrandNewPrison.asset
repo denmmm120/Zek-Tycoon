@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: dee501bd9f1c170448e5d9484c22a141, type: 3}
   m_Name: BrandNewPrison
   m_EditorClassIdentifier: Assembly-CSharp::PrisonDataSO
-  prisonName: 
+  prisonName: uran
   description: 'WOW prison
 
     Max effect'
