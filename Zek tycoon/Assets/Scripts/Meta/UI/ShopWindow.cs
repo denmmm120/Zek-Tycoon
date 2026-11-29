@@ -187,7 +187,7 @@ public class ShopWindow : MetaWindow
         string title = L(skin.nameKey) + "\n<size=70%><color=#C7B89E>"
             + L(skin.target == SkinTarget.Guard ? "wardrobe_tab_guards" : "wardrobe_tab_zeks") + "</color></size>";
         RectTransform row = WardrobeWindow.SkinCard(content, skin.target, "Skin_" + skin.id, skin.tint, title,
-            new Color(0.65f, 0.35f, 0.9f));
+            new Color(0.65f, 0.35f, 0.9f), skin.preview);
         if (Skins.IsOwned(skin.id))
         {
             bool equipped = Skins.EquippedId(skin.target) == skin.id;

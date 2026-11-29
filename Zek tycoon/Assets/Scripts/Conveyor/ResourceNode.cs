@@ -5,7 +5,8 @@ public class ResourceNode : MonoBehaviour
 {
     public int totalWood = 1000;
 
-    private void Start()
+    // Awake, а не Start: зек у своєму Start рахує, де зупинятись, за розмірами джерела ресурсу
+    private void Awake()
     {
         PrisonResources.ApplyLook(this);
     }

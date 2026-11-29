@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Zek_gold
+  m_Controller: {fileID: 9100000, guid: 12ef073d0efd4ca7a46cc42ce9933935, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 569cb801b44814a03b6b561796a79ce2, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 569cb801b44814a03b6b561796a79ce2, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: f389c39e4758a47b8b64a46564242843, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: b44b6fad4ca84519b3999560036b7db5, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 81b5649fa871a40e0bd69cf3a0bfd83a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: aaec7cb00c854447ba62101c9bc00b15, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 45cd28fe556ac4a5da1220811108bcbc, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: bd0f87eb58c3432aad21cb0a7cd96444, type: 2}

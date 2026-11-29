@@ -3870,3 +3870,48 @@ MonoBehaviour:
     polish: "Naci\u015bnij map\u0119, wybierz nast\u0119pne wi\u0119zienie i kup je!"
     chinese: "\u70b9\u51fb\u5730\u56fe\uff0c\u9009\u62e9\u4e0b\u4e00\u5ea7\u76d1\u72f1\u5e76\u8d2d\u4e70\u5b83\uff01"
     sceneText: 
+  - key: res_gold
+    english: "Gold"
+    ukrainian: "\u0417\u043e\u043b\u043e\u0442\u043e"
+    spanish: "Oro"
+    german: "Gold"
+    italian: "Oro"
+    polish: "Z\u0142oto"
+    chinese: "\u9ec4\u91d1"
+    sceneText: 
+  - key: site_gold
+    english: "Gold panning"
+    ukrainian: "\u0417\u043e\u043b\u043e\u0442\u0438\u0439 \u043f\u0440\u0438\u0439\u0441\u043a"
+    spanish: "Lavado de oro"
+    german: "Goldw\u00e4scherei"
+    italian: "Cercatori d'oro"
+    polish: "P\u0142ukanie z\u0142ota"
+    chinese: "\u6dd8\u91d1\u573a"
+    sceneText: 
+  - key: res_uranium
+    english: "Uranium"
+    ukrainian: "\u0423\u0440\u0430\u043d"
+    spanish: "Uranio"
+    german: "Uran"
+    italian: "Uranio"
+    polish: "Uran"
+    chinese: "\u94c0"
+    sceneText: 
+  - key: site_uranium
+    english: "Uranium mine"
+    ukrainian: "\u0423\u0440\u0430\u043d\u043e\u0432\u0430 \u043a\u043e\u043f\u0430\u043b\u044c\u043d\u044f"
+    spanish: "Mina de uranio"
+    german: "Uranmine"
+    italian: "Miniera di uranio"
+    polish: "Kopalnia uranu"
+    chinese: "\u94c0\u77ff"
+    sceneText: 
+  - key: skin_guard_pharaoh
+    english: "Pharaoh"
+    ukrainian: "\u0424\u0430\u0440\u0430\u043e\u043d"
+    spanish: "Fara\u00f3n"
+    german: "Pharao"
+    italian: "Faraone"
+    polish: "Faraon"
+    chinese: "\u6cd5\u8001"
+    sceneText: 
