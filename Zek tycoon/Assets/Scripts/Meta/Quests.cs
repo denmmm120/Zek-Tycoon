@@ -2,11 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-/// <summary>
-/// Щоденні та тижневі завдання. Щодня (і щопонеділка) з пулів GameBalance → Quests видається кілька
-/// випадкових завдань. Прогрес рахується з тієї самої статистики, що й досягнення: значення зараз − значення на момент видачі.
-/// Мета деяких завдань росте з рівнем гравця та його доходом, тож вони не стають надто легкими.
-/// </summary>
 public static class Quests
 {
     private const string DateFormat = "yyyy-MM-dd";
@@ -37,9 +32,6 @@ public static class Quests
         return left > TimeSpan.Zero ? left : TimeSpan.Zero;
     }
 
-    // ---------- Видача ----------
-
-    /// <summary>Перевіряє, чи настав новий день / тиждень, і видає нові завдання (викликається раз на секунду).</summary>
     public static void EnsureCurrent()
     {
         SaveData data = Data;
@@ -115,8 +107,6 @@ public static class Quests
         return Math.Max(1, Math.Round(target));
     }
 
-    // ---------- Стан ----------
-
     public static List<QuestSave> Active(QuestPeriod period)
     {
         SaveData data = Data;
@@ -169,7 +159,6 @@ public static class Quests
 
     public static bool CanClaimBonus(QuestPeriod period) => BonusGems(period) > 0 && AllClaimed(period) && !BonusClaimed(period);
 
-    /// <summary>Скільки нагород можна забрати просто зараз (для значка на кнопці).</summary>
     public static int ClaimableCount()
     {
         int count = 0;
@@ -180,8 +169,6 @@ public static class Quests
         }
         return count;
     }
-
-    // ---------- Нагороди ----------
 
     public static bool Claim(QuestPeriod period, QuestSave quest)
     {
@@ -212,9 +199,6 @@ public static class Quests
         return true;
     }
 
-    // ---------- Текст ----------
-
-    /// <summary>Назва завдання: «Спіймай 5 утікачів», «Зароби $12K», «Грай 15 хв».</summary>
     public static string Title(QuestPeriod period, QuestSave quest)
     {
         QuestDef def = quest != null ? Find(period, quest.id) : null;

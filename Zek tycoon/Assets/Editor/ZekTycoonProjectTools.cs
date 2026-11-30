@@ -328,6 +328,31 @@ public static class ZekTycoonProjectTools
         Debug.Log("[Zek Tycoon] Збереження видалено: " + path);
     }
 
+    private const string PromoMenu = "Tools/Zek Tycoon/Promo Video Mode";
+
+    [MenuItem(PromoMenu, priority = 30)]
+    public static void TogglePromoMode()
+    {
+        GameBalance balance = Resources.Load<GameBalance>("GameBalance");
+        if (balance == null) { Debug.LogError("[Zek Tycoon] Не знайдено Resources/GameBalance.asset"); return; }
+
+        Undo.RecordObject(balance, "Toggle Promo Mode");
+        balance.promoMode = !balance.promoMode;
+        EditorUtility.SetDirty(balance);
+        AssetDatabase.SaveAssets();
+        Debug.Log(balance.promoMode
+            ? "[Zek Tycoon] Промо-режим УВІМКНЕНО (прискорена гра для зйомки). Не забудьте вимкнути перед релізом!"
+            : "[Zek Tycoon] Промо-режим вимкнено.");
+    }
+
+    [MenuItem(PromoMenu, true)]
+    private static bool TogglePromoModeValidate()
+    {
+        GameBalance balance = Resources.Load<GameBalance>("GameBalance");
+        Menu.SetChecked(PromoMenu, balance != null && balance.promoMode);
+        return !Application.isPlaying;
+    }
+
     private static IEnumerable<string> BuildScenePaths() =>
         EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path);
 
@@ -375,5 +400,24 @@ public static class ZekTycoonProjectTools
             path = t.name + "/" + path;
         }
         return path;
+    }
+}
+
+public class PromoModeBuildCheck : UnityEditor.Build.IPreprocessBuildWithReport
+{
+    public int callbackOrder => 0;
+
+    public void OnPreprocessBuild(UnityEditor.Build.Reporting.BuildReport report)
+    {
+        GameBalance balance = Resources.Load<GameBalance>("GameBalance");
+        if (balance == null || !balance.promoMode) return;
+
+        if (!Application.isBatchMode &&
+            EditorUtility.DisplayDialog("Zek Tycoon",
+                "Увімкнено Promo Video Mode — гра буде прискорена (гроші ×" + balance.promoIncomeMultiplier +
+                "). Це лише для зйомки реклами.\n\nПродовжити збірку?", "Так, це для зйомки", "Скасувати"))
+            return;
+
+        throw new UnityEditor.Build.BuildFailedException("Promo Video Mode увімкнено — вимкніть його в Tools/Zek Tycoon перед релізом.");
     }
 }

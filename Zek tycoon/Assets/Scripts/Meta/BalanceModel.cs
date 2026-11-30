@@ -1,17 +1,8 @@
 using System;
 using System.Collections.Generic;
 
-/// <summary>
-/// Розрахунок темпу гри: «гравець-бот» купує те, що найшвидше окупається, і модель записує,
-/// коли він відкриває кожен цех і кожну в'язницю, який у нього тоді рівень і дохід.
-/// Формули ті самі, що й у грі (ConveyorStorage, ConveyorManager, ZekUpgradeUI, GuardHire, PlayerLevel).
-/// Клас не залежить від Unity: його викликає вікно Tools → Zek Tycoon → Balance Simulator.
-/// Рахується лише активна гра (без офлайну, бустів, престижу й рис зеків) — це «чистий» темп.
-/// </summary>
 public static class BalanceModel
 {
-    // ---------- Вхідні дані ----------
-
     public class ZekLevel
     {
         public double cost;
@@ -63,17 +54,11 @@ public static class BalanceModel
 
         public double prestigeBaseEarnings = 1000000;
 
-        // Поведінка гравця
-        /// <summary>Відстань між деревом і складом (одиниць світу).</summary>
         public double walkDistance = 3.5;
         public double unloadSeconds = 0.5;
-        /// <summary>Яку частку часу зек без охоронця працює (гравець не встигає тиснути RUN одразу і дивиться лише на один цех).</summary>
         public double manualEfficiency = 0.5;
-        /// <summary>Межа розрахунку (годин активної гри).</summary>
         public double maxHours = 200;
     }
-
-    // ---------- Результат ----------
 
     public class Milestone
     {
@@ -81,7 +66,6 @@ public static class BalanceModel
         public double seconds;
         public int playerLevel;
         public double incomePerSecond;
-        /// <summary>Скільки секунд гравець чекав рівня, хоча гроші вже були.</summary>
         public double waitedForLevel;
     }
 
@@ -94,13 +78,11 @@ public static class BalanceModel
         public int finalLevel;
     }
 
-    // ---------- Стан ----------
-
     private class WorkshopState
     {
         public bool owned;
-        public List<int> zekLevels = new List<int>(); // індекс рівня (0 = 1-й рівень)
-        public int guardLevel = -1;                   // -1 — немає охоронця
+        public List<int> zekLevels = new List<int>();
+        public int guardLevel = -1;
     }
 
     private class PrisonState
@@ -135,7 +117,6 @@ public static class BalanceModel
             for (int w = 0; w < count; w++) prisons[p].workshops[w] = new WorkshopState();
         }
 
-        // Старт: перша в'язниця з першим цехом і одним зеком 1-го рівня
         prisons[0].owned = true;
         prisons[0].workshops[0].owned = true;
         prisons[0].workshops[0].zekLevels.Add(0);
@@ -153,7 +134,6 @@ public static class BalanceModel
             if (milestone == null) { result.finished = true; break; }
             Action next = milestone.Value;
 
-            // Найвигідніше покращення: найкоротша окупність
             Action? best = null;
             double bestPayback = double.MaxValue;
             foreach (Action action in Upgrades(input, prisons))
@@ -172,7 +152,6 @@ public static class BalanceModel
             Action chosen;
             double waitedForLevel = 0;
             double dt;
-            // Покращення беремо, якщо воно окупиться раніше, ніж ми встигнемо до наступного цеху
             if (best != null && (bestPayback < milestoneWait || milestoneWait == double.MaxValue))
             {
                 chosen = best.Value;
@@ -214,8 +193,6 @@ public static class BalanceModel
         return result;
     }
 
-    // ---------- Рівні ----------
-
     private static double[] BuildThresholds(Input input)
     {
         int max = Math.Max(1, input.maxPlayerLevel);
@@ -237,8 +214,6 @@ public static class BalanceModel
         return level;
     }
 
-    // ---------- Економіка (ті самі формули, що в грі) ----------
-
     private static double CostFactor(Prison prison, int workshop)
     {
         double cheapest = double.MaxValue;
@@ -254,7 +229,6 @@ public static class BalanceModel
         guardLevel < 0 || input.guardLevels.Length == 0 ? 1
             : Math.Max(1, input.guardLevels[Math.Min(guardLevel, input.guardLevels.Length - 1)].speedMultiplier);
 
-    /// <summary>Ресурсу на секунду від одного зека.</summary>
     private static double WoodPerSecond(Input input, int zekLevel, int guardLevel)
     {
         ZekLevel z = input.zekLevels[Math.Min(zekLevel, input.zekLevels.Length - 1)];
@@ -290,7 +264,6 @@ public static class BalanceModel
                 }
                 else if (money > bestManual)
                 {
-                    // Без охоронця гравець тисне RUN лише в тому цеху, на який дивиться
                     bestManual = money;
                     bestManualXp = xp;
                 }
@@ -301,8 +274,6 @@ public static class BalanceModel
         xpRate += bestManualXp * input.manualEfficiency;
         return total;
     }
-
-    // ---------- Можливі покупки ----------
 
     private static Action? NextMilestone(Input input, PrisonState[] prisons)
     {
@@ -401,7 +372,6 @@ public static class BalanceModel
         }
     }
 
-    /// <summary>Виконує покупку і повертає досвід за неї.</summary>
     private static double Apply(Input input, PrisonState[] prisons, Action action)
     {
         PrisonState prison = prisons[action.prison];
@@ -428,8 +398,6 @@ public static class BalanceModel
                 return input.xpGuardUpgrade;
         }
     }
-
-    // ---------- Звіт ----------
 
     public static string FormatTime(double seconds)
     {

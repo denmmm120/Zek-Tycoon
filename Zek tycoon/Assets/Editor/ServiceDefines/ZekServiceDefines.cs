@@ -33,7 +33,6 @@ internal static class ZekServiceDefines
         NamedBuildTarget.WebGL,
     };
 
-
     private const string ItchDefine = "ZEK_ITCHIO";
     private const string FakeStoreDefine = "IAP_FAKE_STORE_DEFAULT";
     private const string ItchMenu = "Tools/Zek Tycoon/Itch.io Build";

@@ -4,11 +4,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Інтерфейс нових систем поверх гри: нижня панель кнопок (досягнення, охоронці, бусти, престиж, щоденна нагорода),
-/// активні бусти, дохід за секунду біля грошей, підказки-тости і самі вікна.
-/// Створюється з коду (MetaRunner) і живе між сценами.
-/// </summary>
 public class MetaUI : MonoBehaviour
 {
     private const int SortingOrder = 20000;
@@ -32,7 +27,6 @@ public class MetaUI : MonoBehaviour
 
     private MetaWindow currentWindow;
     private float refreshTimer;
-    // День, за який вікно щоденної нагороди вже показано (гра може пролежати у фоні до наступного дня)
     private System.DateTime dailyShownForDay;
     private bool starterShownThisSession;
     private TextMeshProUGUI incomeLabel;
@@ -40,7 +34,6 @@ public class MetaUI : MonoBehaviour
 
     public static bool IsWindowOpen => instance != null && instance.currentWindow != null;
 
-    /// <summary>Відкрите зараз вікно (або null).</summary>
     public static MetaWindow Current => instance != null ? instance.currentWindow : null;
 
     private MetaWindow pendingWindow;
@@ -64,7 +57,6 @@ public class MetaUI : MonoBehaviour
         MetaWindow waiting = pendingWindow;
         pendingWindow = null;
 
-        // Перший запуск: спершу згода з політикою конфіденційності, решта вікон — після неї
         if (!PrivacyConsent.IsAccepted) OpenWindow(new ConsentWindow());
         if (waiting != null) OpenWindow(waiting);
     }
@@ -81,10 +73,6 @@ public class MetaUI : MonoBehaviour
         if (instance == this) instance = null;
     }
 
-    // ---------- Публічне ----------
-
-    /// <summary>Кнопка нижньої панелі за назвою (achievements, cards, boosts, prestige, daily) — для стрілки туторіалу.</summary>
-    /// <summary>Кнопка «Лови!», якщо вона зараз на екрані (для стрілки туторіалу).</summary>
     public static Transform GetCatchButton() =>
         instance != null && instance.catchButton != null && instance.catchButton.gameObject.activeInHierarchy
             ? instance.catchButton : null;
@@ -95,17 +83,11 @@ public class MetaUI : MonoBehaviour
         return entry.button.transform;
     }
 
-    // ---------- Туторіал: підказка поверх вікна ----------
-
     private RectTransform callout;
     private TextMeshProUGUI calloutText;
     private Button calloutButton;
     private System.Action calloutNext;
 
-    /// <summary>
-    /// Пояснення туторіалу поверх відкритого вікна (внизу екрана): гравець може клацати по вікну,
-    /// а коли прочитає — натискає кнопку. buttonText = null — без кнопки.
-    /// </summary>
     public static void ShowCallout(string text, string buttonText, System.Action onNext)
     {
         if (instance == null || instance.root == null) return;
@@ -186,13 +168,10 @@ public class MetaUI : MonoBehaviour
         if (instance != null) instance.CloseWindow();
     }
 
-    /// <summary>Перебудовує вміст відкритого вікна (після покупки, отримання нагороди).</summary>
     public static void Rebuild()
     {
         if (instance != null && instance.currentWindow != null) instance.BuildWindowContent();
     }
-
-    // ---------- Побудова ----------
 
     private void BuildCanvas()
     {
@@ -211,7 +190,7 @@ public class MetaUI : MonoBehaviour
         scaler.referenceResolution = new Vector2(1080f, 1920f);
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
         scaler.matchWidthOrHeight = 0f;
-        AdaptiveUI.Apply(scaler); // на планшеті не роздуваємо панелі й вікна
+        AdaptiveUI.Apply(scaler);
 
         root = (RectTransform)canvasObject.transform;
 
@@ -224,8 +203,6 @@ public class MetaUI : MonoBehaviour
         ZekWorker.EscapeStarted += OnEscapeStarted;
         ZekWorker.EscapeCompleted += OnEscapeCompleted;
     }
-
-    // ---------- Втеча зека: «Лови!» і повернення за рекламу ----------
 
     private readonly List<ZekWorker> escapees = new List<ZekWorker>();
     private RectTransform catchButton;
@@ -312,14 +289,13 @@ public class MetaUI : MonoBehaviour
         if (catchButton.gameObject.activeSelf != show) catchButton.gameObject.SetActive(show);
         if (!show) return;
 
-        float decay = GameBalance.Default.catchProgressDecay * (TutorialManager.IsActive ? 0.4f : 1f); // у навчанні легше
+        float decay = GameBalance.Default.catchProgressDecay * (TutorialManager.IsActive ? 0.4f : 1f);
         catchProgress = Mathf.Max(0f, catchProgress - decay * Time.unscaledDeltaTime);
         UIFactory.SetProgress(catchFill, catchProgress);
     }
 
     private void OnEscapeCompleted(ZekWorker zek, int lostLevel)
     {
-        // Новачок того самого рівня (утік зек 1-го рівня) — повертати нічого
         if (zek == null || lostLevel <= zek.level || TutorialManager.IsActive || WorkshopManager.Instance == null) return;
         if (currentWindow is EscapeOfferWindow || pendingWindow is EscapeOfferWindow) return;
         if (Time.unscaledTime - lastEscapeOfferTime < GameBalance.Default.escapeOfferCooldown) return;
@@ -327,7 +303,6 @@ public class MetaUI : MonoBehaviour
         lastEscapeOfferTime = Time.unscaledTime;
         var offer = new EscapeOfferWindow(zek, lostLevel);
 
-        // Якщо гравець зараз в іншому вікні — пропозиція з'явиться одразу, як він його закриє
         if (currentWindow != null)
         {
             if (pendingWindow == null) pendingWindow = offer;
@@ -372,9 +347,7 @@ public class MetaUI : MonoBehaviour
 
         if (BuildFlavor.ShopEnabled)
             AddBarButton(row, "shop", "meta_shop", new Color(0.95f, 0.5f, 0.15f), () => OpenWindow(new ShopWindow()));
-        // «Нагороди»: щоденна нагорода, завдання й досягнення — вкладки одного вікна (id лишився "achievements" для туторіалу)
         AddBarButton(row, "achievements", "meta_achievements", UIFactory.Gold, () => OpenWindow(TabbedWindows.Rewards()));
-        // «Персонажі»: охоронці (картки й скіни) і зеки (скіни) — одне вікно замість «Скінів» і «Охоронців»
         AddBarButton(row, "characters", "meta_characters", UIFactory.Blue, () => OpenWindow(new CharactersWindow()));
         AddBarButton(row, "boosts", "meta_boosts", UIFactory.Green, () => OpenWindow(new BoostsWindow()));
         AddBarButton(row, "prestige", "meta_prestige", new Color(0.6f, 0.35f, 0.85f), () => OpenWindow(TabbedWindows.Prestige()));
@@ -472,18 +445,15 @@ public class MetaUI : MonoBehaviour
         windowLayer.gameObject.SetActive(false);
     }
 
-    // ---------- Вікна ----------
-
     private void OpenWindow(MetaWindow window)
     {
         if (window == null) return;
         if (windowLayer == null)
         {
-            pendingWindow = window; // інтерфейс ще будується — відкриємо одразу після нього
+            pendingWindow = window;
             return;
         }
 
-        // Вікно, яке не можна закрити (згода), лишається; нове відкриється одразу після нього
         if (currentWindow != null && !currentWindow.Closable && currentWindow != window)
         {
             pendingWindow = window;
@@ -509,14 +479,12 @@ public class MetaUI : MonoBehaviour
         currentWindow.Refresh();
     }
 
-    // Дотик повз вікно: деякі вікна (пропозиція повернути втікача) закриваються лише хрестиком
     private void OnOutsideTap()
     {
         if (currentWindow != null && !currentWindow.CloseOnOutsideTap) return;
         CloseByPlayer();
     }
 
-    // Хрестик або дотик повз вікно
     private void CloseByPlayer()
     {
         if (currentWindow != null && !currentWindow.Closable) return;
@@ -530,7 +498,6 @@ public class MetaUI : MonoBehaviour
         if (windowLayer != null) windowLayer.gameObject.SetActive(false);
         if (closed != null) closed.OnClosed();
 
-        // Вікно, що чекало (наприклад, офлайн-дохід після згоди), відкриваємо зараз
         if (pendingWindow != null && windowLayer != null)
         {
             MetaWindow next = pendingWindow;
@@ -539,11 +506,9 @@ public class MetaUI : MonoBehaviour
         }
     }
 
-    // ---------- Оновлення ----------
-
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (currentWindow == null || currentWindow.Closable) CloseWindow(); // вікно згоди лишається відкритим
+        if (currentWindow == null || currentWindow.Closable) CloseWindow();
         FindIcons();
         if (UIFactory.Font == null || UIFactory.Font == TMP_Settings.defaultFontAsset) UIFactory.Font = FindGameFont();
         CreateIncomeLabel();
@@ -573,7 +538,6 @@ public class MetaUI : MonoBehaviour
     private void Update()
     {
         bool inPrison = WorkshopManager.Instance != null;
-        // Кнопки панелі з'являються поступово — коли туторіал знайомить з ними гравця
         bool anyUnlocked = false;
         foreach (var pair in barButtons)
         {
@@ -605,7 +569,6 @@ public class MetaUI : MonoBehaviour
         RefreshBadges();
         if (currentWindow != null) currentWindow.Refresh();
 
-        // Після повернення з фону чекаємо звірки часу, щоб правильно визначити, чи настав новий день
         if (show && !TutorialManager.IsActive && currentWindow == null && !TrustedTime.IsStale &&
             dailyShownForDay != TrustedTime.LocalToday && DailyReward.CanClaim)
         {
@@ -613,7 +576,6 @@ public class MetaUI : MonoBehaviour
             OpenWindow(TabbedWindows.Rewards(TabbedWindows.RewardsDaily));
         }
 
-        // Стартовий набір: одна пропозиція за сеанс, поки діє обмежена пропозиція
         if (show && !TutorialManager.IsActive && !starterShownThisSession && currentWindow == null && Monetization.ShouldShowStarterPopup)
         {
             starterShownThisSession = true;
@@ -635,8 +597,6 @@ public class MetaUI : MonoBehaviour
         badge.SetActive(count > 0);
         entry.badge.text = text ?? count.ToString();
     }
-
-    // ---------- Активні бусти ----------
 
     private void RebuildBoostStrip()
     {
@@ -684,8 +644,6 @@ public class MetaUI : MonoBehaviour
         }
     }
 
-    // ---------- Дохід за секунду ----------
-
     private void CreateIncomeLabel()
     {
         if (incomeLabel != null) return;
@@ -693,7 +651,6 @@ public class MetaUI : MonoBehaviour
 
         TextMeshProUGUI money = EconomyManager.Instance.tMoney;
 
-        // Сума не вилазить за плашку: шрифт зменшується, а не виходить за межі
         money.enableAutoSizing = true;
         money.fontSizeMin = Mathf.Min(money.fontSizeMin, 14f);
         money.textWrappingMode = TextWrappingModes.NoWrap;
@@ -734,6 +691,5 @@ public class MetaUI : MonoBehaviour
         incomeLabel.text = LocalizationManager.Get("income_per_sec", NumberFormatter.Format(rate));
     }
 
-    /// <summary>Дохід за секунду з усіх в'язниць і цехів — однаковий у кожній сцені (див. IncomeRate.TotalPerSecond).</summary>
     public static double TotalIncomePerSecond() => IncomeRate.TotalPerSecond;
 }

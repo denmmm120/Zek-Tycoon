@@ -1,9 +1,5 @@
 using System.Collections.Generic;
 
-/// <summary>
-/// Картки охоронців. Базові (Анжела, Піт) доступні завжди. Решту гравець купує за кристали —
-/// після цього їх можна обрати під час найму в цеху (кожного — в один цех на в'язницю).
-/// </summary>
 public static class GuardCards
 {
     private static SaveData Data => SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
@@ -43,7 +39,6 @@ public static class GuardCards
         return true;
     }
 
-    /// <summary>Охоронці, яких можна найняти в цехах: базові зі сцени + базові з балансу + куплені картки.</summary>
     public static List<GuardDataSO> GetHirePool(GuardDataSO[] sceneStarters)
     {
         var pool = new List<GuardDataSO>();

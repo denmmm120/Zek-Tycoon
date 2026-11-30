@@ -1,14 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>
-/// Офлайн-дохід: скільки грошей заробили цехи з охоронцем, поки гравця не було.
-/// - Після повернення з фону рахує дохід поточної в'язниці; WorkshopManager викликає AddAwayEarnings для в'язниць,
-///   у які гравець заходить після перерви.
-/// - Ліміт годин і частка доходу — GameBalance → Offline Earnings + бонуси магазину престижу.
-/// - Після довгої відсутності показує вікно OfflineEarningsWindow (забрати, x2 за рекламу або кристали).
-/// Синглтон, живе в сцені Boot.
-/// </summary>
 public class OfflineEarningsManager : MonoBehaviour
 {
     public static OfflineEarningsManager Instance { get; private set; }

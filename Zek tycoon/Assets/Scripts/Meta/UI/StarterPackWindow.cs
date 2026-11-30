@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Вікно обмеженої пропозиції стартового набору (відкривається саме кілька разів, поки діє пропозиція).</summary>
 public class StarterPackWindow : MetaWindow
 {
     private TextMeshProUGUI timer;

@@ -4,10 +4,8 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
 
-/// <summary>Збирає елементи інтерфейсу з коду: панелі із заокругленими кутами, тексти, кнопки, списки.</summary>
 public static class UIFactory
 {
-    // Кольори беруться з Assets/Resources/UiTheme.asset — їх можна міняти в інспекторі, навіть під час гри
     public static Color Panel => UiTheme.Current.panel;
     public static Color PanelLight => UiTheme.Current.panelLight;
     public static Color Text => UiTheme.Current.text;
@@ -22,7 +20,6 @@ public static class UIFactory
     public static Sprite GemIcon;
     public static Sprite CoinIcon;
 
-    /// <summary>Спрайт панелей у Resources (створює редакторський скрипт ZekUiStyleEditor). Без нього спрайт малюється в пам'яті.</summary>
     public const string RoundedResource = "UI/RoundedRect";
     public const int RoundedSize = 64;
     public const int RoundedRadius = 22;
@@ -39,7 +36,6 @@ public static class UIFactory
         }
     }
 
-    /// <summary>Скидає збережений спрайт (редактор викликає після створення файлу спрайту).</summary>
     public static void ResetRoundedCache() => rounded = null;
 
     public static Color RarityColor(GuardRarity rarity)
@@ -53,8 +49,6 @@ public static class UIFactory
             default: return new Color(0.6f, 0.6f, 0.6f);
         }
     }
-
-    // ---------- Основа ----------
 
     public static RectTransform Node(string name, Transform parent)
     {
@@ -97,7 +91,7 @@ public static class UIFactory
         var label = rect.gameObject.AddComponent<TextMeshProUGUI>();
         if (Font != null) label.font = Font;
         label.text = text;
-        size *= UiTheme.Current.fontScale; // загальний розмір тексту вікон — у UiTheme
+        size *= UiTheme.Current.fontScale;
         label.fontSize = size;
         label.fontSizeMax = size;
         label.fontSizeMin = Mathf.Min(14f, size);
@@ -139,7 +133,6 @@ public static class UIFactory
         return button;
     }
 
-    /// <summary>Кнопка з іконкою ціни (кристал або монета) і числом.</summary>
     public static Button PriceButton(Transform parent, Sprite icon, string text, Color color, UnityAction onClick, float fontSize = 34f)
     {
         Image background = Box(parent, color, "PriceButton", true);
@@ -159,7 +152,6 @@ public static class UIFactory
         return button;
     }
 
-    /// <summary>Поле для введення тексту (на телефоні відкриває клавіатуру).</summary>
     public static TMP_InputField InputField(Transform parent, string placeholder, float fontSize = 40f, float height = 120f)
     {
         Image background = Box(parent, new Color(0.1f, 0.075f, 0.055f, 1f), "InputField", true);
@@ -182,7 +174,6 @@ public static class UIFactory
         text.textWrappingMode = TextWrappingModes.NoWrap;
         text.richText = false;
 
-        // Поле налаштовується вимкненим: TMP_InputField створює курсор в OnEnable, коли вже знає свій текст
         background.gameObject.SetActive(false);
         var input = background.gameObject.AddComponent<TMP_InputField>();
         input.targetGraphic = background;
@@ -208,8 +199,6 @@ public static class UIFactory
         TextMeshProUGUI label = button.GetComponentInChildren<TextMeshProUGUI>(true);
         if (label != null) label.text = text;
     }
-
-    // ---------- Розмітка ----------
 
     public static LayoutElement Size(Component target, float width = -1f, float height = -1f, float flexibleWidth = -1f)
     {
@@ -249,7 +238,6 @@ public static class UIFactory
         return rect;
     }
 
-    /// <summary>Прокручуваний список. Повертає контейнер, у який додаються рядки.</summary>
     public static RectTransform Scroll(Transform parent, float spacing, RectOffset padding)
     {
         RectTransform root = Node("Scroll", parent);
@@ -280,7 +268,6 @@ public static class UIFactory
         return content;
     }
 
-    /// <summary>Повзунок 0..1 у стилі вікон.</summary>
     public static Slider Slider(Transform parent, float value, UnityAction<float> onChanged, float height = 70f)
     {
         RectTransform root = Node("Slider", parent);
@@ -312,7 +299,6 @@ public static class UIFactory
         return slider;
     }
 
-    /// <summary>Картка-заголовок вікна: іконка ліворуч і кілька рядків тексту праворуч.</summary>
     public static RectTransform HeaderCard(Transform parent, Sprite icon, Color iconTint, Color frameColor, float height,
         out RectTransform info)
     {
@@ -358,8 +344,6 @@ public static class UIFactory
         return $"{(int)time.TotalMinutes}:{time.Seconds:00}";
     }
 
-    // ---------- Спрайт із заокругленими кутами ----------
-
     private static Sprite CreateRoundedSprite(int size, int radius)
     {
         Texture2D texture = CreateRoundedTexture(size, radius);
@@ -368,7 +352,6 @@ public static class UIFactory
             SpriteMeshType.FullRect, border);
     }
 
-    /// <summary>Біла текстура із заокругленими кутами (для спрайту панелей).</summary>
     public static Texture2D CreateRoundedTexture(int size, int radius)
     {
         var texture = new Texture2D(size, size, TextureFormat.RGBA32, false)

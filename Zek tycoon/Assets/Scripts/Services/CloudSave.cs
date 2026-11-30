@@ -5,18 +5,12 @@ using UnityEngine;
 using Unity.Services.CloudSave;
 #endif
 
-/// <summary>
-/// Хмарне збереження (Unity Cloud Save). Під час запуску порівнює хмарну копію з локальною
-/// і бере ту, де гравець пройшов більше (за весь час заробив більше грошей; при рівності — новішу);
-/// після збережень відправляє копію в хмару не частіше, ніж раз на PushInterval.
-/// Без пакетів Cloud Save та Authentication нічого не робить.
-/// </summary>
 public static class CloudSave
 {
     private const string Key = "save";
     private const float PushInterval = 60f;
 
-#pragma warning disable 0414 // без пакета Cloud Save ці поля не використовуються
+#pragma warning disable 0414
     private static bool loaded;
     private static bool pushing;
     private static float lastPushTime = -PushInterval;
@@ -66,15 +60,12 @@ public static class CloudSave
 #endif
     }
 
-    /// <summary>Після входу в інший акаунт (Google Play): ще раз порівнюємо з його хмарною копією.</summary>
     public static void ReloadFromCloud()
     {
         loaded = false;
         LoadAtStartup();
     }
 
-    // Заробіток за весь час лише зростає (і після престижу теж), тож за ним видно, де гравець пройшов далі.
-    // Час збереження тут ненадійний: на новому телефоні свіже збереження завжди «новіше» за хмарне.
     private static bool IsCloudBetter(SaveData cloud, SaveData local)
     {
         double cloudEarned = Earned(cloud);

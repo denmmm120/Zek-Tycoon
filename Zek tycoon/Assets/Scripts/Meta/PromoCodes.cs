@@ -5,13 +5,6 @@ using System.Security.Cryptography;
 using System.Text;
 using UnityEngine;
 
-/// <summary>
-/// Промокоди: кристали, монети, скіни й бусти. Кожен код гравець може використати один раз.
-///  - Коди зберігаються як хеш (SHA-256): з файлів гри їх не витягнути. На ShopConfig: ⋮ → Hash promo codes.
-///  - Нові коди можна видавати без оновлення гри — у balance.json (поле "promoCodes", див. RemoteBalance).
-///  - Дата початку й кінця дії, мінімальний рівень гравця.
-///  - Захист від перебору: після кількох невдалих спроб — пауза.
-/// </summary>
 public static class PromoCodes
 {
     public enum Result { Ok, Empty, Invalid, AlreadyUsed, Expired, NotReady, TooManyAttempts, LevelTooLow }
@@ -26,7 +19,6 @@ public static class PromoCodes
     private static string Normalize(string code) =>
         string.IsNullOrWhiteSpace(code) ? string.Empty : code.Trim().ToLowerInvariant();
 
-    /// <summary>Хеш промокоду — так код зберігається в конфігурації (той самий алгоритм використовує редакторська команда).</summary>
     public static string Hash(string code)
     {
         string normalized = Normalize(code);
@@ -40,7 +32,6 @@ public static class PromoCodes
         }
     }
 
-    /// <summary>Усі коди: зі ShopConfig і з віддаленого balance.json.</summary>
     private static IEnumerable<PromoCodeDef> AllCodes()
     {
         foreach (PromoCodeDef def in ShopConfig.Default.promoCodes) if (def != null) yield return def;
@@ -55,24 +46,21 @@ public static class PromoCodes
         foreach (PromoCodeDef def in AllCodes())
         {
             if (!string.IsNullOrEmpty(def.codeHash) && string.Equals(def.codeHash.Trim(), hash, StringComparison.OrdinalIgnoreCase)) return def;
-            if (!string.IsNullOrEmpty(def.code) && Normalize(def.code) == normalized) return def; // ще не захешований
+            if (!string.IsNullOrEmpty(def.code) && Normalize(def.code) == normalized) return def;
         }
         return null;
     }
 
-    /// <summary>Скільки секунд ще чекати після серії невдалих спроб (0 — можна вводити).</summary>
     public static int LockSecondsLeft
     {
         get
         {
-            // Секунди Unix зберігаємо рядком: float у PlayerPrefs не має потрібної точності
             long.TryParse(PlayerPrefs.GetString(LockKey, "0"), NumberStyles.Integer, CultureInfo.InvariantCulture, out long until);
             double left = until - (TrustedTime.UtcNow - DateTime.UnixEpoch).TotalSeconds;
             return left > 0 ? Mathf.CeilToInt((float)left) : 0;
         }
     }
 
-    /// <summary>Перевіряє і видає нагороду. message — текст для гравця (що отримано або чому не вийшло).</summary>
     public static Result Redeem(string code, out string message)
     {
         string normalized = Normalize(code);
@@ -125,7 +113,6 @@ public static class PromoCodes
             rewards.Add(LocalizationManager.Get("promo_reward_boost", LocalizationManager.Get("boost_" + boost.id)));
         }
 
-        // Запам'ятовуємо хеш, а не сам код
         string hash = Hash(normalized);
         data.redeemedPromoCodes.Add(hash);
         SaveSystem.Instance.SaveGame();
@@ -158,12 +145,11 @@ public static class PromoCodes
         if (def == null) return Result.Invalid;
 
         if (data.redeemedPromoCodes == null) data.redeemedPromoCodes = new List<string>();
-        // Старі збереження пам'ятають сам текст коду, нові — хеш
         if (data.redeemedPromoCodes.Contains(Hash(normalized)) || data.redeemedPromoCodes.Contains(normalized))
             return Result.AlreadyUsed;
 
         DateTime today = TrustedTime.UtcNow.Date;
-        if (TryParseDay(def.validFrom, out DateTime firstDay) && today < firstDay) return Result.Invalid; // ще не діє — не розкриваємо
+        if (TryParseDay(def.validFrom, out DateTime firstDay) && today < firstDay) return Result.Invalid;
         if (TryParseDay(def.validUntil, out DateTime lastDay) && today > lastDay) return Result.Expired;
         if (PlayerLevel.Level < Math.Max(1, def.minPlayerLevel)) return Result.LevelTooLow;
 

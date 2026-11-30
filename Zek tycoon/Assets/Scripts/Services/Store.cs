@@ -5,17 +5,11 @@ using UnityEngine;
 using UnityEngine.Purchasing;
 #endif
 
-/// <summary>
-/// Покупки за справжні гроші через Unity IAP (Google Play Billing).
-///  - Під час запуску підключається до магазину, отримує ціни товарів із ShopConfig і відновлює куплені скіни.
-///  - Нагорода видається, коли магазин повідомляє про оплату, після чого покупка підтверджується.
-/// У редакторі працює тестовий магазин Unity (без справжньої оплати).
-/// </summary>
 public static class Store
 {
     private static bool initialized;
 
-#pragma warning disable 0414, 0067 // без пакета IAP ці поля не використовуються
+#pragma warning disable 0414, 0067
     public static event Action Changed;
     private static Action<bool> pendingCallback;
     private static string pendingProductId;
@@ -40,7 +34,7 @@ public static class Store
             controller.OnPurchasesFetched += OnPurchasesFetched;
             controller.OnStoreDisconnected += _ => { IsReady = false; Changed?.Invoke(); };
             controller.OnStoreConnected += () => Changed?.Invoke();
-            controller.OnPurchasesFetchFailed += _ => { };          // відновлення не вдалося — спробуємо при наступному запуску
+            controller.OnPurchasesFetchFailed += _ => { };
             controller.OnPurchaseDeferred += OnPurchaseDeferred;
 
             await controller.Connect();
@@ -63,7 +57,6 @@ public static class Store
 #endif
     }
 
-    /// <summary>Ціна товару з магазину (у валюті гравця) або запасна з ShopConfig.</summary>
     public static string GetPrice(ShopProduct product)
     {
         if (product == null) return string.Empty;
@@ -75,13 +68,9 @@ public static class Store
         return product.fallbackPrice;
     }
 
-    /// <summary>Купити товар. done(true) — оплата пройшла і нагороду видано.</summary>
     public static void Buy(ShopProduct product, Action<bool> done)
     {
 #if UNITY_EDITOR
-        // У редакторі не звертаємось до тестового магазину Unity IAP: його вікно «Buy / Cancel» не працює з новою
-        // системою введення (кнопки не натискаються, вікно не закривається, а дотики проходять крізь нього).
-        // Покупка в редакторі одразу вважається успішною — так зручно перевіряти нагороди. На телефоні — справжній Google Play.
         if (product == null)
         {
             done?.Invoke(false);
@@ -110,7 +99,6 @@ public static class Store
 #endif
     }
 
-    /// <summary>Відновити покупки «назавжди» (наприклад, після перевстановлення).</summary>
     public static void RestorePurchases()
     {
 #if ZEK_IAP
@@ -133,10 +121,9 @@ public static class Store
     {
         IsReady = true;
         Changed?.Invoke();
-        controller.FetchPurchases(); // куплені раніше скіни повертаються самі
+        controller.FetchPurchases();
     }
 
-    // Оплата пройшла: видаємо нагороду і підтверджуємо покупку в магазині
     private static void OnPurchasePending(PendingOrder order)
     {
         string message = null;
@@ -155,8 +142,6 @@ public static class Store
         Finish(productId, true);
     }
 
-    // Оплата відкладена (наприклад, готівкою в терміналі або чекає дозволу батьків): нагорода прийде,
-    // коли магазин підтвердить оплату (OnPurchasePending), а зараз просто відпускаємо кнопку покупки
     private static void OnPurchaseDeferred(DeferredOrder order)
     {
         MetaUI.Toast(LocalizationManager.Get("toast_purchase_deferred"));
@@ -170,7 +155,6 @@ public static class Store
         Finish(pendingProductId, false);
     }
 
-    // Уже оплачені покупки: скіни повертаються гравцю (наприклад, після перевстановлення)
     private static void OnPurchasesFetched(Orders orders)
     {
         bool restoredAny = false;
@@ -178,7 +162,6 @@ public static class Store
         {
             foreach (CartItem item in order.CartOrdered.Items())
             {
-                // Повертаються покупки «назавжди»: скіни, «Без реклами», «Дохід x2», стартовий набір
                 ShopProduct product = ShopConfig.Default.GetProduct(item.Product?.definition?.id);
                 if (product == null || !product.IsPermanent) continue;
                 if (product.kind == ShopProductKind.Skin ? ZekSkins.IsOwned(product.skinId) : Monetization.Owns(product.id)) continue;
@@ -186,7 +169,6 @@ public static class Store
             }
         }
 
-        // Незавершені покупки (оплачено, але не підтверджено) — видаємо зараз
         foreach (PendingOrder pending in orders.PendingOrders) OnPurchasePending(pending);
 
         if (restoredAny) MetaUI.Toast(LocalizationManager.Get("toast_purchases_restored"));

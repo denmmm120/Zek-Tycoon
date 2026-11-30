@@ -1,9 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Налаштування реклами LevelPlay (Ads Mediation). Файл лежить у Assets/Resources/AdsConfig.asset.
-/// Ключі застосунку та ID рекламних блоків беруться з кабінету LevelPlay.
-/// </summary>
 [CreateAssetMenu(fileName = "AdsConfig", menuName = "Tycoon/Ads Config")]
 public class AdsConfig : ScriptableObject
 {

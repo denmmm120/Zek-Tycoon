@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Магазин престижу: постійні покращення за знаки престижу.</summary>
 public class PrestigeShopWindow : MetaWindow
 {
     private static readonly Color Purple = new Color(0.6f, 0.35f, 0.85f);

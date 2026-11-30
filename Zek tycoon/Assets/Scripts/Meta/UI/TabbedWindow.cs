@@ -4,17 +4,12 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Вікно з вкладками: угорі ряд кнопок, під ними — вміст вибраного підвікна (звичайного MetaWindow).
-/// Підвікно не знає, що воно у вкладці: його MetaUI.Rebuild() перебудовує все вікно, а вибрана вкладка лишається.
-/// </summary>
 public class TabbedWindow : MetaWindow
 {
     public class Tab
     {
         public string labelKey;
         public Func<MetaWindow> create;
-        /// <summary>Скільки нагород можна забрати у вкладці (значок на кнопці). Може бути null.</summary>
         public Func<int> badge;
     }
 
@@ -105,20 +100,17 @@ public class TabbedWindow : MetaWindow
     public override void OnClosed() => current?.OnClosed();
 }
 
-/// <summary>Вікна з вкладками, що відкриваються з нижньої панелі.</summary>
 public static class TabbedWindows
 {
     public const int RewardsDaily = 0;
     public const int RewardsQuests = 1;
     public const int RewardsAchievements = 2;
 
-    /// <summary>Скільки нагород чекає у вікні «Нагороди» (значок на кнопці нижньої панелі).</summary>
     public static int RewardsClaimable() =>
         DailyClaimable() + Quests.ClaimableCount() + MetaProgress.ClaimableCount();
 
     private static int DailyClaimable() => (DailyReward.CanClaim ? 1 : 0) + (Monetization.GemCardCanClaim ? 1 : 0);
 
-    /// <summary>Нагороди: щоденна нагорода, завдання, досягнення. Без startTab відкривається вкладка, де є що забрати.</summary>
     public static TabbedWindow Rewards(int startTab = -1)
     {
         if (startTab < 0)
@@ -135,7 +127,6 @@ public static class TabbedWindows
         }, startTab);
     }
 
-    /// <summary>Престиж і магазин престижу.</summary>
     public static TabbedWindow Prestige(int startTab = 0) =>
         new TabbedWindow("title_prestige", new List<TabbedWindow.Tab>
         {

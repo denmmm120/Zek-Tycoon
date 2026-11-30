@@ -12,6 +12,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b1e7c2a9d3f4e8b8a6c0d2e4f1a3b57, type: 3}
   m_Name: GameBalance
   m_EditorClassIdentifier: Assembly-CSharp::GameBalance
+  promoMode: 0
+  promoIncomeMultiplier: 30
+  promoZekSpeedMultiplier: 2
+  promoXpMultiplier: 15
+  promoEscapeCheckInterval: 5
+  promoMinEscapeChance: 0.5
+  promoEventInterval: 8
   startingMoney: 0
   startingGems: 10
   conveyorBasePrice: 50
@@ -514,10 +521,15 @@ MonoBehaviour:
   - id: skin
     type: 3
     amount: 1
-    boostId:
+    boostId: 
     fallbackGems: 5
     weight: 1
     color: {r: 0.9, g: 0.25, b: 0.3, a: 1}
+  tutorialArrowsMoney: 1000
+  unlockCharactersLevel: 3
+  unlockShopLevel: 4
+  unlockBoostsLevel: 5
+  unlockPrestigeLevel: 8
   randomEvents:
   - id: inspection
     type: 0

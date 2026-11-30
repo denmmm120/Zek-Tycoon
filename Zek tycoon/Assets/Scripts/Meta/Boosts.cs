@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-/// <summary>Тимчасові бусти (дохід x2, швидкість x2, без втеч). Купуються за кристали або за рекламу.</summary>
 public static class Boosts
 {
     public static event Action Changed;
@@ -59,7 +58,6 @@ public static class Boosts
         return true;
     }
 
-    /// <summary>Безкоштовний буст (нагорода за промокод тощо).</summary>
     public static void Grant(BoostDef def, string source)
     {
         if (def != null) Activate(def, source);
@@ -96,8 +94,6 @@ public static class Boosts
         }
         found.endTicks = Math.Max(found.endTicks, now) + duration;
 
-        // «Без втеч» діє одразу: утікачі, що вже біжать, повертаються на роботу
-        // (інакше їхня втеча ще могла б зірвати, наприклад, «Інспекцію»)
         if (def.type == BoostType.NoEscapes) ZekWorker.ReturnAllEscaping();
 
         MetaProgress.Add(StatId.BoostsUsed);
@@ -106,7 +102,6 @@ public static class Boosts
         Changed?.Invoke();
     }
 
-    /// <summary>Прибирає бусти, що закінчились (викликається раз на секунду).</summary>
     public static void Cleanup()
     {
         List<BoostSave> active = Active;

@@ -1,39 +1,23 @@
 using System.Text;
 
-/// <summary>
-/// Фільтр нікнеймів для таблиці лідерів: лайка (7 мов гри + російська), образи й імена, що видають себе за адміністрацію.
-/// Перевіряє з урахуванням трюків: регістр, цифри замість літер (h4ck → hack), пропуски й розділювачі (f_u.c-k),
-/// латинські літери замість схожих кириличних і навпаки. Чужі неприйнятні імена в таблиці приховуються.
-/// Списки нижче можна доповнювати — достатньо основи слова (корінь).
-/// </summary>
 public static class NameFilter
 {
-    // Латиниця (після заміни схожих кириличних літер і цифр)
     private static readonly string[] LatinStems =
     {
-        // en
         "fuck", "fuk", "fck", "shit", "bitch", "cunt", "dick", "cocksuck", "pussy", "whore", "slut", "bastard", "asshole",
-        // (без коротких основ на кшталт "rape" чи "puta" — вони трапляються в звичайних словах: grape, computation)
         "nigg", "faggot", "retard", "rapist", "porn", "penis", "vagina", "dildo", "nazi", "hitler",
-        // es
         "hijodeputa", "putita", "mierda", "cabron", "pendej", "joder", "verga", "maricon",
-        // de
         "scheiss", "fotze", "arschloch", "hure", "wichser", "schlampe", "hurensohn",
-        // it
         "cazzo", "merda", "puttana", "stronz", "vaffanc", "troia", "minchia",
-        // pl
         "kurw", "chuj", "huj", "pierdol", "jeban", "pizd", "skurwy", "dziwk",
-        // транслітерація української / російської лайки
         "xuy", "xyu", "pizda", "blyat", "blya", "yeban", "suka", "mudak", "pidor", "pidar", "gandon", "zalup"
     };
 
-    // Ім'я не може починатися з цих слів — так гравці видавали б себе за адміністрацію (але Badminton — можна)
     private static readonly string[] ReservedPrefixes =
     {
         "admin", "moderator", "support", "official", "developer", "адмін", "админ", "модератор", "підтримка", "поддержка"
     };
 
-    // Кирилиця (після заміни схожих латинських літер)
     private static readonly string[] CyrillicStems =
     {
         "хуй", "хуе", "хуё", "хуя", "хую", "пизд", "пізд", "бля", "ебат", "ебан", "ебал", "єбан", "ёб", "сука", "суки",
@@ -41,10 +25,8 @@ public static class NameFilter
         "нацист", "гитлер", "гітлер"
     };
 
-    // Китайська (без нормалізації)
     private static readonly string[] OtherStems = { "操你", "傻逼", "妈的", "他妈", "婊子", "鸡巴", "屄" };
 
-    /// <summary>Чи можна показувати / зберегти це ім'я.</summary>
     public static bool IsAllowed(string name)
     {
         if (string.IsNullOrWhiteSpace(name)) return false;
@@ -69,7 +51,6 @@ public static class NameFilter
         return true;
     }
 
-    // Основи слів проходять ту саму нормалізацію, що й ім'я (зокрема, подвоєні літери стискаються: cazzo → cazo)
     private static string[] latinNormalized;
     private static string[] cyrillicNormalized;
     private static string[] reservedNormalized;
@@ -86,10 +67,8 @@ public static class NameFilter
         });
     }
 
-    /// <summary>Ім'я для показу в таблиці: неприйнятне замінюється нейтральним.</summary>
     public static string ForDisplay(string name, string replacement) => IsAllowed(name) ? name : replacement;
 
-    // Прибирає розділювачі й зводить схожі символи до одного алфавіту
     private static string Normalize(string lower, bool toLatin)
     {
         var builder = new StringBuilder(lower.Length);
@@ -97,9 +76,9 @@ public static class NameFilter
         foreach (char raw in lower)
         {
             char c = Leet(raw);
-            if (!char.IsLetter(c)) continue;                     // f_u.c-k → fuck
+            if (!char.IsLetter(c)) continue;
             c = toLatin ? ToLatin(c) : ToCyrillic(c);
-            if (c == previous) continue;                         // fuuuuck → fuck
+            if (c == previous) continue;
             builder.Append(c);
             previous = c;
         }

@@ -2,16 +2,10 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 
-/// <summary>
-/// Стан платних пропозицій: «Без реклами», «Дохід x2 назавжди», стартовий набір (обмежений час) і картка кристалів.
-/// Товари описано в ShopConfig; видає їх ShopRewards після оплати.
-/// </summary>
 public static class Monetization
 {
     private const string DateFormat = "yyyy-MM-dd";
-    /// <summary>З якого рівня гравця починається пропозиція стартового набору.</summary>
     private const int StarterOfferMinLevel = 3;
-    /// <summary>Скільки разів (сеансів) вікно стартового набору відкривається само.</summary>
     private const int StarterPopupMaxShows = 3;
 
     public static event Action Changed;
@@ -19,8 +13,6 @@ public static class Monetization
     private static SaveData Data => SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
 
     private static ShopConfig Config => ShopConfig.Default;
-
-    // ---------- Назавжди ----------
 
     public static bool Owns(string productId)
     {
@@ -44,10 +36,8 @@ public static class Monetization
         Changed?.Invoke();
     }
 
-    /// <summary>Куплено «Без реклами»: реклама за винагороду не показується, нагорода видається одразу.</summary>
     public static bool SkipAds => OwnsKind(ShopProductKind.NoAds);
 
-    /// <summary>Множник доходу від покупки «Дохід x2 назавжди» (1 — не куплено).</summary>
     public static float PermanentIncomeMultiplier
     {
         get
@@ -60,8 +50,6 @@ public static class Monetization
         }
     }
 
-    // ---------- Картка кристалів ----------
-
     public static ShopProduct GemCardProduct => Config.GetFirst(ShopProductKind.GemCard);
 
     public static bool GemCardActive => Data != null && Data.gemCardEndTicks > TrustedTime.UtcNow.Ticks;
@@ -73,7 +61,6 @@ public static class Monetization
 
     public static bool GemCardCanClaim => GemCardActive && Data.gemCardLastClaim != Today && GemCardProduct != null;
 
-    /// <summary>Забрати сьогоднішні кристали з картки. Повертає їх кількість (0 — не можна).</summary>
     public static int ClaimGemCard()
     {
         if (!GemCardCanClaim || EconomyManager.Instance == null) return 0;
@@ -85,7 +72,6 @@ public static class Monetization
         return gems;
     }
 
-    /// <summary>Купівля картки: продовжує її дію (якщо вже діє — від дати закінчення).</summary>
     public static void ActivateGemCard(ShopProduct product)
     {
         SaveData data = Data;
@@ -95,11 +81,8 @@ public static class Monetization
         Changed?.Invoke();
     }
 
-    // ---------- Стартовий набір ----------
-
     public static ShopProduct StarterProduct => Config.GetFirst(ShopProductKind.StarterPack);
 
-    /// <summary>Пропозиція діє: набір не куплено, і з її початку минуло менше offerHours.</summary>
     public static bool StarterOfferAvailable
     {
         get
@@ -133,7 +116,6 @@ public static class Monetization
         SaveSystem.Instance.MarkDirty();
     }
 
-    /// <summary>Раз на секунду: запускає пропозицію стартового набору, коли гравець освоївся.</summary>
     public static void Tick()
     {
         SaveData data = Data;
@@ -146,11 +128,10 @@ public static class Monetization
         Changed?.Invoke();
     }
 
-    /// <summary>Підпис кнопки реклами: «Безкоштовно», якщо куплено «Без реклами».</summary>
     public static string AdLabel(string key)
     {
         if (!SkipAds) return LocalizationManager.Get(key);
-        string free = key + "_free"; // власний підпис, наприклад «x2 безкоштовно»
+        string free = key + "_free";
         return LocalizationManager.HasKey(free) ? LocalizationManager.Get(free) : LocalizationManager.Get("ui_ad_free");
     }
 }

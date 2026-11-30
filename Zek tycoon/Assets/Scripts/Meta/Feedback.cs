@@ -5,7 +5,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Відгук на дії гравця: коротка вібрація і «підстрибування» об'єкта.</summary>
 public static class Feedback
 {
     public const string VibrationKey = "Vibration";
@@ -20,7 +19,6 @@ public static class Feedback
         }
     }
 
-    /// <summary>Покупка або покращення: вібрація + підстрибування цілі.</summary>
     public static void Purchase(Transform target)
     {
         Vibrate(35);
@@ -66,11 +64,6 @@ public static class Feedback
     }
 }
 
-/// <summary>
-/// Справжній (незбільшений) масштаб об'єкта. Запам'ятовується один раз — до першої анімації.
-/// Підстрибування і пульсація беруть розмір звідси, тож не «запам'ятовують» збільшений масштаб одна одної
-/// (через це кнопка «Нагороди» лишалась збільшеною після туторіалу).
-/// </summary>
 [DisallowMultipleComponent]
 public class RestScale : MonoBehaviour
 {
@@ -88,7 +81,6 @@ public class RestScale : MonoBehaviour
     }
 }
 
-/// <summary>Швидке збільшення й повернення масштабу. Додається до об'єкта автоматично.</summary>
 public class PunchScale : MonoBehaviour
 {
     private Vector3 baseScale;
@@ -125,10 +117,6 @@ public class PunchScale : MonoBehaviour
     }
 }
 
-/// <summary>
-/// Безперервна «пульсація» кнопки: так туторіал показує, що саме треба натиснути.
-/// Якщо на кнопці є ButtonPressEffect, пульсація йде через нього, щоб анімації не заважали одна одній.
-/// </summary>
 public class PulseScale : MonoBehaviour
 {
     private const float Amount = 0.12f;
@@ -172,7 +160,6 @@ public class PulseScale : MonoBehaviour
     }
 }
 
-/// <summary>Цифра доходу, що вилітає над складом разом із монеткою.</summary>
 public class FloatingText : MonoBehaviour
 {
     private const float Duration = 1.1f;
@@ -223,17 +210,12 @@ public class FloatingText : MonoBehaviour
     }
 }
 
-/// <summary>
-/// Дохід за секунду — одне число для всіх сцен (верхня панель, таблиця лідерів, набори монет у магазині):
-/// автоматичний дохід усіх в'язниць (цехи з охоронцями) × буст доходу + те, що гравець заробляє зараз вручну (RUN).
-/// </summary>
 public static class IncomeRate
 {
     private const float Window = 15f;
     private static readonly Queue<(float time, double amount)> samples = new Queue<(float, double)>();
     private static double sum;
 
-    /// <summary>Гроші за здані дрова. Цехи з охоронцем рахуються в автоматичному доході, тож тут — лише ручна робота.</summary>
     public static void Register(double amount, bool automated = false)
     {
         if (amount <= 0 || automated) return;
@@ -241,11 +223,9 @@ public static class IncomeRate
         sum += amount;
     }
 
-    /// <summary>Єдиний дохід за секунду для всіх сцен.</summary>
     public static double TotalPerSecond =>
         AutomatedPerSecond * Boosts.GetMultiplier(BoostType.Income) + ManualPerSecond;
 
-    /// <summary>Автоматичний дохід усіх в'язниць: поточна рахується наживо, інші — зі збереження.</summary>
     public static double AutomatedPerSecond
     {
         get
@@ -262,7 +242,6 @@ public static class IncomeRate
         }
     }
 
-    /// <summary>Ручний дохід: ковзне середнє по дровах, зданих без охоронця за останні секунди.</summary>
     public static double ManualPerSecond
     {
         get
@@ -278,10 +257,6 @@ public static class IncomeRate
     }
 }
 
-/// <summary>
-/// Підсвічування доступних покупок: кнопка яскрава, коли грошей вистачає, і сіра, коли ні.
-/// Вішається на кнопку з коду: AffordableTint.Attach(button, () => ціна, () => чи є що купувати).
-/// </summary>
 public class AffordableTint : MonoBehaviour
 {
     private static readonly Color Dim = new Color(0.5f, 0.5f, 0.5f, 1f);

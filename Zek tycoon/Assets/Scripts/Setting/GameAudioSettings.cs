@@ -1,7 +1,6 @@
 using System;
 using UnityEngine;
 
-/// <summary>Гучність музики та звуків. Значення зберігаються в PlayerPrefs.</summary>
 public static class GameAudioSettings
 {
     public const string MusicKey = "MusicVolume";

@@ -8,7 +8,6 @@ public class Conveyor : MonoBehaviour
     public ZekWorker worker;
     public GameObject workButton;
 
-    // У спрайта кнопки є прозорі поля: сама кнопка займає приблизно цю частку висоти картинки
     private const float BUTTON_VISIBLE_HEIGHT = 0.62f;
     private const float BUTTON_GAP = 0.03f;
 
@@ -21,13 +20,8 @@ public class Conveyor : MonoBehaviour
         CancelClickOnDrag.AttachToWorldCanvases(gameObject);
     }
 
-    /// <summary>
-    /// Сам знаходить і з'єднує зека, дерево, склад і кнопку, якщо їх не призначили в інспекторі.
-    /// Завдяки цьому конвеєр працює в будь-якому цеху, навіть якщо його забули налаштувати в сцені.
-    /// </summary>
     public void AutoSetup()
     {
-        // 1. Кнопка запуску
         Button button = workButton != null ? workButton.GetComponent<Button>() : null;
         if (button == null)
         {
@@ -35,7 +29,6 @@ public class Conveyor : MonoBehaviour
             if (button != null) workButton = button.gameObject;
         }
 
-        // 2. Зек
         if (worker == null) worker = GetComponentInChildren<ZekWorker>(true);
         if (worker == null)
         {
@@ -43,7 +36,6 @@ public class Conveyor : MonoBehaviour
             if (zek != null) worker = zek.gameObject.AddComponent<ZekWorker>();
         }
 
-        // 3. Дерево і склад для зека
         if (worker != null)
         {
             ResourceNode tree = GetComponentInChildren<ResourceNode>(true);
@@ -51,7 +43,6 @@ public class Conveyor : MonoBehaviour
             worker.SetPoints(tree != null ? tree.transform : null, storage != null ? storage.transform : null);
         }
 
-        // 4. Натискання кнопки запускає зека (якщо це ще не призначено в інспекторі)
         if (button != null && !clickHooked && !HasInspectorClick(button))
         {
             button.onClick.AddListener(OnWorkButtonClicked);
@@ -60,15 +51,12 @@ public class Conveyor : MonoBehaviour
 
         if (workButton != null)
         {
-            // Анімація натискання
             if (workButton.GetComponent<ButtonPressEffect>() == null)
                 workButton.AddComponent<ButtonPressEffect>();
 
             SetupRunLabel();
         }
     }
-
-    // ---------- Сіра платформа на всю ширину екрана ----------
 
     private const string PLATFORM_PREFIX = "Float";
     private SpriteRenderer platform;
@@ -80,7 +68,6 @@ public class Conveyor : MonoBehaviour
         FitPlatformToScreen();
     }
 
-    // Екран міг змінитися (поворот, інше вікно в редакторі) — підганяємо платформу заново
     private void LateUpdate()
     {
         Camera cam = Camera.main;
@@ -88,10 +75,6 @@ public class Conveyor : MonoBehaviour
             FitPlatformToScreen();
     }
 
-    /// <summary>
-    /// Розтягує нижню сіру платформу конвеєра від лівого до правого краю екрана.
-    /// Камера завжди стоїть по центру цеху, тож платформа центрується по цеху.
-    /// </summary>
     private void FitPlatformToScreen()
     {
         Camera cam = Camera.main;
@@ -113,7 +96,7 @@ public class Conveyor : MonoBehaviour
 
         Workshop workshop = GetComponentInParent<Workshop>();
         float centerX = workshop != null ? workshop.transform.position.x : cam.transform.position.x;
-        float width = cam.orthographicSize * cam.aspect * 2f + 0.2f; // трохи більше екрана, щоб краї не просвічували
+        float width = cam.orthographicSize * cam.aspect * 2f + 0.2f; 
 
         Transform t = platform.transform;
         float spriteWidth = platform.sprite.bounds.size.x;
@@ -123,8 +106,6 @@ public class Conveyor : MonoBehaviour
         t.localScale = new Vector3(width / (spriteWidth * parentScale), t.localScale.y, t.localScale.z);
         t.position = new Vector3(centerX, t.position.y, t.position.z);
     }
-
-    // ---------- Напис на кнопці запуску (перекладається) ----------
 
     private const string RUN_LABEL = "RunLabel";
     private const string RUN_BLANK_SPRITE = "UI/RunButtonBlank";
@@ -144,10 +125,6 @@ public class Conveyor : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Ставить на кнопку чисту картинку (без намальованого «RUN») і перекладений напис поверх неї.
-    /// Якщо чистої картинки немає — лишається стара з намальованим словом.
-    /// </summary>
     private void SetupRunLabel()
     {
         foreach (var label in workButton.GetComponentsInChildren<TMP_Text>(true))
@@ -172,7 +149,6 @@ public class Conveyor : MonoBehaviour
             runLabel = go.AddComponent<TextMeshProUGUI>();
         }
 
-        // Видима частина кнопки — по центру картинки; напис займає її середину
         RectTransform rect = runLabel.rectTransform;
         RectTransform buttonRect = workButton.transform as RectTransform;
         float height = buttonRect != null ? buttonRect.rect.height : 8f;
@@ -216,7 +192,6 @@ public class Conveyor : MonoBehaviour
         LocalizationManager.OnLanguageChanged -= UpdateRunLabel;
     }
 
-    // Зек — це об'єкт зі спрайтом і колайдером, який не є деревом чи складом
     private Transform FindZekObject()
     {
         foreach (var col in GetComponentsInChildren<Collider2D>(true))
@@ -240,7 +215,6 @@ public class Conveyor : MonoBehaviour
         return false;
     }
 
-    /// <summary>Ставить кнопку запуску одразу над складом (викликає ZekWorker після розстановки складу на екрані).</summary>
     public void PlaceWorkButtonAbove(Bounds storageBounds)
     {
         if (workButton == null) return;
@@ -260,7 +234,6 @@ public class Conveyor : MonoBehaviour
             Debug.LogWarning($"[Conveyor] На {name} не підключено ZekWorker");
     }
 
-    /// <summary>Вмикає/вимикає автоматичну роботу (коли в цеху є охоронець).</summary>
     public void SetAutomated(bool automated)
     {
         isAutomated = automated;

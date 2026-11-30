@@ -4,13 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Керує активною мовою гри.
-///  - створюється сам під час запуску й живе між сценами (у сцену додавати не треба);
-///  - пам'ятає вибрану мову в PlayerPrefs;
-///  - при зміні мови викликає OnLanguageChanged — усі LocalizedText та панелі оновлюють текст без перезавантаження сцени;
-///  - після завантаження сцени сам чіпляє LocalizedText до написів, текст яких є в базі перекладів.
-/// </summary>
 public class LocalizationManager : MonoBehaviour
 {
     public const string LanguageKey = "Language";
@@ -18,7 +11,6 @@ public class LocalizationManager : MonoBehaviour
 
     public static LocalizationManager Instance { get; private set; }
 
-    /// <summary>Викликається після зміни мови.</summary>
     public static event Action OnLanguageChanged;
 
     public static GameLanguage CurrentLanguage { get; private set; } = GameLanguage.English;
@@ -61,8 +53,6 @@ public class LocalizationManager : MonoBehaviour
         foreach (TMP_Text text in FindObjectsByType<TMP_Text>(FindObjectsInactive.Include))
             TryAttach(text);
     }
-
-    // ---------- Завантаження ----------
 
     private static void EnsureLoaded()
     {
@@ -112,7 +102,6 @@ public class LocalizationManager : MonoBehaviour
             if (Enum.IsDefined(typeof(GameLanguage), saved)) return (GameLanguage)saved;
         }
 
-        // Перший запуск: беремо мову телефону
         switch (Application.systemLanguage)
         {
             case SystemLanguage.Ukrainian: return GameLanguage.Ukrainian;
@@ -127,9 +116,6 @@ public class LocalizationManager : MonoBehaviour
         }
     }
 
-    // ---------- Мова ----------
-
-    /// <summary>Назва мови її ж мовою — для списку вибору в налаштуваннях.</summary>
     public static string GetLanguageName(GameLanguage language)
     {
         switch (language)
@@ -155,7 +141,6 @@ public class LocalizationManager : MonoBehaviour
         OnLanguageChanged?.Invoke();
     }
 
-    /// <summary>Перемикає на наступну мову по колу (для кнопки в налаштуваннях).</summary>
     public static void NextLanguage()
     {
         EnsureLoaded();
@@ -163,16 +148,12 @@ public class LocalizationManager : MonoBehaviour
         SetLanguage((GameLanguage)(((int)CurrentLanguage + 1) % count));
     }
 
-    // ---------- Переклад ----------
-
-    /// <summary>Текст за ключем поточною мовою. Якщо ключа немає — повертає сам ключ.</summary>
     public static string Get(string key)
     {
         EnsureLoaded();
         return !string.IsNullOrEmpty(key) && byKey.TryGetValue(key, out var entry) ? entry.Get(CurrentLanguage) : key;
     }
 
-    /// <summary>Текст за ключем із підстановкою значень: "Level {0}".</summary>
     public static string Get(string key, params object[] args)
     {
         string format = Get(key);
@@ -186,7 +167,6 @@ public class LocalizationManager : MonoBehaviour
         }
     }
 
-    /// <summary>Перекладає готовий текст, якщо він є в базі (будь-якою мовою). Інакше повертає його без змін.</summary>
     public static string TranslateText(string text)
     {
         EnsureLoaded();
@@ -200,9 +180,6 @@ public class LocalizationManager : MonoBehaviour
         return !string.IsNullOrEmpty(key) && byKey.ContainsKey(key);
     }
 
-    // ---------- Автоматичне підключення написів ----------
-
-    /// <summary>Чіпляє LocalizedText до всіх написів об'єкта, текст яких є в базі. Для об'єктів, створених під час гри.</summary>
     public static void Localize(GameObject root)
     {
         if (root == null) return;

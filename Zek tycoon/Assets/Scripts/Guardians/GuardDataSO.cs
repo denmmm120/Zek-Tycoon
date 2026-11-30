@@ -15,10 +15,8 @@ public struct GuardLevelData
     public float escapeChance;
     public float prisonerSpeedMultiplier;
 
-    /// <summary>Шанс втечі 0..1 (значення на кшталт 18 трактуються як відсотки).</summary>
     public float EscapeChance01 => Mathf.Clamp01(escapeChance > 1f ? escapeChance / 100f : escapeChance);
 
-    /// <summary>Множник швидкості зеків (0 або менше = без бонусу).</summary>
     public float SpeedMultiplier => prisonerSpeedMultiplier > 0f ? prisonerSpeedMultiplier : 1f;
 }
 

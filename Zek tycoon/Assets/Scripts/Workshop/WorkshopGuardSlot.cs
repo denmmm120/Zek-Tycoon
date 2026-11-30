@@ -15,7 +15,6 @@ public class WorkshopGuardSlot : MonoBehaviour
 
     private Workshop workshop;
 
-    /// <summary>Кнопка найму охоронця (туторіал підсвічує її).</summary>
     public Button HireButton => hireButton;
 
     private void Awake()
@@ -34,7 +33,6 @@ public class WorkshopGuardSlot : MonoBehaviour
         if (hireCostText == null) hireCostText = GetComponentInChildren<TextMeshProUGUI>(true);
         if (hireCostText == null) return;
 
-        // Цей напис оновлюємо самі (у ньому ціна), тож автоматичний переклад на ньому не потрібен
         LocalizedText auto = hireCostText.GetComponent<LocalizedText>();
         if (auto != null) Destroy(auto);
     }
@@ -50,14 +48,12 @@ public class WorkshopGuardSlot : MonoBehaviour
         RefreshSlotState();
     }
 
-    // Кнопка відкриває вікно вибору охоронця
     private void OnHireButtonClicked()
     {
         if (GuardHire.Instance == null || workshop == null || workshop.HasGuard) return;
         MetaUI.Open(new GuardPickerWindow(this));
     }
 
-    /// <summary>Наймає обраного у вікні охоронця.</summary>
     public bool Hire(GuardDataSO guard)
     {
         if (GuardHire.Instance == null || workshop == null) return false;
@@ -67,7 +63,6 @@ public class WorkshopGuardSlot : MonoBehaviour
 
         if (!GuardHire.Instance.TryHireGuard(workshop, spawnPoint, guard)) return false;
 
-        // Після найму ціна наступного охоронця зростає — оновлюємо всі слоти, а не лише свій
         if (WorkshopManager.Instance != null) WorkshopManager.Instance.RefreshGuardSlots();
         else RefreshSlotState();
         return true;

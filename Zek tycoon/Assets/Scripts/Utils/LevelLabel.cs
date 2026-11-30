@@ -1,10 +1,9 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>Невеликий напис рівня («Lv. 3») над персонажем у світі гри — для зеків і охоронців.</summary>
 public static class LevelLabel
 {
-    private const float OFFSET_Y = 0.15f;   // наскільки напис вище за голову
+    private const float OFFSET_Y = 0.15f;
     private const float FONT_SIZE = 2.2f;
 
     public static TextMeshPro Create(Transform owner, SpriteRenderer sprite)
@@ -22,7 +21,6 @@ public static class LevelLabel
         label.outlineColor = Color.black;
         label.outlineWidth = 0.25f;
 
-        // Розмір напису не залежить від масштабу персонажа
         float scale = owner.lossyScale.x;
         if (!Mathf.Approximately(scale, 0f)) labelObject.transform.localScale = Vector3.one / Mathf.Abs(scale);
 

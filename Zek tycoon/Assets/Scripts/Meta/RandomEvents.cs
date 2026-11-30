@@ -4,27 +4,18 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Випадкові події у в'язниці: перевірка, контрабанда, бунт, термінове замовлення, підкоп.
-/// Раз на кілька хвилин (GameBalance → Random Events) у в'язниці стається одна подія.
-/// Події не зберігаються: якщо гравець піде з в'язниці чи закриє гру, подія скасовується.
-/// Створюється MetaRunner і живе між сценами.
-/// </summary>
 public class RandomEvents : MonoBehaviour
 {
-    private const int SortingOrder = 19990; // під вікнами MetaUI, але над грою
+    private const int SortingOrder = 19990;
     private const float BannerTop = -640f;
     private const float BannerHeight = 170f;
 
     private static RandomEvents instance;
 
-    /// <summary>Множник шансу втечі (бунт).</summary>
     public static float EscapeMultiplier => instance != null && instance.IsActive(RandomEventType.Riot) ? Mathf.Max(1f, instance.active.multiplier) : 1f;
 
-    /// <summary>Множник паузи між перевірками втечі (бунт — перевірки частіші).</summary>
     public static float EscapeIntervalMultiplier => instance != null && instance.IsActive(RandomEventType.Riot) ? 0.35f : 1f;
 
-    /// <summary>Множник доходу (термінове замовлення).</summary>
     public static float IncomeMultiplier => instance != null && instance.IsActive(RandomEventType.RushOrder) ? Mathf.Max(1f, instance.active.multiplier) : 1f;
 
     public static bool HasActiveEvent => instance != null && instance.active != null;
@@ -51,18 +42,12 @@ public class RandomEvents : MonoBehaviour
         instance = host.AddComponent<RandomEvents>();
     }
 
-    // ---------- Для тестів (вікно Tools → Zek Tycoon → Event Tester) ----------
-
-    /// <summary>Назва події, що йде зараз (або null).</summary>
     public static string ActiveEventId => instance != null && instance.active != null ? instance.active.id : null;
 
-    /// <summary>Скільки секунд лишилось до наступної події (від'ємне — ще не заплановано).</summary>
     public static float SecondsUntilNext => instance != null ? instance.nextEventIn : -1f;
 
-    /// <summary>Скільки секунд лишилось до кінця поточної події.</summary>
     public static float ActiveTimeLeft => instance != null && instance.active != null ? instance.timeLeft : 0f;
 
-    /// <summary>Чому події зараз не йдуть самі (null — усе гаразд).</summary>
     public static string BlockReason
     {
         get
@@ -75,10 +60,6 @@ public class RandomEvents : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Запускає подію просто зараз, оминаючи паузу, рівень гравця й вагу. Поточна подія скасовується.
-    /// Повертає null, якщо подію запущено, або причину, чому ні.
-    /// </summary>
     public static string DebugStart(string id)
     {
         if (instance == null) return "RandomEvents ще не створено (запусти Play Mode)";
@@ -97,13 +78,11 @@ public class RandomEvents : MonoBehaviour
         return instance.active == def ? null : "Подію скасовано одразу після старту";
     }
 
-    /// <summary>Наступна випадкова подія — через стільки секунд.</summary>
     public static void DebugScheduleIn(float seconds)
     {
         if (instance != null) instance.nextEventIn = Mathf.Max(0.1f, seconds);
     }
 
-    /// <summary>Завершує поточну подію: успіхом (з нагородою) або провалом.</summary>
     public static void DebugFinish(bool success)
     {
         if (instance != null && instance.active != null) instance.Finish(success);
@@ -132,19 +111,22 @@ public class RandomEvents : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // Подія не переходить в іншу сцену; наступна — через звичайну паузу
         if (active != null) Finish(false, true);
         ScheduleNext();
     }
 
     private void ScheduleNext()
     {
+        if (PromoMode.Enabled)
+        {
+            nextEventIn = Mathf.Max(1f, Balance.promoEventInterval);
+            return;
+        }
         float min = Mathf.Max(10f, Balance.eventMinInterval);
         float max = Mathf.Max(min, Balance.eventMaxInterval);
         nextEventIn = Random.Range(min, max);
     }
 
-    // Події йдуть лише тоді, коли гравець справді грає у в'язниці
     private static bool CanRunEvents =>
         WorkshopManager.Instance != null && !TutorialManager.IsActive && !SettingsUI.IsOpen &&
         PlayerLevel.Level >= Balance.eventMinPlayerLevel && Balance.randomEvents != null && Balance.randomEvents.Length > 0;
@@ -168,8 +150,6 @@ public class RandomEvents : MonoBehaviour
         else ScheduleNext();
     }
 
-    // ---------- Вибір і старт ----------
-
     private static RandomEventDef Pick()
     {
         var pool = new List<RandomEventDef>();
@@ -177,9 +157,8 @@ public class RandomEvents : MonoBehaviour
         foreach (RandomEventDef def in Balance.randomEvents)
         {
             if (def == null || def.weight <= 0f || PlayerLevel.Level < def.minPlayerLevel) continue;
-            // Без утеч (буст) бунт і підкоп не мають сенсу
             if (Boosts.NoEscapes && (def.type == RandomEventType.Riot || def.type == RandomEventType.Tunnel)) continue;
-            if (def.type == RandomEventType.Tunnel && (ZekWorker.AnyEscaping || FindTunnelZek() == null)) continue; // тікає лише один зек за раз
+            if (def.type == RandomEventType.Tunnel && (ZekWorker.AnyEscaping || FindTunnelZek() == null)) continue;
             pool.Add(def);
             total += def.weight;
         }
@@ -237,8 +216,6 @@ public class RandomEvents : MonoBehaviour
         GameAnalytics.Event("event_started", ("event", def.id));
     }
 
-    // ---------- Перебіг ----------
-
     private void UpdateActive()
     {
         if (WorkshopManager.Instance == null)
@@ -253,7 +230,6 @@ public class RandomEvents : MonoBehaviour
         if (actionFill != null && active.type == RandomEventType.Riot)
             UIFactory.SetProgress(actionFill, (float)taps / Mathf.Max(1, active.tapsRequired));
 
-        // Підкоп: подія триває, поки втікач біжить (спійманий ще йде назад до складу); спіймав — нагорода, утік — ні
         if (active.type == RandomEventType.Tunnel && (tunnelZek == null || !tunnelZek.IsEscaping))
         {
             Finish(!failed && tunnelZek != null);
@@ -266,7 +242,7 @@ public class RandomEvents : MonoBehaviour
         {
             case RandomEventType.Inspection: Finish(!failed); break;
             case RandomEventType.RushOrder: Finish(true); break;
-            default: Finish(false); break; // контрабанду не встигли забрати, бунт не придушили
+            default: Finish(false); break;
         }
     }
 
@@ -280,7 +256,6 @@ public class RandomEvents : MonoBehaviour
     private void OnEscapeCompleted(ZekWorker zek, int lostLevel)
     {
         if (active == null) return;
-        // Під бустом «Без втеч» інспекція не зривається (буст і є захистом від утеч)
         if (active.type == RandomEventType.Inspection && !Boosts.NoEscapes) failed = true;
         if (active.type == RandomEventType.Tunnel && zek == tunnelZek) failed = true;
     }
@@ -340,8 +315,6 @@ public class RandomEvents : MonoBehaviour
         GameAnalytics.Event("event_completed", ("event", def.id), ("gems", gems));
     }
 
-    // ---------- Інтерфейс ----------
-
     private void EnsureUI()
     {
         if (root != null) return;
@@ -363,7 +336,6 @@ public class RandomEvents : MonoBehaviour
 
         root = (RectTransform)canvasObject.transform;
 
-        // Плашка події вгорі, під назвою цеху
         bannerFrame = UIFactory.Box(root, UIFactory.Gold, "EventBanner");
         banner = bannerFrame.rectTransform;
         banner.anchorMin = new Vector2(0.04f, 1f);
@@ -393,7 +365,6 @@ public class RandomEvents : MonoBehaviour
         UIFactory.Stretch(progressBack.rectTransform, new Vector2(0.08f, 0.08f), new Vector2(0.92f, 0.22f));
         actionFill = UIFactory.Box(progressBack.transform, UIFactory.Gold, "Fill");
 
-        // Пакунок контрабанди — окрема кнопка посеред екрана
         package = UIFactory.Button(root, string.Empty, new Color(0.55f, 0.35f, 0.15f), OnPackageTap, 34f);
         RectTransform packageRect = (RectTransform)package.transform;
         packageRect.sizeDelta = new Vector2(260f, 200f);

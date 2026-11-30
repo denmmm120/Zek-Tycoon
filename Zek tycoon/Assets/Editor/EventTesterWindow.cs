@@ -1,11 +1,6 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>
-/// Tools → Zek Tycoon → Event Tester.
-/// Запуск випадкових подій вручну в Play Mode: будь-яку подію одразу, наступну випадкову через кілька секунд,
-/// завершити поточну успіхом чи провалом. Лише для редактора — у білд не потрапляє.
-/// </summary>
 public class EventTesterWindow : EditorWindow
 {
     [MenuItem("Tools/Zek Tycoon/Event Tester", priority = 21)]
@@ -14,7 +9,7 @@ public class EventTesterWindow : EditorWindow
     private string message;
     private MessageType messageType = MessageType.Info;
 
-    private void OnInspectorUpdate() => Repaint(); // таймери оновлюються кілька разів на секунду
+    private void OnInspectorUpdate() => Repaint(); 
 
     private void OnGUI()
     {
@@ -32,7 +27,6 @@ public class EventTesterWindow : EditorWindow
             return;
         }
 
-        // Стан
         string activeId = RandomEvents.ActiveEventId;
         EditorGUILayout.LabelField("Зараз", activeId != null
             ? $"{activeId}  (ще {RandomEvents.ActiveTimeLeft:0} с)"

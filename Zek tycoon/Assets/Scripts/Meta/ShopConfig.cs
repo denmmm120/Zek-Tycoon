@@ -1,19 +1,14 @@
 using System;
 using UnityEngine;
 
-/// <summary>Нові види дописуються лише в кінець: ShopConfig зберігає номер виду.</summary>
 public enum ShopProductKind
 {
     Gems,
     Coins,
     Skin,
-    /// <summary>Назавжди: реклама за винагороду не показується, нагорода видається одразу.</summary>
     NoAds,
-    /// <summary>Разовий набір за знижкою (кристали + монети + скін), діє обмежений час.</summary>
     StarterPack,
-    /// <summary>Назавжди: множник усього доходу.</summary>
     PermanentIncome,
-    /// <summary>Картка кристалів: кристали одразу та щодня протягом кількох днів.</summary>
     GemCard
 }
 
@@ -48,7 +43,6 @@ public class ShopProduct
     [Tooltip("Закреслена «стара» ціна для показу знижки (необов'язково)")]
     public string oldPrice;
 
-    /// <summary>Купується один раз і лишається назавжди (магазин відновлює такі покупки).</summary>
     public bool IsPermanent =>
         kind == ShopProductKind.Skin || kind == ShopProductKind.NoAds ||
         kind == ShopProductKind.PermanentIncome || kind == ShopProductKind.StarterPack;
@@ -101,10 +95,6 @@ public class PromoCodeDef
     [Min(1)] public int minPlayerLevel = 1;
 }
 
-/// <summary>
-/// Магазин за справжні гроші: набори кристалів, монет і скіни зеків.
-/// Файл лежить у Assets/Resources/ShopConfig.asset. ID товарів мають збігатися з Google Play Console.
-/// </summary>
 [CreateAssetMenu(fileName = "ShopConfig", menuName = "Tycoon/Shop Config")]
 public class ShopConfig : ScriptableObject
 {
@@ -137,7 +127,6 @@ public class ShopConfig : ScriptableObject
         return null;
     }
 
-    /// <summary>Перший товар цього виду (наприклад, картка кристалів) або null.</summary>
     public ShopProduct GetFirst(ShopProductKind kind)
     {
         foreach (var product in products)
@@ -145,7 +134,6 @@ public class ShopConfig : ScriptableObject
         return null;
     }
 
-    /// <summary>Товар магазину, що продає цей скін (або null, якщо скін можна отримати лише промокодом).</summary>
     public ShopProduct GetSkinProduct(string skinId)
     {
         foreach (var product in products)

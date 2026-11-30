@@ -4,10 +4,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Фоновий об'єкт, що живе між сценами: запускає сервіси (час, реклама, хмара, аналітика, сповіщення),
-/// стежить за бустами і створює інтерфейс нових систем. Створюється сам під час запуску гри.
-/// </summary>
 public class MetaRunner : MonoBehaviour
 {
     private static MetaRunner instance;
@@ -48,14 +44,13 @@ public class MetaRunner : MonoBehaviour
     private void Start()
     {
         StartCoroutine(TrustedTime.Sync(GameBalance.Default.timeServerUrl));
-        StartCoroutine(RemoteBalance.Fetch()); // свіжий баланс з сервера (без оновлення гри)
+        StartCoroutine(RemoteBalance.Fetch());
 
         if (BuildFlavor.ShopEnabled) Store.Initialize();
         GameNotifications.Initialize();
         GameNotifications.OnResumed();
         StartServices();
 
-        // Реклама й аналітика — лише після згоди з політикою конфіденційності
         if (PrivacyConsent.IsAccepted) StartConsentServices();
         else PrivacyConsent.Accepted += StartConsentServices;
 
@@ -122,7 +117,7 @@ public class MetaRunner : MonoBehaviour
         float elapsed = Math.Min(secondTimer, 5f);
         secondTimer = 0f;
 
-        BackgroundIncome.Tick(elapsed); // дохід в'язниць, де гравця зараз немає
+        BackgroundIncome.Tick(elapsed);
         Boosts.Cleanup();
         PlayerLevel.EnsureMigrated();
         Quests.EnsureCurrent();
@@ -143,7 +138,7 @@ public class MetaRunner : MonoBehaviour
     {
         if (paused)
         {
-            TrustedTime.MarkStale(); // після повернення час звіряється заново
+            TrustedTime.MarkStale();
             TrustedTime.Save();
             GameNotifications.OnPaused(TotalOfflineIncome());
             SendProgressSnapshot();
@@ -168,7 +163,6 @@ public class MetaRunner : MonoBehaviour
         return IncomeRate.AutomatedPerSecond;
     }
 
-    // Де гравець зупинився: в'язниця, скільки цехів відкрито, скільки грошей
     private static void SendProgressSnapshot()
     {
         SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;

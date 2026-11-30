@@ -2,18 +2,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Напис «Цех 1 / 4»: шрифт Russo One, золотий текст на темній плашці під верхньою панеллю.
-/// Застосовується і в редакторі (ZekUiStyleEditor), і під час гри — повторно нічого не змінює.
-/// Розміри — в одиницях Canvas сцени (ширина 800), як і у верхньої панелі.
-/// </summary>
 public static class WorkshopTitleStyle
 {
     public const string FontResource = "Fonts/RussoOne SDF";
     public const string PillName = "WorkshopIndexPill";
 
     private const float Left = 10f;
-    private const float Top = -342f;      // одразу під верхньою панеллю (відступ 10 + висота 320 + 12)
+    private const float Top = -342f;
     private const float FontSize = 40f;
 
     public static TMP_FontAsset Font => Resources.Load<TMP_FontAsset>(FontResource);

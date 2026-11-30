@@ -1,10 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Найм охоронців у цехах. Гравець сам обирає охоронця зі своїх: базові (Анжела, Піт) можуть працювати
-/// в будь-якій кількості цехів, а кожен куплений за кристали — лише в одному цеху на в'язницю.
-/// </summary>
 public class GuardHire : MonoBehaviour
 {
     public static GuardHire Instance { get; private set; }
@@ -24,10 +20,8 @@ public class GuardHire : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    /// <summary>Усі охоронці гравця: базові + куплені картки.</summary>
     public List<GuardDataSO> GetOwnedGuards() => GuardCards.GetHirePool(availableGuardDatas);
 
-    /// <summary>Базового охоронця можна ставити в скільки завгодно цехів.</summary>
     public bool IsUnlimited(GuardDataSO guard)
     {
         if (guard == null) return false;
@@ -38,7 +32,6 @@ public class GuardHire : MonoBehaviour
         return false;
     }
 
-    /// <summary>Чи можна найняти цього охоронця в поточній в'язниці (куплений охоронець — лише один на в'язницю).</summary>
     public bool IsAvailable(GuardDataSO guard)
     {
         if (guard == null || !GuardCards.IsOwned(guard) && !IsUnlimited(guard)) return false;
@@ -52,7 +45,6 @@ public class GuardHire : MonoBehaviour
 
         double cost = guard.GetLevelData(0).upgradeCost * PrisonConfigurator.CostMultiplier;
 
-        // Кожен наступний охоронець дорожчий, а в дорожчому цеху охоронець коштує більше
         WorkshopManager manager = WorkshopManager.Instance;
         if (manager != null)
         {
@@ -62,7 +54,6 @@ public class GuardHire : MonoBehaviour
         return System.Math.Round(cost);
     }
 
-    /// <summary>Найдешевший охоронець, якого зараз можна найняти в цьому цеху (для кнопки і туторіалу).</summary>
     public double GetHireCost(Workshop workshop)
     {
         double cheapest = double.MaxValue;

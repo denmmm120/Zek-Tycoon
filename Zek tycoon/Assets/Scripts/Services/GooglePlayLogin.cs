@@ -9,21 +9,12 @@ using GooglePlayGames;
 using GooglePlayGames.BasicApi;
 #endif
 
-/// <summary>
-/// Хмарне збереження через акаунт Google Play.
-///  - Кнопка в налаштуваннях прив'язує поточного гравця (анонімного) до Google Play Games.
-///  - Якщо цей Google-акаунт уже має прогрес (наприклад, гру перевстановили), гра входить у нього
-///    і забирає збереження з хмари.
-///  - Під час запуску на новому пристрої / після перевстановлення гравець входить тихо, без кнопки.
-/// Потрібні пакет Authentication і плагін Google Play Games for Unity (символ ZEK_GPGS ставиться сам).
-/// </summary>
 public static class GooglePlayLogin
 {
     private const string LinkedKey = "GooglePlayLinked";
 
     public static event Action Changed;
 
-    /// <summary>Після скидання прогресу новий акаунт ще не прив'язаний до Google Play.</summary>
     public static void ResetLocal()
     {
         PlayerPrefs.DeleteKey(LinkedKey);
@@ -32,7 +23,6 @@ public static class GooglePlayLogin
 
     public static bool IsBusy { get; private set; }
 
-    /// <summary>Чи можна взагалі увійти через Google Play (плагін встановлено, гра запущена на Android).</summary>
     public static bool IsAvailable
     {
         get
@@ -45,7 +35,6 @@ public static class GooglePlayLogin
         }
     }
 
-    /// <summary>Чи прив'язаний поточний гравець до Google Play.</summary>
     public static bool IsLinked
     {
         get
@@ -78,10 +67,6 @@ public static class GooglePlayLogin
         }
     }
 
-    /// <summary>
-    /// Тихий вхід під час запуску: повертає код для Unity Authentication або null,
-    /// якщо гравець ще не входив у Google Play Games у цій грі.
-    /// </summary>
     public static async Task<string> TrySilentAuthCode()
     {
 #if ZEK_GPGS && UNITY_ANDROID && !UNITY_EDITOR
@@ -100,7 +85,6 @@ public static class GooglePlayLogin
 #endif
     }
 
-    /// <summary>Кнопка «Підключити Google Play». done(успіх, ключ тексту для повідомлення).</summary>
     public static async void Connect(Action<bool, string> done)
     {
         if (IsBusy) return;
@@ -150,7 +134,6 @@ public static class GooglePlayLogin
     }
 
 #if ZEK_GPGS && ZEK_UGS_AUTH && UNITY_ANDROID && !UNITY_EDITOR
-    // true — гравця перенесено в уже наявний Google-акаунт (прогрес береться з хмари)
     private static async Task<bool> LinkOrSignIn(string code)
     {
         IAuthenticationService auth = AuthenticationService.Instance;
@@ -171,7 +154,6 @@ public static class GooglePlayLogin
         }
         catch (AuthenticationException e) when (e.ErrorCode == AuthenticationErrorCodes.AccountAlreadyLinked)
         {
-            // Цей Google-акаунт уже має свого гравця: переходимо в нього і забираємо його збереження
             auth.SignOut(true);
             string fresh = await RequestCode(true);
             await auth.SignInWithGooglePlayGamesAsync(fresh);

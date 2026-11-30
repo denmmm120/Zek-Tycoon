@@ -2,12 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Перебудовує верхню панель під стиль вікон: темна панель із заокругленими кутами,
-/// гроші / кристали / зеки — у «плашках» з іконкою, кнопки карти й налаштувань — кольорові квадрати.
-/// Працює з об'єктами панелі за назвами (ImageMoney, TextMoney, ImageGems, ...). Чого немає — пропускається.
-/// Розміри — в одиницях Canvas панелі (ширина 800).
-/// </summary>
 public static class TopBarStyle
 {
     private const float Inset = 10f;
@@ -23,10 +17,8 @@ public static class TopBarStyle
     private const string LeaderboardName = "ButtonLeaderboard";
     private static readonly Color LeaderboardColor = new Color(0.2f, 0.65f, 0.7f, 1f);
 
-    /// <summary>Чи вже застосовано стиль (наприклад, у редакторі — тоді він збережений у сцені).</summary>
     public static bool IsApplied(Transform root) => Find<RectTransform>(root, "ChipMoney") != null;
 
-    /// <summary>Застосовує стиль, сам знаходячи кнопки за назвами (для редакторського скрипта).</summary>
     public static GameObject Apply(Transform root)
     {
         Button settings = Find<Button>(root, "ButtonSettings");
@@ -34,10 +26,6 @@ public static class TopBarStyle
         return Apply(root, settings, map != null ? map.gameObject : null);
     }
 
-    /// <summary>
-    /// Повертає рамку кнопки карти (щоб ховати її разом із кнопкою) або null.
-    /// Якщо стиль уже застосовано, нічого не змінює.
-    /// </summary>
     public static GameObject Apply(Transform root, Button settingsButton, GameObject mapButton)
     {
         if (IsApplied(root))
@@ -64,12 +52,10 @@ public static class TopBarStyle
         float row1Top = -Padding;
         float row2Top = -(Padding + RowHeight + Gap);
 
-        // Гроші — широка плашка в першому рядку, під сумою ще поміститься дохід за секунду
         RectTransform money = Chip(panelRect, "ChipMoney", new Vector2(0f, 1f), new Vector2(1f, 1f),
             Padding, -(Padding + buttonsWidth + Padding), row1Top);
         Place(Find<Image>(root, "ImageMoney"), Find<TextMeshProUGUI>(root, "TextMoney"), money, true);
 
-        // Кристали й зеки — по половині другого рядка
         RectTransform gems = Chip(panelRect, "ChipGems", new Vector2(0f, 1f), new Vector2(0.5f, 1f),
             Padding, -Gap * 0.5f, row2Top);
         Place(Find<Image>(root, "ImageGems"), Find<TextMeshProUGUI>(root, "TextGems"), gems, false);
@@ -78,7 +64,6 @@ public static class TopBarStyle
             Gap * 0.5f, -Padding, row2Top);
         Place(Find<Image>(root, "ImagePrisoners"), Find<TextMeshProUGUI>(root, "TextPrisoners"), prisoners, false);
 
-        // Кнопки праворуч у першому рядку
         if (settingsButton != null) Frame(panelRect, settingsButton.transform, "FrameSettings", UIFactory.PanelLight, -Padding, row1Top);
         GameObject mapFrame = null;
         if (mapButton != null)
@@ -137,13 +122,8 @@ public static class TopBarStyle
 
     public const string WheelButtonName = "ButtonWheel";
 
-    /// <summary>Відступ від верху екрана до першого ряду під верхньою панеллю («Цех 1 / 4», колесо).</summary>
     public const float BelowBarOffset = Inset + Height + 12f;
 
-    /// <summary>
-    /// Кнопка колеса фортуни під верхньою панеллю праворуч — навпроти плашки «Цех 1 / 4».
-    /// Повертає кнопку, іконку колеса (щоб її крутити) і плашку «!» (є безкоштовне обертання).
-    /// </summary>
     public static Button AddWheelButton(Transform root, out RectTransform wheelIcon, out GameObject badge)
     {
         wheelIcon = null;
@@ -157,7 +137,7 @@ public static class TopBarStyle
         rect.anchorMin = rect.anchorMax = new Vector2(1f, 1f);
         rect.pivot = new Vector2(1f, 1f);
         rect.sizeDelta = new Vector2(150f, 160f);
-        rect.anchoredPosition = new Vector2(-Inset, -(Inset + Height + 12f)); // так само, як «Цех 1 / 4» ліворуч
+        rect.anchoredPosition = new Vector2(-Inset, -(Inset + Height + 12f));
 
         Image icon = UIFactory.Icon(rect, FortuneWheel.WheelSprite, 112f);
         icon.name = "WheelIcon";
@@ -224,7 +204,6 @@ public static class TopBarStyle
 
     private static Image FindPanel(Transform root)
     {
-        // Фон панелі — дочірній об'єкт з Image, у якому лежать іконки (у сцені він теж називається PanelTop)
         foreach (Image image in root.GetComponentsInChildren<Image>(true))
             if (image.transform != root && image.transform.Find("ImageMoney") != null) return image;
         return null;

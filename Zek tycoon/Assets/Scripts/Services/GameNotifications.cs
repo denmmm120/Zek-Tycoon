@@ -4,12 +4,6 @@ using UnityEngine;
 using Unity.Notifications.Android;
 #endif
 
-/// <summary>
-/// Сповіщення на телефон (пакет Mobile Notifications, Android):
-///  - коли офлайн-дохід досяг максимуму (maxOfflineHours після виходу з гри);
-///  - коли чекає щоденна нагорода.
-/// Плануються, коли гра згортається, і скасовуються, коли гравець повертається.
-/// </summary>
 public static class GameNotifications
 {
     private const string ChannelId = "zek_main";
@@ -34,7 +28,6 @@ public static class GameNotifications
 #endif
     }
 
-    /// <summary>Android 13+: один раз питаємо дозвіл на сповіщення (після туторіалу).</summary>
     public static void RequestPermissionOnce()
     {
         if (PlayerPrefs.GetInt(PermissionAskedKey, 0) == 1) return;

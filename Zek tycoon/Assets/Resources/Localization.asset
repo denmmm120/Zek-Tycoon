@@ -1993,6 +1993,15 @@ MonoBehaviour:
     polish: "Nie uda\u0142o si\u0119 zapisa\u0107 imienia. Spr\u00f3buj innego lub sprawd\u017a internet."
     chinese: "\u540d\u5b57\u4fdd\u5b58\u5931\u8d25\u3002\u8bf7\u6362\u4e00\u4e2a\u540d\u5b57\u6216\u68c0\u67e5\u7f51\u7edc\u3002"
     sceneText: 
+  - key: lb_name_taken
+    english: "This name is already taken. Choose another one."
+    ukrainian: "\u0426\u0435 \u0456\u043c'\u044f \u0432\u0436\u0435 \u0437\u0430\u0439\u043d\u044f\u0442\u0435. \u041e\u0431\u0435\u0440\u0456\u0442\u044c \u0456\u043d\u0448\u0435."
+    spanish: "Este nombre ya est\u00e1 en uso. Elige otro."
+    german: "Dieser Name ist bereits vergeben. W\u00e4hle einen anderen."
+    italian: "Questo nome \u00e8 gi\u00e0 in uso. Scegline un altro."
+    polish: "To imi\u0119 jest ju\u017c zaj\u0119te. Wybierz inne."
+    chinese: "\u8be5\u540d\u5b57\u5df2\u88ab\u4f7f\u7528\uff0c\u8bf7\u6362\u4e00\u4e2a\u3002"
+    sceneText: 
   - key: lb_you
     english: "(you)"
     ukrainian: "(\u0432\u0438)"

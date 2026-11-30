@@ -1,10 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Оформлення вікон і панелей, які гра будує з коду (магазин, нагороди, налаштування, нижня панель тощо).
-/// Файл: Assets/Resources/UiTheme.asset. Міняйте кольори й розмір тексту в інспекторі —
-/// під час гри відкрите вікно одразу перебудується, а решта підхопить зміни при наступному відкритті.
-/// </summary>
 [CreateAssetMenu(fileName = "UiTheme", menuName = "Tycoon/UI Theme")]
 public class UiTheme : ScriptableObject
 {
@@ -44,14 +39,13 @@ public class UiTheme : ScriptableObject
             if (cached == null)
             {
                 cached = Resources.Load<UiTheme>(RESOURCE);
-                if (cached == null) cached = CreateInstance<UiTheme>(); // значення за замовчуванням — як було в коді
+                if (cached == null) cached = CreateInstance<UiTheme>();
             }
             return cached;
         }
     }
 
 #if UNITY_EDITOR
-    // Змінили в інспекторі під час гри — перебудовуємо відкрите вікно, щоб одразу побачити результат
     private void OnValidate()
     {
         if (Application.isPlaying && cached == this) UnityEditor.EditorApplication.delayCall += MetaUI.Rebuild;
