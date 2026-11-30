@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Магазин за справжні гроші: кристали, монети і скіни зеків.</summary>
 public class ShopWindow : MetaWindow
 {
     private readonly List<(ShopProduct product, Button button)> priceButtons = new List<(ShopProduct, Button)>();
@@ -50,8 +49,6 @@ public class ShopWindow : MetaWindow
         Button restore = UIFactory.Button(content, L("shop_restore"), UIFactory.Gray, Store.RestorePurchases, 30f);
         UIFactory.Size(restore, -1, 100f);
     }
-
-    // ---------- Спецпропозиції ----------
 
     private static readonly Color OfferColor = new Color(0.95f, 0.45f, 0.2f);
     private TextMeshProUGUI starterTimer;
@@ -155,7 +152,6 @@ public class ShopWindow : MetaWindow
         UIFactory.Size(header, -1, 70f);
     }
 
-    // Рядок набору кристалів або монет. Повертає підпис із кількістю (для монет він оновлюється)
     private TextMeshProUGUI AddCurrencyRow(RectTransform content, ShopProduct product, Sprite icon, string amount, string description)
     {
         Image card = UIFactory.Box(content, UIFactory.PanelLight, "Product_" + product.id);

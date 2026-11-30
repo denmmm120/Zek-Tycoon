@@ -4,19 +4,13 @@ public class ConveyorStorage : MonoBehaviour
 {
     private Workshop workshop;
 
-    /// <summary>Скільки досвіду дала остання здача ресурсу (для підпису «+XP» над складом).</summary>
     public double LastXp { get; private set; }
 
-    // Awake, а не Start: зек у своєму Start рахує, де стати, за розмірами складу — картинка вже має бути потрібна
     private void Awake()
     {
         PrisonResources.ApplyLook(this);
     }
 
-    /// <summary>
-    /// Ціна дерева в цьому цеху. Дорожчий цех платить більше, але слабше, ніж росте його ціна
-    /// (workshopIncomeExponent у GameBalance: 1 — пропорційно ціні цеху, менше — повільніше).
-    /// </summary>
     public double PricePerWood
     {
         get
@@ -26,10 +20,6 @@ public class ConveyorStorage : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Зараховує гроші за здані ресурси і повертає, скільки заробив гравець.
-    /// incomeMultiplier / xpMultiplier — від риси зека (наприклад, «Везунчик» приносить більше).
-    /// </summary>
     public double ReceiveResources(int amount, float incomeMultiplier = 1f, float xpMultiplier = 1f)
     {
         LastXp = 0;

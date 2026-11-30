@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>Верхня панель, яка живе між сценами.</summary>
 public class PersistentUI : MonoBehaviour
 {
     public static PersistentUI Instance { get; private set; }
@@ -31,11 +30,8 @@ public class PersistentUI : MonoBehaviour
             if (map != null) mapButton = map.gameObject;
         }
 
-        // Панель переживає зміну сцени, а SettingsUI у кожній сцені свій.
-        // Тому кнопка щоразу звертається до SettingsUI поточної сцени, а не до того, що був у першій.
         if (settingsButton != null) settingsButton.onClick.AddListener(OpenSettings);
 
-        // Вигляд як у вікон гри: темна панель, плашки з іконками, кольорові кнопки
         mapButtonFrame = TopBarStyle.Apply(transform, settingsButton, mapButton);
         Button levelChip = TopBarStyle.AddLevelChip(transform);
         if (levelChip != null)
@@ -65,20 +61,15 @@ public class PersistentUI : MonoBehaviour
         }
     }
 
-    // ---------- Для туторіалу ----------
-
-    /// <summary>Плашка рівня (відкриває акаунт) — на неї показує туторіал.</summary>
     public static Transform LevelChip =>
         Instance != null && Instance.levelLabel != null ? Instance.levelLabel.transform.parent : null;
 
-    /// <summary>Кнопка колеса фортуни, якщо вона зараз на екрані.</summary>
     public static Transform WheelButton =>
         Instance != null && Instance.wheelButton != null && Instance.wheelButton.gameObject.activeInHierarchy ? Instance.wheelButton.transform : null;
 
     private RectTransform goalBanner;
     private TextMeshProUGUI goalText;
 
-    /// <summary>Напис під верхньою панеллю: що зробити далі, щоб продовжити туторіал (null — сховати).</summary>
     public static void SetTutorialGoal(string text)
     {
         if (Instance == null) return;
@@ -101,12 +92,10 @@ public class PersistentUI : MonoBehaviour
             frame.effectColor = new Color(1f, 0.82f, 0.3f, 0.9f);
             frame.effectDistance = new Vector2(3f, -3f);
             goalBanner = background.rectTransform;
-            // На всю ширину екрана з тими самими відступами, що й верхня панель (вузькі телефони теж)
             goalBanner.anchorMin = new Vector2(0f, 1f);
             goalBanner.anchorMax = new Vector2(1f, 1f);
             goalBanner.pivot = new Vector2(0.5f, 1f);
             goalBanner.sizeDelta = new Vector2(-20f, 104f);
-            // Під плашкою «Цех 1 / 4» і колесом; AdaptiveUI зсуває його під виріз так само, як верхню панель
             float offset = TopBarStyle.BelowBarOffset + 175f;
             SafeAreaOffset safe = FindSafeOffset();
             goalBanner.anchoredPosition = new Vector2(0f, -offset + (safe != null ? safe.applied : 0f));
@@ -115,7 +104,6 @@ public class PersistentUI : MonoBehaviour
 
             goalText = UIFactory.Label(goalBanner, string.Empty, 30f, UIFactory.Gold, TextAlignmentOptions.Center, FontStyles.Bold);
             UIFactory.Stretch(goalText.rectTransform, Vector2.zero, Vector2.one, new Vector2(20f, 6f), new Vector2(-20f, -6f));
-            // Довгий текст переноситься на другий рядок і зменшується — але ніколи не виходить за плашку
             goalText.textWrappingMode = TextWrappingModes.Normal;
             goalText.overflowMode = TextOverflowModes.Ellipsis;
             goalText.enableAutoSizing = true;
@@ -130,10 +118,7 @@ public class PersistentUI : MonoBehaviour
         if (!goalBanner.gameObject.activeSelf) goalBanner.gameObject.SetActive(true);
     }
 
-    // Зсув під безпечну зону, вже застосований до кнопки колеса (вона теж притиснута до верху)
     private SafeAreaOffset FindSafeOffset() => wheelButton != null ? wheelButton.GetComponent<SafeAreaOffset>() : null;
-
-    // ---------- Колесо фортуни ----------
 
     private Button wheelButton;
     private RectTransform wheelIcon;
@@ -151,7 +136,6 @@ public class PersistentUI : MonoBehaviour
     {
         AnimateXpPopup();
 
-        // Колесо повільно обертається, а з безкоштовним обертанням — швидше, щоб привернути увагу
         if (wheelButton != null && wheelButton.gameObject.activeSelf && wheelIcon != null)
             wheelIcon.Rotate(0f, 0f, -(wheelBadge != null && wheelBadge.activeSelf ? 90f : 20f) * Time.unscaledDeltaTime);
 
@@ -215,14 +199,11 @@ public class PersistentUI : MonoBehaviour
         if (levelFill != null) UIFactory.SetProgress(levelFill, PlayerLevel.Progress01);
     }
 
-    // ---------- «+N XP» біля рівня ----------
-
     private TextMeshProUGUI xpPopup;
     private double xpPopupAmount;
     private float xpPopupTime;
     private const float XpPopupDuration = 1.4f;
 
-    /// <summary>Досвід за покупку, досягнення, завдання тощо: «+N XP» вилітає з плашки рівня (кілька поспіль — додаються).</summary>
     private void ShowXpGained(double amount)
     {
         if (levelLabel == null) return;
@@ -242,12 +223,11 @@ public class PersistentUI : MonoBehaviour
             rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0f);
             rect.pivot = new Vector2(0.5f, 1f);
             rect.sizeDelta = new Vector2(260f, 60f);
-            Canvas popupCanvas = xpPopup.gameObject.AddComponent<Canvas>(); // поверх сусідніх плашок
+            Canvas popupCanvas = xpPopup.gameObject.AddComponent<Canvas>();
             popupCanvas.overrideSorting = true;
             popupCanvas.sortingOrder = 50;
         }
 
-        // Якщо попередній підпис ще видно — додаємо до нього
         xpPopupAmount = xpPopupTime > 0f ? xpPopupAmount + amount : amount;
         xpPopupTime = XpPopupDuration;
         xpPopup.text = "+" + NumberFormatter.Format(xpPopupAmount) + " " + LocalizationManager.Get("xp_short");
@@ -290,7 +270,6 @@ public class PersistentUI : MonoBehaviour
         if (Instance == this) Instance = null;
     }
 
-    // Панель малюється через камеру сцени. Камера в кожній сцені своя, тому після переходу підключаємо нову.
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
         Canvas canvas = GetComponent<Canvas>();
@@ -303,24 +282,20 @@ public class PersistentUI : MonoBehaviour
 
     private static void OpenSettings()
     {
-        // Вікно налаштувань живе між сценами, тож відкривається і в'язницях, і на карті
         SettingsUI.Open();
     }
 
     private bool mapRequested = true;
 
-    /// <summary>Показує / ховає кнопку переходу на карту (ховається, поки відкриті налаштування).</summary>
     public void SetMapButtonVisible(bool visible)
     {
         mapRequested = visible;
         ApplyTutorialVisibility();
     }
 
-    /// <summary>Кнопка карти — на неї показує туторіал у кроці про нову в'язницю.</summary>
     public static Button MapButton =>
         Instance != null && Instance.mapButton != null ? Instance.mapButton.GetComponent<Button>() : null;
 
-    // Карта, «Топ» і плашка рівня з'являються, коли туторіал до них доходить
     private void ApplyTutorialVisibility()
     {
         bool map = mapRequested && TutorialManager.IsUnlocked(TutorialManager.UnlockMap);
@@ -334,10 +309,6 @@ public class PersistentUI : MonoBehaviour
         if (top != null && top.gameObject.activeSelf != account) top.gameObject.SetActive(account);
     }
 
-    /// <summary>
-    /// Числа на плашках (гроші, кристали, зеки) — трохи менший шрифт, і він сам зменшується, щоб довге число
-    /// («123.45K») не виходило за плашку. Текст обмежено межами плашки (стиль міг бути збережений у сцені без цього).
-    /// </summary>
     private void FitChipTexts()
     {
         foreach (string name in new[] { "TextMoney", "TextGems", "TextPrisoners" })
@@ -350,7 +321,6 @@ public class PersistentUI : MonoBehaviour
             text.textWrappingMode = TextWrappingModes.NoWrap;
             text.overflowMode = TextOverflowModes.Overflow;
 
-            // Правий край тексту — не далі за плашку з відступом
             RectTransform rect = text.rectTransform;
             if (rect.parent is RectTransform chip && chip.name.StartsWith("Chip") && rect.anchorMax.x >= 0.999f && rect.offsetMax.x > -16f)
                 rect.offsetMax = new Vector2(-16f, rect.offsetMax.y);

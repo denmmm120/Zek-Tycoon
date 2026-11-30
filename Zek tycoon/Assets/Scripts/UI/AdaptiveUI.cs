@@ -4,22 +4,14 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Підлаштовує інтерфейс під планшети й широкі екрани.
-/// 1. Усі екранні Canvas масштабуються в режимі Expand з еталоном 1:2 (наприклад, 800×1600).
-///    На телефонах 20:9 нічого не змінюється, а на планшетах інтерфейс більше не роздувається на півекрана.
-/// 2. На карті кнопки в'язниць вміщаються в область під верхньою панеллю.
-/// </summary>
 public class AdaptiveUI : MonoBehaviour
 {
-    /// <summary>Висота еталонного екрана відносно ширини (2 = 1:2, як у сучасного телефона).</summary>
     public const float ReferenceAspect = 2f;
 
     private const string MapMarker = "ButtonPrison_1";
     private const string MapContainerName = "MapFit";
     private const float MapMargin = 40f;
 
-    /// <summary>Яку частину верхнього відступу безпечної зони брати (1 — повністю, менше — панель вище).</summary>
     private const float TopSafeAreaFactor = 0.7f;
 
     private static AdaptiveUI instance;
@@ -51,7 +43,6 @@ public class AdaptiveUI : MonoBehaviour
 
     private void Update()
     {
-        // Поворот екрана або зміна вікна в редакторі
         var screen = new Vector2Int(Screen.width, Screen.height);
         if (screen != lastScreen || Screen.safeArea != lastSafeArea) Refresh();
     }
@@ -61,11 +52,10 @@ public class AdaptiveUI : MonoBehaviour
         lastScreen = new Vector2Int(Screen.width, Screen.height);
         lastSafeArea = Screen.safeArea;
         ApplyScalers();
+        SetMapVisible(false);
         StopAllCoroutines();
         StartCoroutine(FitMapNextFrame());
     }
-
-    // ---------- Масштаб Canvas ----------
 
     public static void Apply(CanvasScaler scaler)
     {
@@ -85,29 +75,36 @@ public class AdaptiveUI : MonoBehaviour
             Apply(scaler);
     }
 
-    // ---------- Карта ----------
-
     private IEnumerator FitMapNextFrame()
     {
-        yield return null; // верхня панель і розмітка мають встигнути збудуватись
-        Canvas.ForceUpdateCanvases();
-        ApplySafeArea();
-        Canvas.ForceUpdateCanvases();
-        FitMap();
+        yield return null;
+        try
+        {
+            Canvas.ForceUpdateCanvases();
+            ApplySafeArea();
+            Canvas.ForceUpdateCanvases();
+            FitMap();
+        }
+        finally
+        {
+            SetMapVisible(true);
+        }
     }
 
-    // ---------- Безпечна зона (виріз камери, Dynamic Island, смужка «Додому») ----------
+    private static void SetMapVisible(bool visible)
+    {
+        if (!TryGetMap(out _, out RectTransform container)) return;
 
-    /// <summary>
-    /// Елементи, притиснуті до верху екрана (верхня панель, «Цех 1 / 4», кнопка виходу з карти), опускаються під виріз,
-    /// а притиснуті до низу (нижня панель кнопок) — піднімаються над смужкою «Додому» на iPhone.
-    /// На телефонах без вирізу відступ нульовий, і нічого не змінюється.
-    /// </summary>
+        CanvasGroup group = container.GetComponent<CanvasGroup>();
+        if (group == null) group = container.gameObject.AddComponent<CanvasGroup>();
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
+    }
+
     private static void ApplySafeArea()
     {
         Rect safe = Screen.safeArea;
-        // Безпечна зона iOS включає ще й рядок стану під вирізом, тож повний відступ опускає панель занадто низько —
-        // беремо лише частину, якої досить, щоб панель не заходила під Dynamic Island / чубчик
         float topPixels = Mathf.Max(0f, Screen.height - safe.yMax) * TopSafeAreaFactor;
         float bottomPixels = Mathf.Max(0f, safe.yMin);
 
@@ -142,7 +139,6 @@ public class AdaptiveUI : MonoBehaviour
             }
             else if (IsFullScreen(rect))
             {
-                // Повноекранний контейнер (шар вікон, група панелей) — дивимось, що притиснуто всередині нього
                 ShiftPinned(rect, top, bottom);
             }
         }
@@ -154,13 +150,8 @@ public class AdaptiveUI : MonoBehaviour
 
     private static void FitMap()
     {
-        GameObject marker = GameObject.Find(MapMarker);
-        if (marker == null || !(marker.transform.parent is RectTransform parent)) return;
+        if (!TryGetMap(out RectTransform parent, out RectTransform container)) return;
 
-        RectTransform container = GetMapContainer(parent);
-        if (container == null) return;
-
-        // Межі вмісту (у координатах контейнера, без масштабу)
         bool any = false;
         var bounds = new Rect();
         foreach (RectTransform child in container)
@@ -173,7 +164,6 @@ public class AdaptiveUI : MonoBehaviour
         }
         if (!any) return;
 
-        // Доступна область: від низу Canvas до низу верхньої панелі
         Rect area = parent.rect;
         float top = area.yMax - TopBarHeightIn(parent);
         var available = Rect.MinMaxRect(area.xMin + MapMargin, area.yMin + MapMargin, area.xMax - MapMargin, top - MapMargin);
@@ -184,7 +174,25 @@ public class AdaptiveUI : MonoBehaviour
         container.anchoredPosition = available.center - bounds.center * scale - (area.center - Vector2.zero);
     }
 
-    // Кнопки в'язниць (усе, що прив'язано до центру Canvas) переносимо в один контейнер, який можна масштабувати
+    private static bool TryGetMap(out RectTransform parent, out RectTransform container)
+    {
+        parent = null;
+        container = null;
+        GameObject marker = GameObject.Find(MapMarker);
+        if (marker == null || !(marker.transform.parent is RectTransform markerParent)) return false;
+
+        if (markerParent.name == MapContainerName && markerParent.parent is RectTransform canvasRect)
+        {
+            parent = canvasRect;
+            container = markerParent;
+            return true;
+        }
+
+        parent = markerParent;
+        container = GetMapContainer(markerParent);
+        return container != null;
+    }
+
     private static RectTransform GetMapContainer(RectTransform parent)
     {
         Transform existing = parent.Find(MapContainerName);
@@ -211,7 +219,6 @@ public class AdaptiveUI : MonoBehaviour
         return container;
     }
 
-    // Скільки місця згори займає верхня панель (у координатах parent)
     private static float TopBarHeightIn(RectTransform parent)
     {
         RectTransform bar = FindTopBar();
@@ -242,7 +249,6 @@ public class AdaptiveUI : MonoBehaviour
         Rect.MinMaxRect(Mathf.Min(a.xMin, b.xMin), Mathf.Min(a.yMin, b.yMin), Mathf.Max(a.xMax, b.xMax), Mathf.Max(a.yMax, b.yMax));
 }
 
-/// <summary>На скільки вже зсунуто елемент під безпечну зону — щоб при повторному застосуванні не зсувати двічі.</summary>
 public class SafeAreaOffset : MonoBehaviour
 {
     public float applied;

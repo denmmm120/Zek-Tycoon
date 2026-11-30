@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b1e7c2a9d3f4e8b8a6c0d2e4f1a3b57, type: 3}
   m_Name: GameBalance
   m_EditorClassIdentifier: Assembly-CSharp::GameBalance
-  promoMode: 1
+  promoMode: 0
   promoIncomeMultiplier: 30
   promoZekSpeedMultiplier: 2
   promoXpMultiplier: 15

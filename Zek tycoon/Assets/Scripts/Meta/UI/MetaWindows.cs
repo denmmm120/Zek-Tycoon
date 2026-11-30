@@ -5,23 +5,18 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Вікно нових систем. MetaUI дає йому порожній прокручуваний список і раз на чверть секунди викликає Refresh.</summary>
 public abstract class MetaWindow
 {
     public abstract string TitleKey { get; }
     public abstract void Build(RectTransform content);
     public virtual void Refresh() { }
 
-    /// <summary>Вікно закривається само, коли гравець іде з в'язниці (на карту).</summary>
     public virtual bool RequiresPrison => true;
 
-    /// <summary>Чи можна закрити вікно хрестиком або дотиком повз нього (вікно згоди — не можна).</summary>
     public virtual bool Closable => true;
 
-    /// <summary>Чи закривається вікно дотиком повз нього (інакше — лише хрестиком).</summary>
     public virtual bool CloseOnOutsideTap => true;
 
-    /// <summary>Викликається, коли вікно закрили (хрестиком, дотиком повз вікно або з коду).</summary>
     public virtual void OnClosed() { }
 
     protected static string L(string key) => LocalizationManager.Get(key);
@@ -38,18 +33,12 @@ public abstract class MetaWindow
 
     protected static string Percent(float value01) => Mathf.RoundToInt(value01 * 100f) + "%";
 
-    /// <summary>Текст нагороди на кнопці: «+5» і під ним блакитне «+25 XP».</summary>
     protected static string GemsAndXp(int gems, double xp) =>
         "+" + gems + (xp > 0 ? "\n<size=70%><color=#73D9FF>+" + NumberFormatter.Format(xp) + " " + L("xp_short") + "</color></size>" : string.Empty);
 
-    /// <summary>Повідомлення після отримання: «+5 кристалів · +25 XP».</summary>
     protected static string GemsAndXpToast(int gems, double xp) =>
         L("toast_gems", gems) + (xp > 0 ? "  ·  +" + NumberFormatter.Format(xp) + " " + L("xp_short") : string.Empty);
 }
-
-// ======================================================================
-// Досягнення
-// ======================================================================
 
 public class AchievementsWindow : MetaWindow
 {
@@ -137,10 +126,6 @@ public class AchievementsWindow : MetaWindow
         }
     }
 }
-
-// ======================================================================
-// Картки охоронців
-// ======================================================================
 
 public class CardsWindow : MetaWindow
 {
@@ -240,10 +225,6 @@ public class CardsWindow : MetaWindow
         MetaUI.Rebuild();
     }
 }
-
-// ======================================================================
-// Вибір охоронця для цеху
-// ======================================================================
 
 public class GuardPickerWindow : MetaWindow
 {
@@ -351,10 +332,6 @@ public class GuardPickerWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Бусти
-// ======================================================================
-
 public class BoostsWindow : MetaWindow
 {
     private readonly List<(BoostDef def, TextMeshProUGUI status, Button ad)> rows = new List<(BoostDef, TextMeshProUGUI, Button)>();
@@ -434,10 +411,6 @@ public class BoostsWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Престиж
-// ======================================================================
-
 public class PrestigeWindow : MetaWindow
 {
     private TextMeshProUGUI current;
@@ -450,7 +423,6 @@ public class PrestigeWindow : MetaWindow
 
     public override void Build(RectTransform content)
     {
-        // Попередження першим і червоним — гравці пропускали, що престиж скидає гроші, цехи й зеків
         Image warningBox = UIFactory.Box(content, new Color(0.45f, 0.1f, 0.08f, 1f), "Warning");
         TextMeshProUGUI warning = UIFactory.Label(warningBox.transform, L("prestige_warning"), 32f,
             new Color(1f, 0.85f, 0.8f), TextAlignmentOptions.Center, FontStyles.Bold);
@@ -512,10 +484,6 @@ public class PrestigeWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Щоденна нагорода
-// ======================================================================
-
 public class DailyWindow : MetaWindow
 {
     private Button claim;
@@ -555,7 +523,6 @@ public class DailyWindow : MetaWindow
             TextMeshProUGUI amount = UIFactory.Label(column, done ? "<s>" + gems + "</s>" : gems, 36f, UIFactory.Text, TextAlignmentOptions.Center, FontStyles.Bold);
             UIFactory.Size(amount, -1, 56f);
 
-            // Щодня ще й досвід
             int dailyXp = GameBalance.Default.xpDailyClaim;
             if (dailyXp > 0)
             {
@@ -572,7 +539,6 @@ public class DailyWindow : MetaWindow
         BuildGemCard(content);
     }
 
-    // Картка кристалів (покупка в магазині): щодня забирати кристали протягом N днів
     private Button cardClaim;
     private TextMeshProUGUI cardStatus;
 
@@ -625,7 +591,7 @@ public class DailyWindow : MetaWindow
         if (!DailyReward.Claim()) return;
         Feedback.Vibrate(35);
         MetaUI.Toast(L("toast_gems", DailyReward.GemsForDay(day)));
-        MetaUI.Rebuild(); // вікно лишається відкритим: далі — завдання й досягнення у вкладках
+        MetaUI.Rebuild();
     }
 
     public override void Refresh()

@@ -1,9 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Покращення та звільнення охоронця. Сама панель — вікно GuardUpgradeWindow у спільному стилі вікон;
-/// стара панель у сцені лишається прихованою.
-/// </summary>
 public class GuardUpgradeUI : MonoBehaviour
 {
     public static GuardUpgradeUI Instance { get; private set; }

@@ -1,10 +1,5 @@
 using System;
 
-/// <summary>
-/// Престиж: гравець скидає в'язниці й гроші, а натомість отримує очки престижу.
-/// Кожне очко назавжди збільшує весь дохід (prestigeBonusPerPoint).
-/// Кристали, картки охоронців, досягнення й щоденна серія не скидаються.
-/// </summary>
 public static class Prestige
 {
     private static SaveData Data => SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
@@ -27,7 +22,6 @@ public static class Prestige
         }
     }
 
-    /// <summary>Скільки ще треба заробити до першого очка престижу.</summary>
     public static double EarningsForNextPoint
     {
         get
@@ -43,7 +37,6 @@ public static class Prestige
 
     public static bool CanPrestige => PendingPoints >= 1 && SaveSystem.Instance != null;
 
-    /// <summary>Скільки знаків престижу (валюта магазину престижу) дасть престиж зараз.</summary>
     public static int PendingTokens =>
         (int)Math.Floor(PendingPoints * Math.Max(0f, GameBalance.Default.prestigeTokensPerPoint));
 

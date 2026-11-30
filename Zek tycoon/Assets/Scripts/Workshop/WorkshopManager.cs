@@ -7,7 +7,6 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 
-// Раніше за решту скриптів: цехи мають бути створені до того, як їх почнуть шукати й налаштовувати інші
 [DefaultExecutionOrder(-100)]
 public class WorkshopManager : MonoBehaviour
 {
@@ -32,17 +31,15 @@ public class WorkshopManager : MonoBehaviour
     [SerializeField] private GuardDataSO defaultGuardConfig;
 
     private int currentIndex = 0;
-    private bool navigationHidden; // відкриті налаштування: стрілки й панель купівлі цеху сховані
+    private bool navigationHidden;
 
     private bool HasWorkshops => workshops != null && workshops.Length > 0;
 
-    /// <summary>Цех, на який зараз дивиться гравець.</summary>
     public Workshop CurrentWorkshop =>
         HasWorkshops && currentIndex >= 0 && currentIndex < workshops.Length ? workshops[currentIndex] : null;
 
     public int CurrentIndex => currentIndex;
 
-    /// <summary>Перший цех в'язниці (у ньому проходить туторіал).</summary>
     public Workshop FirstWorkshop => HasWorkshops ? workshops[0] : null;
 
     private void Awake()
@@ -53,8 +50,6 @@ public class WorkshopManager : MonoBehaviour
         BuildWorkshops();
     }
 
-    // У сцені достатньо одного цеху. Решта створюються його копіями — стільки, скільки цін
-    // записано в GameBalance → Prisons → Workshop Costs. Щоб додати цех, досить дописати туди ще одну ціну.
     private void BuildWorkshops()
     {
         var list = new List<Workshop>();
@@ -86,7 +81,6 @@ public class WorkshopManager : MonoBehaviour
                 list.Add(copy);
             }
 
-            // Ціни з даних в'язниці — єдине джерело, також і для цехів, що стоять у сцені
             for (int i = 0; i < list.Count && i < costs.Length; i++)
                 list[i].Configure(i, costs[i]);
         }
@@ -161,7 +155,6 @@ public class WorkshopManager : MonoBehaviour
         RefreshUI();
     }
 
-    /// <summary>Перемикає на цех за номером і повертає до нього камеру (туторіал показує так потрібну кнопку).</summary>
     public void ShowWorkshop(int index)
     {
         if (!HasWorkshops || index < 0 || index >= workshops.Length) return;
@@ -178,14 +171,11 @@ public class WorkshopManager : MonoBehaviour
             cameraController.MoveToPosition(workshops[currentIndex].transform.position, immediate);
     }
 
-    /// <summary>Показує / ховає стрілки перемикання цехів (наприклад, поки відкриті налаштування).</summary>
-    // Стрілки лежать у панелі фіксованої ширини (800) по центру — на широкому екрані (планшет) вони не доходили до країв.
-    // Розтягуємо панель на всю ширину Canvas, тож стрілки завжди притиснуті до лівого й правого краю екрана.
     private void StretchArrowsToScreen()
     {
         Transform arrow = leftArrowButton != null ? leftArrowButton.transform : rightArrowButton != null ? rightArrowButton.transform : null;
         if (arrow == null || !(arrow.parent is RectTransform panel)) return;
-        if (panel.GetComponent<Canvas>() != null) return; // стрілки вже прямо в Canvas
+        if (panel.GetComponent<Canvas>() != null) return;
 
         float height = panel.rect.height;
         Vector2 position = panel.anchoredPosition;
@@ -197,19 +187,15 @@ public class WorkshopManager : MonoBehaviour
 
     public void SetArrowsVisible(bool visible)
     {
-        // Панель «Купити цех» теж ховаємо — інакше вона перекриває вікно налаштувань
         navigationHidden = !visible;
         ApplyArrowsVisibility();
         RefreshUI();
     }
 
-    /// <summary>Права стрілка «до наступного цеху» — на неї показує туторіал.</summary>
     public Button RightArrow => rightArrowButton;
 
-    /// <summary>Кнопка купівлі цеху / в'язниці.</summary>
     public Button BuyWorkshopButton => buyWorkshopButton;
 
-    // Стрілки з'являються, коли туторіал покаже, що можна купити новий цех (до того гравцю нема куди перемикатись)
     private bool ArrowsAllowed => !navigationHidden && TutorialManager.IsUnlocked(TutorialManager.UnlockArrows);
 
     private void ApplyArrowsVisibility()
@@ -231,7 +217,6 @@ public class WorkshopManager : MonoBehaviour
         Workshop currentWorkshop = workshops[currentIndex];
         if (currentWorkshop == null || currentWorkshop.IsUnlocked) return;
 
-        // Поки в'язницю не куплено (її перший цех), інші цехи в ній недоступні
         if (!IsPrisonOwned && currentIndex != 0) return;
 
         bool isPrisonPurchase = !IsPrisonOwned && currentIndex == 0;
@@ -263,14 +248,12 @@ public class WorkshopManager : MonoBehaviour
     {
         if (!HasWorkshops || currentIndex < 0 || currentIndex >= workshops.Length) return;
 
-        // Кнопка купівлі конвеєра переїжджає до поточного цеху
         if (ConveyorManager.Instance != null) ConveyorManager.Instance.Refresh();
 
         if (leftArrowButton != null) leftArrowButton.interactable = currentIndex > 0;
         if (rightArrowButton != null) rightArrowButton.interactable = currentIndex < workshops.Length - 1;
         if (workshopTitleText != null)
         {
-            // Другий рядок — що тут добувають (лісоповал, каменоломня...)
             PrisonResourceSO resource = PrisonResources.Current;
             workshopTitleText.text = LocalizationManager.Get("ui_workshop_index", currentIndex + 1, workshops.Length) +
                 "\n<size=60%><color=#" + ColorUtility.ToHtmlStringRGB(resource.textColor) + ">" + resource.SiteName + "</color></size>";
@@ -282,7 +265,6 @@ public class WorkshopManager : MonoBehaviour
         globalBuyPanel.SetActive(!currentWorkshop.IsUnlocked && !navigationHidden && (currentIndex == 0 || ArrowsAllowed));
         if (currentWorkshop.IsUnlocked) return;
 
-        // У некупленій в'язниці перший цех продається як сама в'язниця, а решта чекають на її купівлю
         bool needsPrison = !IsPrisonOwned;
         bool isPrisonPurchase = needsPrison && currentIndex == 0;
         int requiredLevel = GetRequiredLevel(currentIndex);
@@ -301,16 +283,10 @@ public class WorkshopManager : MonoBehaviour
         }
     }
 
-    // ---------- Збереження ----------
-
     private static string SceneName => SceneManager.GetActiveScene().name;
 
     private static bool IsFirstPrison => SceneName == SaveSystem.FirstPrisonScene;
 
-    /// <summary>
-    /// Чи куплено цю в'язницю. Перша в'язниця належить гравцю від початку,
-    /// решту купують — купівля в'язниці відкриває її перший цех.
-    /// </summary>
     public bool IsPrisonOwned =>
         IsFirstPrison || (HasWorkshops && workshops[0] != null && workshops[0].IsUnlocked);
 
@@ -327,7 +303,6 @@ public class WorkshopManager : MonoBehaviour
         }
         else
         {
-            // Безкоштовний перший цех є лише в першій в'язниці. В інших в'язницю спершу треба купити.
             for (int i = 0; i < workshops.Length; i++)
                 if (workshops[i] != null) workshops[i].LockWorkshop();
             if (IsFirstPrison && workshops[0] != null) workshops[0].UnlockWorkshop();
@@ -336,13 +311,11 @@ public class WorkshopManager : MonoBehaviour
         RefreshGuardSlots();
     }
 
-    // Поки гравця не було в цій в'язниці, її цехи з охоронцем накопичували гроші — видаємо їх при вході
     private IEnumerator GiveAwayEarnings(PrisonSaveData prison)
     {
         double income = prison.automatedIncomePerSecond;
         if (income <= 0) yield break;
 
-        // Для старих збережень без часу візиту беремо час виходу з гри
         DateTime? lastVisit = null;
         if (TrustedTime.TryParseIso(prison.lastVisitTime, out DateTime parsed))
             lastVisit = parsed;
@@ -351,8 +324,6 @@ public class WorkshopManager : MonoBehaviour
 
         if (!lastVisit.HasValue) yield break;
 
-        // Чекаємо кадр, щоб EconomyManager встиг завантажити баланс, і свіжу звірку часу з сервером
-        // (одразу після запуску годинник пристрою ще не перевірено — особливо на iPhone)
         yield return null;
         yield return TrustedTime.WaitUntilFresh();
         TimeSpan timeAway = TrustedTime.UtcNow - lastVisit.Value;
@@ -361,7 +332,6 @@ public class WorkshopManager : MonoBehaviour
             OfflineEarningsManager.Instance.AddAwayEarnings(timeAway, income);
     }
 
-    /// <summary>Скільки грошей на секунду приносять цехи з охоронцем у цій в'язниці.</summary>
     public double GetAutomatedIncomePerSecond()
     {
         double total = 0;
@@ -371,7 +341,6 @@ public class WorkshopManager : MonoBehaviour
         return total;
     }
 
-    /// <summary>Скільки зеків працює у відкритих цехах цієї в'язниці.</summary>
     public int CountPrisoners()
     {
         int total = 0;
@@ -396,17 +365,13 @@ public class WorkshopManager : MonoBehaviour
             Workshop workshop = workshops[wData.workshopIndex];
             if (workshop == null) continue;
 
-            // 1. Відкритий / закритий
             if (wData.isUnlocked) workshop.UnlockWorkshop();
             else workshop.LockWorkshop();
 
-            // 2. Куплені конвеєри — до рівнів, щоб потім відновити рівні їхніх зеків.
-            //    У старих збереженнях кількість була одна на в'язницю і стосувалась першого цеху.
             int bought = wData.boughtConveyors;
             if (bought == 0 && wData.workshopIndex == 0) bought = prison.boughtConveyors;
             if (bought > 0 && ConveyorManager.Instance != null) ConveyorManager.Instance.RestoreBought(workshop, bought);
 
-            // 3. Рівні зеків
             if (wData.conveyors != null)
             {
                 foreach (var cData in wData.conveyors)
@@ -420,7 +385,6 @@ public class WorkshopManager : MonoBehaviour
                 }
             }
 
-            // 4. Охоронець
             if (wData.hasGuard && !workshop.HasGuard) RestoreGuard(workshop, wData);
         }
     }
@@ -445,7 +409,6 @@ public class WorkshopManager : MonoBehaviour
         workshop.SetGuard(guard);
     }
 
-    /// <summary>Чи вже працює цей охоронець у якомусь цеху цієї в'язниці.</summary>
     public bool IsGuardWorking(GuardDataSO guard)
     {
         if (guard == null || !HasWorkshops) return false;
@@ -454,7 +417,6 @@ public class WorkshopManager : MonoBehaviour
         return false;
     }
 
-    /// <summary>Скільки охоронців зараз найнято в цій в'язниці (від цього залежить ціна наступного).</summary>
     public int CountGuards()
     {
         int total = 0;
@@ -464,15 +426,9 @@ public class WorkshopManager : MonoBehaviour
         return total;
     }
 
-    /// <summary>У скільки разів цех дорожчий за найдешевший цех в'язниці (1 для найдешевшого).</summary>
     public static double FactorOf(Workshop target) =>
         Instance != null ? Instance.GetWorkshopCostFactor(target) : 1.0;
 
-    /// <summary>
-    /// У скільки разів цех приносить більше за найдешевший (factor ^ workshopIncomeExponent).
-    /// За цим самим множником ростуть ціни конвеєрів і покращень у цеху — тож покращення в будь-якому цеху
-    /// окуповуються однаково, а дорожчим цех робить лише його власна ціна.
-    /// </summary>
     public static double IncomeFactorOf(Workshop target) =>
         Math.Pow(FactorOf(target), Math.Max(0.0, GameBalance.Default.workshopIncomeExponent));
 

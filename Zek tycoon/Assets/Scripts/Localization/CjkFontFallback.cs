@@ -28,9 +28,6 @@ public static class CjkFontFallback
     {
         if (font != null) return;
 
-        // Спершу пробуємо шрифти, які справді є в системі (так шукається швидше).
-        // TextMeshPro пише в консоль рядок про кожен ненайдений шрифт — на час пошуку вимикаємо лог,
-        // щоб не засмічувати консоль 9 «помилками», які насправді не є помилками.
         var installed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         try
         {

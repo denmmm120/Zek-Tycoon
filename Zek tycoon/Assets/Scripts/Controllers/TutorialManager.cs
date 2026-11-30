@@ -4,16 +4,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Покроковий туторіал для нового гравця (12 кроків, список — у BuildSteps):
-/// RUN → купити лінію → покращити зека → утеча → спіймати втікача → найняти охоронця →
-/// нагороди, бусти, престиж (стрілка на кнопки нижньої панелі) → завершення.
-/// - Затемнює екран і підсвічує кнопку, яку треба натиснути; на об'єкти світу показує стрілкою.
-/// - Якщо на крок бракує грошей — показує, скільки ще назбирати.
-/// - Прогрес у PlayerPrefs (TutorialDone, TutorialStep): після перезапуску продовжується з того ж кроку; можна пропустити.
-/// Інші системи перевіряють TutorialManager.IsActive (поки йде туторіал — немає випадкових утеч і подій).
-/// Висить у сцені першої в'язниці; поля overlay і hintText обов'язкові.
-/// </summary>
 public class TutorialManager : MonoBehaviour
 {
     private const string TUTORIAL_DONE_KEY = "TutorialDone";
@@ -30,20 +20,13 @@ public class TutorialManager : MonoBehaviour
 
     public static TutorialManager Instance { get; private set; }
 
-    /// <summary>
-    /// Туторіал зараз щось показує. Поки він «спить» (чекає на рівень чи гроші для наступного кроку),
-    /// гра йде як звичайно: втечі, події, вікна.
-    /// </summary>
     public static bool IsActive => Instance != null && Instance.isRunning && !Instance.dormant;
-
-    // ---------- Поступове відкриття інтерфейсу ----------
 
     public const string UnlockArrows = "arrows";
     public const string UnlockWheel = "wheel";
-    public const string UnlockAccount = "account"; // плашка рівня й «Топ» на верхній панелі
+    public const string UnlockAccount = "account"; 
     public const string UnlockMap = "map";
 
-    /// <summary>Друга в'язниця — крок туторіалу «купи нову в'язницю» чекає її рівня.</summary>
     private const string SecondPrisonScene = "Prison_2";
 
     private static int SecondPrisonLevel
@@ -58,16 +41,11 @@ public class TutorialManager : MonoBehaviour
     private const string TUTORIAL_VERSION_KEY = "TutorialVersion";
     private const int TUTORIAL_VERSION = 2;
 
-    // Усе, що відкривається туторіалом: кнопки нижньої панелі, стрілки між цехами, колесо фортуни
     private static readonly string[] UnlockIds =
         { "achievements", "characters", "shop", "boosts", "prestige", UnlockArrows, UnlockWheel, UnlockAccount, UnlockMap };
     private static HashSet<string> unlockedCache;
     private static int doneCache = -1;
 
-    /// <summary>
-    /// Чи вже показано гравцю цю частину інтерфейсу (кнопку нижньої панелі за id, стрілки, колесо).
-    /// Після туторіалу (або якщо його пропущено) відкрито все.
-    /// </summary>
     public static bool IsUnlocked(string id)
     {
         if (doneCache < 0) doneCache = PlayerPrefs.GetInt(TUTORIAL_DONE_KEY, 0);
@@ -81,8 +59,6 @@ public class TutorialManager : MonoBehaviour
         }
         if (unlockedCache.Contains(id)) return true;
 
-        // Запобіжник: туторіал живе лише в першій в'язниці. Якщо гравець пішов далі, не дочекавшись кроку, —
-        // нічого не ховаємо назавжди
         bool outsideFirstPrison = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != SaveSystem.FirstPrisonScene;
         return PlayerLevel.Level >= FallbackLevel(id) ||
                (outsideFirstPrison && (id == UnlockArrows || id == UnlockMap || id == UnlockAccount));
@@ -148,30 +124,23 @@ public class TutorialManager : MonoBehaviour
         public Func<object[]> textArgs;
         public Func<Transform> uiTarget;
 
-        /// <summary>Поки false — туторіал «спить», а зверху написано, що зробити далі (goal).</summary>
         public Func<bool> gate;
         public Func<string> goal;
-        /// <summary>Що відкривається гравцю, коли крок почався (кнопка панелі, стрілки, колесо).</summary>
         public string unlock;
-        /// <summary>Крок не потрібен (наприклад, магазин вимкнено) — пропускаємо.</summary>
         public Func<bool> skip;
 
-        /// <summary>Вікно, про яке крок: Open — чекаємо, поки гравець його відкриє; Callout — пояснення поверх нього.</summary>
         public Func<MetaWindow, bool> window;
         public bool callout;
-        /// <summary>Друге пояснення (після дії у вікні) і коли на нього переходити; кнопка «Далі» — лише тоді.</summary>
         public string calloutDoneKey;
         public Func<bool> calloutActionDone;
 
-        /// <summary>Кнопка на верхній панелі, яку треба натиснути (без перенесення в інший Canvas, як у button).</summary>
         public Func<Button> listenButton;
-        /// <summary>Крок зараховується одразу при натисканні (кнопка змінює сцену — Update уже не встигне).</summary>
         public bool advanceOnClick;
     }
 
     private bool dormant;
     private bool calloutNext;
-    private int wokenStep = -1; // крок, який уже почався (його не присипляємо через відкрите вікно)
+    private int wokenStep = -1; 
 
     public static bool ShowsMetaBar =>
         IsActive && Instance.stepIndex >= 0 && Instance.stepIndex < Instance.steps.Count &&
@@ -232,7 +201,7 @@ public class TutorialManager : MonoBehaviour
     private void OnDestroy()
     {
         if (Instance == this) Instance = null;
-        UnhookMapButton(); // кнопка карти живе між сценами, а туторіал — ні
+        UnhookMapButton(); 
         RestoreTopPanel();
         PersistentUI.SetTutorialGoal(null);
         MetaUI.HideCallout();
@@ -265,8 +234,6 @@ public class TutorialManager : MonoBehaviour
         StartTutorial();
     }
 
-    // Збереження зі старого туторіалу (12 кроків): перші 8 кроків ті самі, а з 9-го (нагороди / бусти / престиж / кінець)
-    // продовжуємо з нового знайомства з нижньою панеллю
     private static int LoadSavedStep()
     {
         int step = PlayerPrefs.GetInt(TUTORIAL_STEP_KEY, 0);
@@ -407,14 +374,11 @@ public class TutorialManager : MonoBehaviour
             done = () => FirstWorkshop != null && FirstWorkshop.HasGuard
         });
 
-        // ---------- Знайомство з інтерфейсом: кнопки з'являються по одній, гравець сам відкриває кожне вікно ----------
-        // (індекс першого з цих кроків — FirstPanelStep)
         GameBalance balance = GameBalance.Default;
 
         AddWindowSteps("achievements", "tutorial_rewards_open", "tutorial_rewards_info",
             w => w is TabbedWindow t && t.TitleKey == "title_rewards");
 
-        // Акаунт: ім'я для таблиці лідерів
         steps.Add(new Step
         {
             textKey = "tutorial_account_open",
@@ -431,7 +395,6 @@ public class TutorialManager : MonoBehaviour
             callout = true
         });
 
-        // Назбирав грошей — з'являються стрілки, а за ними новий цех
         steps.Add(new Step
         {
             textKey = "tutorial_arrows",
@@ -454,7 +417,6 @@ public class TutorialManager : MonoBehaviour
         AddWindowSteps("characters", "tutorial_characters_open", "tutorial_characters_info",
             w => w is CharactersWindow, balance.unlockCharactersLevel, "meta_characters");
 
-        // Колесо фортуни
         steps.Add(new Step
         {
             textKey = "tutorial_wheel_open",
@@ -484,8 +446,6 @@ public class TutorialManager : MonoBehaviour
             w => w is TabbedWindow t && t.TitleKey == "title_prestige", balance.unlockPrestigeLevel, "meta_prestige",
             null, () => new object[] { Mathf.RoundToInt(balance.prestigeBonusPerPoint * 100f) });
 
-        // Нова в'язниця: з'являється карта. Останній крок — натиснути карту (сцена зміниться, тож крок
-        // зараховується одразу при натисканні)
         prisonStepIndex = steps.Count;
         steps.Add(new Step
         {
@@ -506,10 +466,6 @@ public class TutorialManager : MonoBehaviour
             advanceOnClick = true
         });
     }
-
-    // ---------- Карта натиснута раніше, ніж просив туторіал ----------
-    // Карта з'являється вже на кроці з поясненням. Якщо гравець одразу її натисне, туторіал завершується —
-    // інакше після повернення в першу в'язницю останні кроки показалися б знову.
 
     private int prisonStepIndex = int.MaxValue;
     private Button hookedMap;
@@ -545,7 +501,6 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
-    /// <summary>Ціна другої в'язниці (її перший цех × множник ціни в'язниці).</summary>
     private static double SecondPrisonCost
     {
         get
@@ -556,10 +511,6 @@ public class TutorialManager : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Два кроки для кнопки нижньої панелі: (1) кнопка з'являється, стрілка показує на неї — гравець відкриває вікно;
-    /// (2) пояснення поверх вікна, гравець може в ньому поклацати й натискає «Далі».
-    /// </summary>
     private void AddWindowSteps(string barId, string openKey, string infoKey, Func<MetaWindow, bool> window,
         int level = 0, string featureKey = null, Func<bool> skip = null, Func<object[]> infoArgs = null)
     {
@@ -659,9 +610,6 @@ public class TutorialManager : MonoBehaviour
             return;
         }
 
-        // Наступний крок ще не настав (бракує рівня чи грошей) або гравець зайнятий — туторіал «спить»
-        // CanWake перевіряємо лише на старті кроку: коли крок уже почався, гравець сам відкриває вікно,
-        // і це не привід знову «засинати» (інакше крок «відкрий Персонажі» не міг завершитись)
         bool gateOpen = step.gate == null || step.gate();
         bool awake = gateOpen && (wokenStep == stepIndex || CanWake(step));
         if (awake) wokenStep = stepIndex;
@@ -689,7 +637,7 @@ public class TutorialManager : MonoBehaviour
         UpdateText(step);
         UpdatePointer(step);
         UpdateRunPulses();
-        UpdateGoal(null); // поки туторіал щось показує, ціль уже написана в його підказці
+        UpdateGoal(null); 
     }
 
     private bool IsStepDone(Step step)
@@ -697,24 +645,21 @@ public class TutorialManager : MonoBehaviour
         if (step.done != null) return step.done();
         if (step.listenButton != null)
         {
-            // Кнопку могли сховати (немає на екрані) — тоді не тримаємо гравця
             Button listened = step.listenButton();
             return targetClicked || listened == null;
         }
         if (step.window != null)
         {
             bool open = MetaUI.Current != null && step.window(MetaUI.Current);
-            // Пояснення: «Далі» або закрили вікно. Відкриття: вікно відкрито
             return step.callout ? calloutNext || !open : open;
         }
         return targetClicked;
     }
 
-    // Не перебиваємо гравця: крок починається, коли немає інших вікон, налаштувань і втеч
     private static bool CanWake(Step step)
     {
-        if (step.callout) return true; // пояснення до вікна, яке гравець щойно відкрив
-        if (step.gate == null) return true; // кроки основного навчання йдуть одразу
+        if (step.callout) return true;
+        if (step.gate == null) return true; 
         return !MetaUI.IsWindowOpen && !SettingsUI.IsOpen && !ZekWorker.AnyEscaping;
     }
 
@@ -803,7 +748,6 @@ public class TutorialManager : MonoBehaviour
         mode = newMode;
         calloutNext = false;
 
-        // Пояснення поверх вікна малює MetaUI — затемнення й підказка туторіалу тоді не потрібні
         if (overlay != null) overlay.SetActive(newMode != Mode.Callout);
 
         bool dim = newMode == Mode.Focus || newMode == Mode.Tap || newMode == Mode.Open;
@@ -827,7 +771,6 @@ public class TutorialManager : MonoBehaviour
         }
         else if (newMode == Mode.Open && step.listenButton != null)
         {
-            // Кнопка верхньої панелі: панель і так піднята над затемненням, лише слухаємо натискання
             currentButton = step.listenButton();
             if (currentButton != null) currentButton.onClick.AddListener(OnTargetClicked);
         }
@@ -839,7 +782,6 @@ public class TutorialManager : MonoBehaviour
     {
         targetClicked = true;
 
-        // Кнопка змінює сцену (карта) — зараховуємо крок одразу, поки туторіал ще живий
         if (isRunning && !dormant && stepIndex >= 0 && stepIndex < steps.Count && steps[stepIndex].advanceOnClick)
             NextStep();
     }
@@ -889,7 +831,7 @@ public class TutorialManager : MonoBehaviour
         PlayerPrefs.SetInt(TUTORIAL_DONE_KEY, 1);
         PlayerPrefs.DeleteKey(TUTORIAL_STEP_KEY);
         PlayerPrefs.Save();
-        doneCache = 1; // після туторіалу (чи пропуску) відкрито весь інтерфейс
+        doneCache = 1; 
     }
 
     private void ClearHighlights()
@@ -908,7 +850,6 @@ public class TutorialManager : MonoBehaviour
     {
         if (mode == Mode.Callout)
         {
-            // Спершу — що зробити у вікні; коли зроблено (або дії немає) — пояснення і кнопка «Далі»
             bool actionDone = step.calloutActionDone == null || step.calloutActionDone();
             string key = actionDone && !string.IsNullOrEmpty(step.calloutDoneKey) ? step.calloutDoneKey : step.textKey;
             string calloutText = step.textArgs != null ? LocalizationManager.Get(key, step.textArgs()) : LocalizationManager.Get(key);
@@ -980,7 +921,6 @@ public class TutorialManager : MonoBehaviour
     {
         if (hintText == null) return;
 
-        // Під рядком «Цех 1 / 4» + «Пропустити», з відступом, щоб нічого не налазило
         Vector2 anchorMin = new Vector2(0.04f, 0.565f);
         Vector2 anchorMax = new Vector2(0.96f, 0.705f);
 
@@ -992,7 +932,7 @@ public class TutorialManager : MonoBehaviour
         Stretch(backgroundRect, anchorMin, anchorMax);
 
         var background = backgroundObject.GetComponent<Image>();
-        background.color = new Color(0.08f, 0.06f, 0.04f, 0.92f); // як панелі гри
+        background.color = new Color(0.08f, 0.06f, 0.04f, 0.92f); 
         background.raycastTarget = false;
         var frame = backgroundObject.AddComponent<Outline>();
         frame.effectColor = new Color(1f, 0.82f, 0.3f, 0.9f);
@@ -1190,18 +1130,12 @@ public class TutorialManager : MonoBehaviour
             skipButton.gameObject.AddComponent<GraphicRaycaster>();
     }
 
-    // ---------- «Пропустити» — дзеркальна пара до плашки «Цех 1 / 4» ----------
-
     private RectTransform titlePill;
-    private bool titlePillUnavailable; // плашка в іншому Canvas — тоді кнопка лишається на запасному місці
+    private bool titlePillUnavailable; 
     private bool skipStyled;
     private readonly Vector3[] pillCorners = new Vector3[4];
     private readonly Vector3[] overlayCorners = new Vector3[4];
 
-    /// <summary>
-    /// Кнопка «Пропустити» стоїть праворуч на тій самій висоті, що й плашка «Цех 1 / 4» ліворуч,
-    /// з тим самим відступом від краю, такого ж розміру й вигляду (фон, шрифт, колір).
-    /// </summary>
     private void SyncSkipWithTitle()
     {
         if (titlePillUnavailable || skipButton == null || overlayRect == null || !skipButton.gameObject.activeInHierarchy) return;
@@ -1210,7 +1144,6 @@ public class TutorialManager : MonoBehaviour
         {
             GameObject found = GameObject.Find(WorkshopTitleStyle.PillName);
             if (found == null || !(found.transform is RectTransform rect) || found.GetComponent<Image>() == null) return;
-            // Порівнюємо світові координати — це коректно лише в одному Canvas
             Canvas pillCanvas = rect.GetComponentInParent<Canvas>();
             Canvas skipCanvas = skipButton.transform.parent != null ? skipButton.transform.parent.GetComponentInParent<Canvas>() : null;
             if (pillCanvas == null || skipCanvas == null || pillCanvas.rootCanvas != skipCanvas.rootCanvas)
@@ -1225,7 +1158,6 @@ public class TutorialManager : MonoBehaviour
         var skipRect = (RectTransform)skipButton.transform;
         if (!skipStyled)
         {
-            // Фон — та сама картинка (з заокругленими кутами) і колір
             Image pillImage = titlePill.GetComponent<Image>();
             Image skipImage = skipButton.GetComponent<Image>();
             if (pillImage != null && skipImage != null)
@@ -1241,7 +1173,6 @@ public class TutorialManager : MonoBehaviour
             skipStyled = true;
         }
 
-        // Розмір плашки (з поправкою, якщо вони в різних Canvas) і дзеркальна позиція
         Transform parent = skipRect.parent;
         float scale = parent != null && parent.lossyScale.x > 0f ? titlePill.lossyScale.x / parent.lossyScale.x : 1f;
         Vector2 size = titlePill.rect.size * scale;
@@ -1263,7 +1194,6 @@ public class TutorialManager : MonoBehaviour
 
         var rect = (RectTransform)buttonObject.transform;
         rect.SetParent(overlay.transform, false);
-        // Праворуч у рядку «Цех 1 / 4» (колесо під час навчання сховане), над підказкою
         rect.anchorMin = rect.anchorMax = new Vector2(0.96f, 0.72f);
         rect.pivot = new Vector2(1f, 0f);
         rect.anchoredPosition = Vector2.zero;
@@ -1281,7 +1211,6 @@ public class TutorialManager : MonoBehaviour
         labelRect.anchorMax = Vector2.one;
         labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
 
-        // Той самий стиль, що й у плашки «Цех 1 / 4»: шрифт, золотий колір, розрядка
         var label = labelObject.GetComponent<TextMeshProUGUI>();
         TMP_FontAsset titleFont = WorkshopTitleStyle.Font;
         if (titleFont != null) label.font = titleFont;
@@ -1289,7 +1218,7 @@ public class TutorialManager : MonoBehaviour
         label.text = LocalizationManager.Get("ui_skip");
         labelObject.AddComponent<LocalizedText>().SetKey("ui_skip");
         label.fontSize = 40f;
-        label.enableAutoSizing = true; // довгі переклади («Überspringen») — в один рядок
+        label.enableAutoSizing = true; 
         label.fontSizeMin = 18f;
         label.fontSizeMax = 40f;
         label.characterSpacing = 2f;
@@ -1375,7 +1304,6 @@ public class TutorialManager : MonoBehaviour
     }
 }
 
-/// <summary>Стрілка туторіалу: UI-трикутник вершиною вниз, малюється кодом (без спрайту).</summary>
 [RequireComponent(typeof(CanvasRenderer))]
 public class TutorialPointerGraphic : MaskableGraphic
 {

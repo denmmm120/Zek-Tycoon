@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Вікно колеса фортуни: колесо з анімацією, кнопки «Безкоштовно» / «За кристали» і таблиця шансів.</summary>
 public class FortuneWheelWindow : MetaWindow
 {
     private const float WheelSize = 620f;
@@ -19,11 +18,10 @@ public class FortuneWheelWindow : MetaWindow
     public override string TitleKey => "wheel_title";
     public override bool RequiresPrison => false;
     public override bool CloseOnOutsideTap => !spinning;
-    public override bool Closable => !spinning; // поки колесо крутиться, вікно не закривається
+    public override bool Closable => !spinning;
 
     public override void Build(RectTransform content)
     {
-        // Виграш, що лишився з минулого разу (гру закрили, поки колесо крутилося)
         string pending = FortuneWheel.ClaimPending();
         if (!string.IsNullOrEmpty(pending)) MetaUI.Toast(LocalizationManager.Get("wheel_won", pending));
 
@@ -50,7 +48,6 @@ public class FortuneWheelWindow : MetaWindow
 
     private void BuildWheel(RectTransform content)
     {
-        // Рамка фіксованої висоти, в центрі — колесо і стрілка над ним
         RectTransform holder = UIFactory.Node("WheelHolder", content);
         UIFactory.Size(holder, -1, WheelSize + 60f);
 
@@ -63,7 +60,6 @@ public class FortuneWheelWindow : MetaWindow
         wheel.sizeDelta = new Vector2(WheelSize, WheelSize);
         wheel.localEulerAngles = new Vector3(0f, 0f, currentAngle);
 
-        // Підписи секторів обертаються разом із колесом
         WheelPrizeDef[] prizes = FortuneWheel.Prizes;
         float step = 360f / Mathf.Max(1, prizes.Length);
         for (int i = 0; i < prizes.Length; i++)
@@ -79,7 +75,6 @@ public class FortuneWheelWindow : MetaWindow
             BuildPrizeLabel(slot, prizes[i]);
         }
 
-        // Стрілка-вказівник угорі (квадрат, повернутий на 45°, наполовину схований під рамкою)
         Image pointer = UIFactory.Box(holder, UIFactory.Red, "Pointer");
         RectTransform pointerRect = pointer.rectTransform;
         pointerRect.anchorMin = pointerRect.anchorMax = new Vector2(0.5f, 0.5f);
@@ -110,7 +105,6 @@ public class FortuneWheelWindow : MetaWindow
     {
         switch (prize.type)
         {
-            // Сума в доларах (з урахуванням поточного доходу), а не «години доходу»
             case WheelPrizeType.Coins: return "$" + NumberFormatter.Format(FortuneWheel.CoinsFor(prize));
             case WheelPrizeType.Gems: return "+" + Mathf.RoundToInt(prize.amount);
             case WheelPrizeType.Boost: return LocalizationManager.Get("wheel_short_boost_" + prize.boostId);
@@ -119,7 +113,6 @@ public class FortuneWheelWindow : MetaWindow
         }
     }
 
-    // Таблиця шансів — обов'язкова для випадкових нагород за кристали
     private static void BuildOdds(RectTransform content)
     {
         TextMeshProUGUI header = UIFactory.Label(content, L("wheel_odds"), 34f, UIFactory.TextMuted, TextAlignmentOptions.MidlineLeft, FontStyles.Bold);
@@ -181,28 +174,27 @@ public class FortuneWheelWindow : MetaWindow
         int count = Mathf.Max(1, FortuneWheel.Prizes.Length);
         float step = 360f / count;
 
-        // Сектор index має стати під стрілку: колесо повертається за годинниковою стрілкою (кут зменшується)
         float jitter = Random.Range(-0.35f, 0.35f) * step;
         float target = -((index + 0.5f) * step + jitter);
         float start = currentAngle;
-        float minEnd = start - 360f * 5f; // щонайменше 5 повних обертів
+        float minEnd = start - 360f * 5f;
         float end = target - 360f * Mathf.Ceil((target - minEnd) / 360f);
 
         float time = 0f;
         float lastTick = start;
         while (time < SpinSeconds)
         {
-            if (wheel == null) yield break; // вікно закрили (наприклад, зміна сцени) — виграш видасться при наступному відкритті
+            if (wheel == null) yield break;
             time += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(time / SpinSeconds);
-            float eased = 1f - Mathf.Pow(1f - t, 3f); // швидко на початку, плавна зупинка
+            float eased = 1f - Mathf.Pow(1f - t, 3f);
             currentAngle = Mathf.LerpUnclamped(start, end, eased);
             wheel.localEulerAngles = new Vector3(0f, 0f, currentAngle);
 
             if (Mathf.Abs(currentAngle - lastTick) >= step)
             {
                 lastTick = currentAngle;
-                Feedback.Vibrate(5); // «тріскіт» на кожному секторі
+                Feedback.Vibrate(5);
             }
             yield return null;
         }
@@ -231,7 +223,6 @@ public class FortuneWheelWindow : MetaWindow
 
     public override void OnClosed()
     {
-        // Якщо вікно закрилося під час обертання (зміна сцени), виграш не пропадає — видаємо одразу
         string pending = FortuneWheel.ClaimPending();
         if (!string.IsNullOrEmpty(pending)) MetaUI.Toast(L("wheel_won", pending));
         spinning = false;

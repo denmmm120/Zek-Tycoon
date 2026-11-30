@@ -4,16 +4,6 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Збереження прогресу в JSON-файл (Application.persistentDataPath/savegame.json). Синглтон, живе в сцені Boot.
-/// - Дані тримаються в пам'яті (Data, тип SaveData) і пишуться на диск: SaveGame() — одразу після важливих дій,
-///   MarkDirty() — під час автозбереження раз на кілька секунд, а також при згортанні та закритті гри.
-/// - Запис через тимчасовий файл, щоб збереження не зіпсувалось, якщо гра закриється посеред запису.
-/// - PrestigeReset — скидання для престижу (в'язниці й гроші), ResetGame — повне скидання прогресу,
-///   ApplyCloudSave — підміна даних новішою хмарною копією.
-/// - MigrateIfNeeded доповнює збереження зі старих версій гри, щоб гравці нічого не втратили.
-/// Для тестів: Tools → Zek Tycoon → Delete Save.
-/// </summary>
 public class SaveSystem : MonoBehaviour
 {
     public static SaveSystem Instance { get; private set; }

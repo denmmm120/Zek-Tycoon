@@ -1,7 +1,6 @@
 using System;
 using System.Globalization;
 
-/// <summary>Щоденна нагорода за вхід. Серія з 7 днів; якщо пропустити день — починається спочатку.</summary>
 public static class DailyReward
 {
     private const string DateFormat = "yyyy-MM-dd";
@@ -17,7 +16,6 @@ public static class DailyReward
 
     public static bool CanClaim => Data != null && Data.lastDailyClaimDate != Today;
 
-    /// <summary>Який день серії (0..6) гравець отримає сьогодні, або вже отримав.</summary>
     public static int CurrentDayIndex
     {
         get

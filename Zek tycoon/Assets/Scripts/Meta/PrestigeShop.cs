@@ -1,10 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-/// <summary>
-/// Магазин престижу: постійні покращення за знаки престижу (їх дає кожен престиж).
-/// Покращення не скидаються престижем. Список і ціни — у GameBalance → Prestige → Prestige Upgrades.
-/// </summary>
 public static class PrestigeShop
 {
     public static event Action Changed;
@@ -14,8 +10,6 @@ public static class PrestigeShop
     public static PrestigeUpgradeDef[] Upgrades => GameBalance.Default.prestigeUpgrades ?? Array.Empty<PrestigeUpgradeDef>();
 
     public static int Tokens => Data != null ? Data.prestigeTokens : 0;
-
-    // ---------- Рівні та ціни ----------
 
     public static int Level(PrestigeUpgradeDef def)
     {
@@ -36,7 +30,6 @@ public static class PrestigeShop
 
     public static bool CanBuy(PrestigeUpgradeDef def) => def != null && !IsMaxed(def) && Tokens >= Cost(def);
 
-    /// <summary>Скільки покращень можна купити просто зараз (для значка).</summary>
     public static int AffordableCount()
     {
         int count = 0;
@@ -65,9 +58,6 @@ public static class PrestigeShop
         return true;
     }
 
-    // ---------- Ефекти ----------
-
-    /// <summary>Сума бонусів усіх покращень цього типу.</summary>
     public static float Value(PrestigeUpgradeType type)
     {
         float total = 0f;
@@ -85,7 +75,6 @@ public static class PrestigeShop
     public static int NewcomerLevelBonus => Math.Max(0, (int)Math.Round(Value(PrestigeUpgradeType.NewcomerLevel)));
     public static int CatchTapsReduction => Math.Max(0, (int)Math.Round(Value(PrestigeUpgradeType.CatchTaps)));
 
-    /// <summary>Значення бонусу для тексту: «+10%», «+1 год», «$5K».</summary>
     public static string FormatValue(PrestigeUpgradeDef def, int level)
     {
         float value = def.valuePerLevel * level;

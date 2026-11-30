@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>Вікно щоденних і тижневих завдань.</summary>
 public class QuestsWindow : MetaWindow
 {
     private class Row
@@ -81,7 +80,6 @@ public class QuestsWindow : MetaWindow
             rows.Add(new Row { period = period, quest = quest, fill = fill, progress = progress, claim = claim });
         }
 
-        // Бонус за всі завдання періоду
         int bonus = Quests.BonusGems(period);
         if (bonus > 0)
         {
@@ -140,7 +138,6 @@ public class QuestsWindow : MetaWindow
         foreach (var pair in bonusButtons)
             if (pair.Value != null && !Quests.BonusClaimed(pair.Key)) pair.Value.interactable = Quests.CanClaimBonus(pair.Key);
 
-        // Настав новий день — завдання змінились
         foreach (Row row in rows)
             if (!Quests.Active(row.period).Contains(row.quest)) { MetaUI.Rebuild(); return; }
     }

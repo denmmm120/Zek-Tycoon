@@ -1,18 +1,12 @@
 using UnityEngine;
 
-/// <summary>
-/// Покращення зека. Сама панель — вікно ZekUpgradeWindow у спільному стилі вікон;
-/// стара панель у сцені лишається прихованою.
-/// </summary>
 public class ZekUpgradeUI : MonoBehaviour
 {
     public static ZekUpgradeUI Instance { get; private set; }
 
-    /// <summary>База рівнів зеків (з GameBalance; запасний варіант — з інспектора).</summary>
     public static ZekLevelsData Database =>
         GameBalance.Default.zekLevels != null ? GameBalance.Default.zekLevels : Instance != null ? Instance.database : null;
 
-    /// <summary>Чи відкрите зараз вікно покращення зека.</summary>
     public static bool IsOpen => MetaUI.Current is ZekUpgradeWindow;
 
     [Header("Стара панель сцени (ховається)")]
@@ -43,7 +37,6 @@ public class ZekUpgradeUI : MonoBehaviour
         if (IsOpen) MetaUI.Close();
     }
 
-    /// <summary>Залишено для старих кнопок у сценах: покращує зека з відкритого вікна.</summary>
     public void BuyUpgrade()
     {
         if (MetaUI.Current is ZekUpgradeWindow window) TryUpgrade(window.Zek);

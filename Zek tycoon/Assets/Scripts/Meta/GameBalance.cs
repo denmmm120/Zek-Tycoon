@@ -21,7 +21,6 @@ public enum StatId
     PlaySeconds,
     MaxIncomePerSecond,
     Experience,
-    // Нові статистики дописуються лише в кінець: досягнення й завдання зберігають номер статистики
     ZeksCaught,
     ResourcesDelivered,
     EventsCompleted,
@@ -32,28 +31,18 @@ public enum BoostType { Income, ZekSpeed, NoEscapes }
 
 public enum QuestPeriod { Daily, Weekly }
 
-/// <summary>Що дає покращення з магазину престижу (за кожен рівень — Value Per Level).</summary>
 public enum PrestigeUpgradeType
 {
-    /// <summary>Дохід: +частка (0.1 = +10%).</summary>
     Income,
-    /// <summary>Офлайн-дохід: +години до ліміту.</summary>
     OfflineHours,
-    /// <summary>Офлайн-дохід: +частка до множника (0.1 = +10 відсоткових пунктів).</summary>
     OfflineRate,
-    /// <summary>Стартові гроші після престижу.</summary>
     StartMoney,
-    /// <summary>Шанс утечі: −частка (0.08 = −8%).</summary>
     EscapeReduction,
-    /// <summary>Швидкість роботи зеків: +частка.</summary>
     ZekSpeed,
-    /// <summary>Нові зеки приходять на стільки рівнів вище.</summary>
     NewcomerLevel,
-    /// <summary>«Лови!»: на стільки натискань менше.</summary>
     CatchTaps
 }
 
-/// <summary>Постійне покращення з магазину престижу. Ключі тексту: pshop_{id}, pshop_{id}_desc.</summary>
 [Serializable]
 public class PrestigeUpgradeDef
 {
@@ -67,7 +56,6 @@ public class PrestigeUpgradeDef
     public float valuePerLevel = 0.1f;
 }
 
-/// <summary>Щоденне або тижневе завдання: зробити щось певну кількість разів за період.</summary>
 [Serializable]
 public class QuestDef
 {
@@ -87,19 +75,13 @@ public class QuestDef
 
 public enum RandomEventType
 {
-    /// <summary>Перевірка: якщо за час події ніхто не втече — нагорода.</summary>
     Inspection,
-    /// <summary>Контрабанда: на екрані з'являється пакунок, який треба встигнути забрати.</summary>
     Contraband,
-    /// <summary>Бунт: зеки тікають частіше, поки гравець його не придушить.</summary>
     Riot,
-    /// <summary>Термінове замовлення: дохід помножено на якийсь час.</summary>
     RushOrder,
-    /// <summary>Підкоп: один із зеків тікає просто зараз — його можна спіймати.</summary>
     Tunnel
 }
 
-/// <summary>Випадкова подія у в'язниці. Ключі тексту: event_{id}_title, event_{id}_desc.</summary>
 [Serializable]
 public class RandomEventDef
 {
@@ -122,19 +104,13 @@ public class RandomEventDef
 
 public enum WheelPrizeType
 {
-    /// <summary>Гроші: Amount — скільки годин поточного доходу.</summary>
     Coins,
-    /// <summary>Кристали: Amount — кількість.</summary>
     Gems,
-    /// <summary>Безкоштовний буст: Boost Id з розділу Boosts.</summary>
     Boost,
-    /// <summary>Випадковий скін, якого ще немає (якщо всі є — Fallback Gems кристалів).</summary>
     Skin,
-    /// <summary>Досвід: Amount — частка досвіду, потрібного до наступного рівня (0.3 = 30%).</summary>
     Xp
 }
 
-/// <summary>Сектор колеса фортуни. Ключ підпису: wheel_prize_{id}.</summary>
 [Serializable]
 public class WheelPrizeDef
 {
@@ -189,14 +165,6 @@ public class BoostDef
     public bool allowAd = true;
 }
 
-/// <summary>
-/// Уся економіка гри в одному місці: ціни, множники, нагороди, досягнення, бусти, картки охоронців.
-/// Файл лежить у Assets/Resources/GameBalance.asset — гра завантажує його сама.
-/// </summary>
-/// <summary>
-/// Промо-режим для зйомки реклами: усе прискорено (див. розділ Promo Video Mode у GameBalance.asset).
-/// Коли promoMode вимкнено, усі множники дорівнюють 1 і гра працює як завжди.
-/// </summary>
 public static class PromoMode
 {
     public static bool Enabled => GameBalance.Default.promoMode;
@@ -383,7 +351,6 @@ public class GameBalance : ScriptableObject
             if (cached == null)
             {
                 GameBalance asset = Resources.Load<GameBalance>(RESOURCE);
-                // Під час гри працюємо з копією: віддалені зміни балансу не мають потрапити у файл проєкту
                 if (asset != null && Application.isPlaying)
                 {
                     cached = Instantiate(asset);

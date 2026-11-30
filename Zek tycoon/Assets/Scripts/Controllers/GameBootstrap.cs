@@ -1,13 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Точка входу гри. Спрацьовує автоматично після завантаження першої сцени (RuntimeInitializeOnLoadMethod).
-/// - Якщо глобальних менеджерів (SaveSystem, EconomyManager...) ще немає — спершу вантажить сцену Boot,
-///   а потім повертає ту сцену, з якої запустили гру. Тому в редакторі Play можна натискати з будь-якої сцени.
-/// - Зі сцени Boot відкриває в'язницю, в якій гравець був востаннє (SaveData.lastPrisonScene).
-/// У сцену додавати не треба.
-/// </summary>
 public static class GameBootstrap
 {
     private static string pendingScene;

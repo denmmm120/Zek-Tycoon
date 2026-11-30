@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 
-/// <summary>Збережена лінія цеху: номер конвеєра, рівень і риса характеру зека.</summary>
 [Serializable]
 public class ConveyorSaveData
 {
@@ -10,7 +9,6 @@ public class ConveyorSaveData
     public string traitId;
 }
 
-/// <summary>Збережений цех: чи куплено, скільки докуплено ліній, зеки на лініях і найнятий охоронець.</summary>
 [Serializable]
 public class WorkshopSaveData
 {
@@ -24,10 +22,6 @@ public class WorkshopSaveData
     public string guardId;
 }
 
-/// <summary>
-/// Збережена в'язниця (одна сцена): її цехи, автоматичний дохід за секунду і час останнього візиту —
-/// з них рахується, скільки в'язниця заробила, поки гравець був деінде.
-/// </summary>
 [Serializable]
 public class PrisonSaveData
 {
@@ -38,7 +32,6 @@ public class PrisonSaveData
     public List<WorkshopSaveData> workshops = new List<WorkshopSaveData>();
 }
 
-/// <summary>Пара «назва → число»: статистика гравця (StatId) і рівні покращень магазину престижу.</summary>
 [Serializable]
 public class StatEntry
 {
@@ -46,7 +39,6 @@ public class StatEntry
     public double value;
 }
 
-/// <summary>Активний буст: його id і момент закінчення (UTC ticks).</summary>
 [Serializable]
 public class BoostSave
 {
@@ -54,7 +46,6 @@ public class BoostSave
     public long endTicks;
 }
 
-/// <summary>Видане щоденне / тижневе завдання: мета і значення статистики на момент видачі (прогрес = зараз − baseline).</summary>
 [Serializable]
 public class QuestSave
 {
@@ -64,14 +55,6 @@ public class QuestSave
     public bool claimed;
 }
 
-/// <summary>
-/// Увесь прогрес гравця — саме цей об'єкт SaveSystem пише в savegame.json (JsonUtility) і в хмару.
-/// Містить: гроші, кристали, в'язниці (PrisonSaveData), статистику й досягнення, бусти, картки охоронців,
-/// престиж і магазин престижу, покупки й спецпропозиції, щоденну нагороду, завдання, скіни, колесо фортуни,
-/// промокоди й оброблені покупки. Логіки тут немає — лише дані.
-/// Нові поля додавайте зі значенням за замовчуванням і за потреби доповнюйте SaveSystem.MigrateIfNeeded.
-/// Список workshops — старий формат (v1), читається лише для міграції.
-/// </summary>
 [Serializable]
 public class SaveData
 {

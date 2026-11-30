@@ -1,11 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Риса характеру зека (Шустрий, Силач, Втікач...). Кожен новий зек отримує випадкову рису за вагою.
-/// Риси перелічені в GameBalance → Zek Traits. Ключі тексту: trait_{назва файлу}, trait_{назва файлу}_desc.
-/// Усі множники: 1 — без змін.
-/// </summary>
 [CreateAssetMenu(fileName = "NewZekTrait", menuName = "Tycoon/Zek Trait")]
 public class ZekTraitSO : ScriptableObject
 {
@@ -49,15 +44,11 @@ public class ZekTraitSO : ScriptableObject
         }
     }
 
-    /// <summary>Чи робить риса хоч щось (звичайний зек — без бонусів).</summary>
     public bool HasEffect =>
         !Mathf.Approximately(moveSpeedMultiplier, 1f) || !Mathf.Approximately(capacityMultiplier, 1f) ||
         !Mathf.Approximately(workSpeedMultiplier, 1f) || !Mathf.Approximately(escapeChanceMultiplier, 1f) ||
         !Mathf.Approximately(incomeMultiplier, 1f) || !Mathf.Approximately(xpMultiplier, 1f);
 
-    // ---------- Випадковий вибір ----------
-
-    /// <summary>Випадкова риса з GameBalance за вагою (except — щоб при зміні риси не випала та сама).</summary>
     public static ZekTraitSO PickRandom(ZekTraitSO except = null)
     {
         ZekTraitSO[] traits = GameBalance.Default.zekTraits;
@@ -82,7 +73,6 @@ public class ZekTraitSO : ScriptableObject
         return pool[pool.Count - 1];
     }
 
-    /// <summary>Короткий опис бонусів для вікна зека: «Швидкість +25%, Втечі −50%».</summary>
     public string EffectSummary()
     {
         var parts = new List<string>();

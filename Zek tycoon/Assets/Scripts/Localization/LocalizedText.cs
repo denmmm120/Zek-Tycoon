@@ -1,10 +1,6 @@
 using TMPro;
 using UnityEngine;
 
-/// <summary>
-/// Вішається на об'єкт із TextMeshPro: показує текст за ключем із бази перекладів
-/// і сам оновлюється, коли гравець змінює мову.
-/// </summary>
 [DisallowMultipleComponent]
 [RequireComponent(typeof(TMP_Text))]
 public class LocalizedText : MonoBehaviour

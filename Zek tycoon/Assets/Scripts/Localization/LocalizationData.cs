@@ -12,10 +12,6 @@ public enum GameLanguage
     Chinese = 6
 }
 
-/// <summary>
-/// База перекладів. Один рядок = один ключ і текст для кожної мови.
-/// Файл бази лежить у Assets/Resources/Localization.asset — LocalizationManager завантажує його сам.
-/// </summary>
 [CreateAssetMenu(fileName = "Localization", menuName = "Tycoon/Localization Database")]
 public class LocalizationData : ScriptableObject
 {

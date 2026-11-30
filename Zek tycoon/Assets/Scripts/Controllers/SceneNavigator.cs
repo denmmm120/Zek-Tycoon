@@ -1,11 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Переходи між сценами для кнопок UI (призначаються в інспекторі через OnClick):
-/// в'язниця → Карта, Карта → назад у попередню в'язницю, будь-яка сцена за назвою, сцена ComingSoon.
-/// Перед кожним переходом зберігає гру. Запам'ятовує останню в'язницю (LastPrisonSceneName).
-/// </summary>
 public class SceneNavigator : MonoBehaviour
 {
     public static string LastPrisonSceneName { get; private set; } = SaveSystem.FirstPrisonScene;
@@ -19,6 +14,8 @@ public class SceneNavigator : MonoBehaviour
 
     public void OpenMapScene()
     {
+        if (SceneManager.GetActiveScene().name == "Map") return;
+
         SaveBeforeLeaving();
         LastPrisonSceneName = SceneManager.GetActiveScene().name;
         SceneManager.LoadScene("Map");

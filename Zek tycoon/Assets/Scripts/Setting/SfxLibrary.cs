@@ -2,10 +2,6 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// <summary>
-/// Звуки гри. Файл лежить у Assets/Resources/Sfx.asset — гра завантажує його сама.
-/// Щоб замінити звук, перетягніть сюди інший AudioClip.
-/// </summary>
 [CreateAssetMenu(fileName = "Sfx", menuName = "Tycoon/Sfx Library")]
 public class SfxLibrary : ScriptableObject
 {
@@ -49,14 +45,9 @@ public class SfxLibrary : ScriptableObject
     }
 }
 
-/// <summary>
-/// Програє короткі звуки. Гучність береться з повзунка SFX у налаштуваннях.
-/// Звуки цехів (монетка, постріл, свисток) чутно лише тоді, коли їхнє джерело на екрані —
-/// інакше всі цехи в'язниці звучали б одночасно.
-/// </summary>
 public static class Sfx
 {
-    private const float MIN_COIN_INTERVAL = 0.08f; // кілька зеків здають дрова одночасно — не накладаємо звук сам на себе
+    private const float MIN_COIN_INTERVAL = 0.08f;
     private const float SCREEN_MARGIN = 0.05f;
 
     private static AudioSource source;
@@ -78,7 +69,7 @@ public static class Sfx
 
         source = go.AddComponent<AudioSource>();
         source.playOnAwake = false;
-        source.spatialBlend = 0f; // 2D: гучність не залежить від відстані до камери
+        source.spatialBlend = 0f;
 
         go.AddComponent<SfxClickListener>();
         return source;
@@ -133,10 +124,6 @@ public static class Sfx
     }
 }
 
-/// <summary>
-/// Фонова музика. Грає з одного об'єкта, який живе між сценами, тому не переривається при переході
-/// у в'язницю чи на карту. Гучність береться з повзунка Music у налаштуваннях.
-/// </summary>
 public static class Music
 {
     private static AudioSource source;
@@ -184,8 +171,6 @@ public static class Music
         SilenceSceneMusic();
     }
 
-    // У сценах може стояти власний AudioSource з тією самою музикою (AudioManager) —
-    // вимикаємо його, щоб музика не грала двічі й слухалась повзунка гучності.
     private static void SilenceSceneMusic()
     {
         foreach (AudioSource other in Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Include))
@@ -197,10 +182,6 @@ public static class Music
     }
 }
 
-/// <summary>
-/// Звук натискання для всіх кнопок гри одразу: ловить дотик і перевіряє, чи під пальцем є активна кнопка.
-/// Так звук мають і кнопки зі сцен, і створені під час гри — нічого не треба підключати вручну.
-/// </summary>
 public class SfxClickListener : MonoBehaviour
 {
     private void Update()

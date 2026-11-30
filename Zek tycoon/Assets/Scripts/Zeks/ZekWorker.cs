@@ -17,9 +17,9 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     }
 
     private const float UNLOAD_DURATION = 0.5f;
-    private const float TAP_MAX_MOVE = 0.02f;           // частка висоти екрана: більший рух пальця — це вже перетягування карти
-    private const float ESCAPE_OFFSCREEN = 1f;          // наскільки далеко за край екрана він вибігає
-    private const float SCREEN_MARGIN = 0.02f;      // відступ дерева і складу від краю екрана
+    private const float TAP_MAX_MOVE = 0.02f;
+    private const float ESCAPE_OFFSCREEN = 1f;
+    private const float SCREEN_MARGIN = 0.02f;
 
     [Header("Точки взаємодії")]
     public Transform treePoint;
@@ -41,15 +41,13 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     private Workshop workshop;
     private ConveyorStorage storage;
 
-    // Зек ходить лише вздовж дороги (по горизонталі): від краю складу до краю дерева
     private Vector3 treeWalkPoint;
     private Vector3 storageWalkPoint;
     private bool walkPointsReady;
 
     private TextMeshPro levelLabel;
 
-    // Покадрова анімація
-    private const float RECEIVE_DURATION = 0.6f; // скільки зек показує здобуті дрова після рубки
+    private const float RECEIVE_DURATION = 0.6f;
     private ZekAnimationSet animations;
     private Animator animator;
     private bool isReceiving;
@@ -58,7 +56,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     private Vector2 pressPosition;
     private bool pressValid;
 
-    // Множник швидкості роботи від охоронця цеху: прискорює і ходьбу, і рубку, і розвантаження
     private float WorkSpeedMultiplier =>
         Mathf.Max(0.01f, (workshop != null ? workshop.GetSpeedMultiplier() : 1f) * Boosts.GetMultiplier(BoostType.ZekSpeed) *
                          PrestigeShop.ZekSpeedMultiplier * PromoMode.ZekSpeedMultiplier);
@@ -66,10 +63,8 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     private float EffectiveChopDuration => chopDuration / (WorkSpeedMultiplier * (trait != null ? Mathf.Max(0.1f, trait.workSpeedMultiplier) : 1f));
     private float EffectiveUnloadDuration => UNLOAD_DURATION / WorkSpeedMultiplier;
 
-    /// <summary>Скільки ресурсу зек несе за ходку з урахуванням риси.</summary>
     public int EffectiveCapacity => Mathf.Max(1, Mathf.RoundToInt(woodCapacity * (trait != null ? trait.capacityMultiplier : 1f)));
 
-    /// <summary>Шанс утечі на одну перевірку: цех (охоронець) × риса × випадкова подія (бунт).</summary>
     private float EffectiveEscapeChance =>
         workshop == null ? 0f : Mathf.Clamp01(Mathf.Max(PromoMode.Enabled ? GameBalance.Default.promoMinEscapeChance : 0f,
                                                         workshop.GetCurrentEscapeChance() *
@@ -80,7 +75,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         Mathf.Max(1f, (PromoMode.Enabled ? GameBalance.Default.promoEscapeCheckInterval : GameBalance.Default.escapeCheckInterval) *
                       RandomEvents.EscapeIntervalMultiplier);
 
-    /// <summary>Нова риса (зміна за кристали, новий зек після втечі, відновлення зі збереження).</summary>
     public void SetTrait(ZekTraitSO newTrait)
     {
         if (newTrait != null) trait = newTrait;
@@ -96,12 +90,8 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
         lastEscapeCheckTime = Time.time;
 
-        // Характеристики беремо з таблиці рівнів (GameBalance → Zek Levels), а не зі значень у префабі.
-        // Рівень зі збереження WorkshopManager виставить пізніше тим самим SetLevel.
-        // «Досвідчені новачки» з магазину престижу: нові зеки приходять на кілька рівнів вище
         SetLevel(Mathf.Max(level, 1 + PrestigeShop.NewcomerLevelBonus), ZekUpgradeUI.Database);
 
-        // Новий зек приходить зі своєю рисою. Риса зі збереження (WorkshopManager) замінить її пізніше.
         if (trait == null) trait = ZekTraitSO.PickRandom();
     }
 
@@ -115,17 +105,15 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     {
         LocalizationManager.OnLanguageChanged -= RefreshLevelLabel;
         ZekSkins.Changed -= ApplySkin;
-        escapers.Remove(this); // вимкнений зек не має блокувати втечі інших
+        escapers.Remove(this);
     }
 
-    // Скін з магазину: відтінок і, якщо задано, власні кадри анімації
     private void ApplySkin()
     {
         if (spriteRenderer != null) spriteRenderer.color = ZekSkins.Tint;
         ZekAnimationSet skinAnimations = ZekSkins.Animations;
         if (skinAnimations != null && skinAnimations != animations) animations = skinAnimations;
 
-        // Скін зі своїми кадрами — головніший; інакше анімації ресурсу в'язниці (кайло, вугілля, золото, уран)
         RuntimeAnimatorController controller = animations != null ? animations.zekController : null;
         bool skinHasOwnFrames = animations != null && animations != ZekAnimationSet.Default;
         RuntimeAnimatorController resourceController = PrisonResources.ZekAnimator;
@@ -142,7 +130,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     {
         currentState = WorkerState.Waiting;
 
-        // Спершу ставимо кадр «стоїть», щоб розміри й напис рівня рахувались від нової картинки
         animations = ZekSkins.Animations;
         ApplySkin();
 
@@ -159,8 +146,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         CreateLevelLabel();
     }
 
-    // ---------- Розташування ----------
-
     private static bool TryGetBounds(Transform target, out Bounds bounds)
     {
         Renderer r = target != null ? target.GetComponentInChildren<Renderer>() : null;
@@ -168,13 +153,11 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         return r != null;
     }
 
-    /// <summary>Зсуває дерево і склад так, щоб вони повністю вміщались на екрані за будь-якого співвідношення сторін.</summary>
     private void FitToScreen()
     {
         Camera cam = Camera.main;
         if (cam == null || !cam.orthographic) return;
 
-        // Камера завжди стоїть по центру цеху і рухається лише вгору-вниз
         float centerX = workshop != null ? workshop.transform.position.x : cam.transform.position.x;
         float halfWidth = cam.orthographicSize * cam.aspect;
         float left = centerX - halfWidth + SCREEN_MARGIN;
@@ -184,15 +167,10 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         ShiftInside(storagePoint, left, right);
     }
 
-    /// <summary>
-    /// Ставить зека ногами на ту саму висоту, де стоїть склад (на сіру платформу).
-    /// Кадри зеків мають різні прозорі поля знизу, тож без цього зек міг з'являтися нижче платформи.
-    /// </summary>
     private void StandOnGround()
     {
         if (spriteRenderer == null || storagePoint == null) return;
 
-        // Міряємо по кадру анімації «стоїть», а не по картинці з префаба
         if (animator != null && animator.runtimeAnimatorController != null)
         {
             Animate();
@@ -206,7 +184,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         if (Mathf.Abs(shift) > 0.01f) transform.position += new Vector3(0f, shift, 0f);
     }
 
-    /// <summary>Нижній край намальованої частини спрайта (без прозорих полів) у світових координатах.</summary>
     private static bool TryVisibleBottom(SpriteRenderer renderer, out float bottom)
     {
         bottom = 0f;
@@ -245,24 +222,20 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         float storageX = storagePoint.position.x;
         bool treeOnRight = treeX >= storageX;
 
-        // Зупиняємось біля краю дерева / складу, а не в їхньому центрі
         float treeEdge = TryGetBounds(treePoint, out Bounds tree) ? (treeOnRight ? tree.min.x : tree.max.x) : treeX;
         float storageEdge = TryGetBounds(storagePoint, out Bounds store) ? (treeOnRight ? store.max.x : store.min.x) : storageX;
 
-        // Якщо дерево і склад перекриваються — ходимо між їхніми центрами
         if (treeOnRight ? storageEdge < treeEdge : storageEdge > treeEdge)
         {
             treeX = treeEdge;
             storageX = storageEdge;
         }
 
-        Vector3 road = transform.position; // висота дороги = висота, на якій стоїть зек
+        Vector3 road = transform.position;
         treeWalkPoint = new Vector3(treeX, road.y, road.z);
         storageWalkPoint = new Vector3(storageX, road.y, road.z);
         walkPointsReady = true;
     }
-
-    // ---------- Напис рівня ----------
 
     private void CreateLevelLabel()
     {
@@ -274,11 +247,9 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
 
     private void RefreshLevelLabel()
     {
-        if (isEscaping) return; // поки тікає, над ним напис «Втік!»
+        if (isEscaping) return;
         LevelLabel.SetLevel(levelLabel, level);
     }
-
-    // ---------- Анімація ----------
 
     private void Animate()
     {
@@ -309,7 +280,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         }
     }
 
-    /// <summary>Задає дерево і склад, якщо їх не призначили в інспекторі (викликає Conveyor.AutoSetup).</summary>
     public void SetPoints(Transform tree, Transform storageTransform)
     {
         if (treePoint == null) treePoint = tree;
@@ -323,7 +293,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             currentState = WorkerState.MovingToTree;
     }
 
-    /// <summary>Встановлює рівень і характеристики з бази рівнів.</summary>
     public void SetLevel(int newLevel, ZekLevelsData database)
     {
         if (database == null || database.levels == null || database.levels.Length == 0)
@@ -341,7 +310,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         RefreshLevelLabel();
     }
 
-    /// <summary>Приблизний дохід за секунду при безперервній роботі (для офлайн-доходу).</summary>
     public double EstimateIncomePerSecond()
     {
         if (treePoint == null || storagePoint == null || storage == null) return 0;
@@ -353,8 +321,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         float cycleSeconds = 2f * distance / speed + EffectiveChopDuration + EffectiveUnloadDuration;
         if (cycleSeconds <= 0) return 0;
 
-        // Шанс утечі перевіряється раз на escapeCheckInterval, тож на одну ходку припадає лише його частка
-        // Для офлайн-доходу беремо звичайний шанс, без випадкових подій
         float interval = Mathf.Max(cycleSeconds, GameBalance.Default.escapeCheckInterval);
         float baseEscape = workshop != null
             ? workshop.GetCurrentEscapeChance() * (trait != null ? trait.escapeChanceMultiplier : 1f) * PrestigeShop.EscapeMultiplier
@@ -383,22 +349,15 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
     {
         currentState = WorkerState.Chopping;
 
-        // Зек рубає обличчям до дерева
         if (spriteRenderer != null && walkPointsReady) spriteRenderer.flipX = treeWalkPoint.x < storageWalkPoint.x;
 
-        // Наприкінці рубки коротко показує здобуті дрова (загальний час рубки не змінюється)
-        float chopTime = EffectiveChopDuration; // з охоронцем зек рубає швидше
+        float chopTime = EffectiveChopDuration;
         float receiveTime = Mathf.Min(RECEIVE_DURATION, chopTime * 0.4f);
         yield return new WaitForSeconds(chopTime - receiveTime);
         isReceiving = true;
         yield return new WaitForSeconds(receiveTime);
         isReceiving = false;
 
-        // Шанс втечі: замість нести дрова зек тікає, ходка пропадає. Охоронець зменшує цей шанс.
-        // Шанс перевіряється не після кожної ходки, а не частіше ніж раз на escapeCheckInterval секунд.
-        // Під час туторіалу випадкових втеч немає: гравець ще не знає про них, туторіал сам покаже одну.
-        // Риса зека та бунт (випадкова подія) змінюють і шанс, і частоту перевірок.
-        // Тікає лише один зек за раз, і не тоді, коли гравець читає якесь вікно (він би не встиг зловити)
         bool checkNow = Time.time - lastEscapeCheckTime >= EscapeCheckInterval;
         float escape = checkNow && workshop != null && !TutorialManager.IsActive && !Boosts.NoEscapes &&
                        !AnyEscaping && !IsPlayerBusy
@@ -414,45 +373,34 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         currentState = WorkerState.MovingToStorage;
     }
 
-    /// <summary>
-    /// Змушує зека втекти просто зараз, хоч би що він робив (туторіал показує так втечу).
-    /// catchable — чи можна його спіймати (у туторіалі є окремий крок, де вчать ловити).
-    /// </summary>
     public void ForceEscape(bool catchable = false)
     {
         if (isEscaping || !isActiveAndEnabled) return;
         if (!walkPointsReady) CalculateWalkPoints();
         forcedCatchable = catchable;
 
-        StopAllCoroutines(); // перериваємо рубку / розвантаження
+        StopAllCoroutines();
         isReceiving = false;
         StartCoroutine(EscapeRoutine());
     }
 
-    // ---------- Втеча ----------
-
-    /// <summary>Зек почав тікати (MetaUI показує кнопку «Лови!»).</summary>
     public static event System.Action<ZekWorker> EscapeStarted;
 
-    /// <summary>Зек утік: на його місце прийшов новачок. Другий параметр — рівень утікача (новачок має нижчий, zek.level).</summary>
     public static event System.Action<ZekWorker, int> EscapeCompleted;
 
-    /// <summary>Гравець спіймав утікача.</summary>
     public static event System.Action<ZekWorker> Caught;
 
     private bool catchAllowed;
     private bool caught;
     private bool forcedCatchable;
-    private float lastEscapeCheckTime; // новий зек перші escapeCheckInterval секунд не тікає
+    private float lastEscapeCheckTime;
 
     public Workshop Workshop => workshop;
 
     public bool IsEscaping => isEscaping;
 
-    // Зеки, що тікають просто зараз (у всій грі)
     private static readonly HashSet<ZekWorker> escapers = new HashSet<ZekWorker>();
 
-    /// <summary>Чи тікає зараз хоч один зек. Поки тікає один, нові втечі не починаються.</summary>
     public static bool AnyEscaping
     {
         get
@@ -462,20 +410,16 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         }
     }
 
-    /// <summary>Гравець зараз у вікні (покращення, налаштування тощо) — кнопки «Лови!» не видно, тож утікач чекає.</summary>
     public static bool IsPlayerBusy => MetaUI.IsWindowOpen;
 
-    /// <summary>Повертає на роботу всіх утікачів (увімкнули буст «Без втеч»). Це не рахується як спіймання.</summary>
     public static void ReturnAllEscaping()
     {
         foreach (ZekWorker zek in new List<ZekWorker>(escapers))
             if (zek != null && zek.isEscaping && !zek.caught) zek.caught = true;
     }
 
-    /// <summary>Чи можна зараз спіймати цього зека (він тікає, і це не показова втеча в туторіалі).</summary>
     public bool CanBeCaught => isEscaping && catchAllowed && !caught;
 
-    /// <summary>Гравець спіймав утікача — він повертається на роботу зі своїм рівнем.</summary>
     public void Catch()
     {
         if (!CanBeCaught) return;
@@ -484,10 +428,8 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         Caught?.Invoke(this);
     }
 
-    // Риса втікача — щоб повернути її разом із рівнем (за рекламу чи кристали)
     private ZekTraitSO traitBeforeEscape;
 
-    /// <summary>Повертає рівень (і рису) зека, що втік (за перегляд реклами або кристали).</summary>
     public void RestoreLevel(int restoredLevel)
     {
         if (restoredLevel <= level) return;
@@ -498,8 +440,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
-    // Зек кидає роботу, вибігає за край екрана, а за кілька секунд на склад приводять нового.
-    // Поки він тікає (і ще трохи після), його можна спіймати.
     private IEnumerator EscapeRoutine()
     {
         currentState = WorkerState.Escaping;
@@ -522,7 +462,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             levelLabel.color = Color.red;
         }
 
-        // Тікає в бік дерева, за край екрана
         float direction = treeWalkPoint.x >= storageWalkPoint.x ? 1f : -1f;
         Camera cam = Camera.main;
         float centerX = workshop != null ? workshop.transform.position.x : transform.position.x;
@@ -532,14 +471,12 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         if (spriteRenderer != null) spriteRenderer.flipX = direction < 0f;
         while (Mathf.Abs(transform.position.x - exitPoint.x) > 0.02f && !caught)
         {
-            // Поки гравець у вікні (кнопки «Лови!» не видно), утікач стоїть — зловити можна буде, щойно вікно закриють
             if (IsPlayerBusy && !tutorialCatch)
             {
                 yield return null;
                 continue;
             }
 
-            // У навчанні утікач біжить повільніше — щоб гравець устиг розібратися з кнопкою
             float runSpeed = moveSpeed * GameBalance.Default.escapeRunSpeedMultiplier * (tutorialCatch ? 0.5f : 1f);
             transform.position = Vector3.MoveTowards(transform.position, exitPoint, runSpeed * Time.deltaTime);
             yield return null;
@@ -562,12 +499,10 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             yield break;
         }
 
-        // Замість утікача приводять новачка: він трохи нижчого рівня (GameBalance → Escape Level Loss)
-        // і зі своєю рисою характеру. 0 у налаштуванні — новачок завжди 1-го рівня.
         int lostLevel = level;
         int loss = GameBalance.Default.escapeLevelLoss;
         int newcomerLevel = Mathf.Max(loss <= 0 ? 1 : level - loss, 1 + PrestigeShop.NewcomerLevelBonus);
-        newcomerLevel = Mathf.Min(newcomerLevel, level); // новачок не буває сильнішим за втікача
+        newcomerLevel = Mathf.Min(newcomerLevel, level);
         transform.position = storageWalkPoint;
         if (levelLabel != null) levelLabel.color = labelColor;
         isEscaping = false;
@@ -583,7 +518,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         if (!TutorialManager.IsActive) EscapeCompleted?.Invoke(this, lostLevel);
     }
 
-    // Спійманий зек під конвоєм іде назад до складу і працює далі з тим самим рівнем
     private IEnumerator CaughtRoutine(Color labelColor)
     {
         catchAllowed = false;
@@ -626,7 +560,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
             double earned = storage.ReceiveResources(currentWoodCarried,
                 trait != null ? trait.incomeMultiplier : 1f, trait != null ? trait.xpMultiplier : 1f);
 
-            // Монетка й сума над складом — дрова здано, гроші отримано
             if (currentWoodCarried > 0 && spriteRenderer != null)
             {
                 Vector3 coinPosition = TryGetBounds(storagePoint, out Bounds storageBounds)
@@ -643,7 +576,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
                         spriteRenderer.sortingLayerID, spriteRenderer.sortingOrder + 6);
                 }
 
-                // Скільки досвіду дала ця ходка — над грошима, блакитним
                 if (storage.LastXp > 0)
                 {
                     FloatingText.Spawn(coinPosition + new Vector3(0.45f, 0.65f, 0f),
@@ -657,7 +589,6 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         currentState = WorkerState.Waiting;
     }
 
-    // Досвід буває дробовим (0.6 за дерево): до 10 — з одним знаком після коми, далі — як гроші (1.2K)
     private static string FormatXp(double xp)
     {
         if (xp >= 10) return NumberFormatter.Format(System.Math.Round(xp));
@@ -665,17 +596,12 @@ public class ZekWorker : MonoBehaviour, IPointerDownHandler, IPointerClickHandle
         return rounded.ToString(rounded % 1 == 0 ? "0" : "0.0", System.Globalization.CultureInfo.InvariantCulture);
     }
 
-    // ---------- Натискання ----------
-    // Через EventSystem (Physics2DRaycaster на камері), як і в охоронця. Якщо палець над кнопкою чи панеллю,
-    // подію отримає UI, а не зек, тож окремо перевіряти UI не треба.
-
     public void OnPointerDown(PointerEventData eventData)
     {
         pressPosition = eventData.position;
         pressValid = !SettingsUI.IsOpen && !MetaUI.IsWindowOpen;
     }
 
-    // Панель відкриваємо лише на короткий дотик. Якщо палець потягнув карту — це не натискання на зека.
     public void OnPointerClick(PointerEventData eventData)
     {
         if (!pressValid) return;

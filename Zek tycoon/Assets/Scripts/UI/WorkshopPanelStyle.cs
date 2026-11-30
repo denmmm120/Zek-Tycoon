@@ -2,11 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-/// <summary>
-/// Панель «Купити цех» у стилі вікон: темна заокруглена панель, золотий заголовок «ЗАЧИНЕНО»
-/// шрифтом Russo One і зелена кнопка купівлі. Застосовується і в редакторі (ZekUiStyleEditor),
-/// і під час гри — повторно нічого не змінює.
-/// </summary>
 public static class WorkshopPanelStyle
 {
     private const string TitleName = "LockedTitle";
@@ -21,7 +16,6 @@ public static class WorkshopPanelStyle
 
         TMP_FontAsset font = WorkshopTitleStyle.Font;
 
-        // Фон
         Image background = panel.GetComponent<Image>();
         if (background != null)
         {
@@ -31,7 +25,6 @@ public static class WorkshopPanelStyle
             background.color = new Color(UIFactory.Panel.r, UIFactory.Panel.g, UIFactory.Panel.b, 0.94f);
         }
 
-        // Заголовок
         TextMeshProUGUI title = UIFactory.Label(panel.transform, LocalizationManager.Get(TitleKey), 64f, UIFactory.Gold);
         title.name = TitleName;
         title.gameObject.layer = panel.layer;
@@ -46,7 +39,6 @@ public static class WorkshopPanelStyle
         titleRect.anchoredPosition = new Vector2(0f, 170f);
         title.gameObject.AddComponent<LocalizedText>().SetKey(TitleKey);
 
-        // Кнопка купівлі
         if (button != null)
         {
             var buttonRect = (RectTransform)button.transform;

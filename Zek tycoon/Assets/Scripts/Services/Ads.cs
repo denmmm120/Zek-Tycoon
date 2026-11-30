@@ -4,16 +4,11 @@ using UnityEngine;
 using Unity.Services.LevelPlay;
 #endif
 
-/// <summary>
-/// Реклама за винагороду через LevelPlay (пакет Ads Mediation).
-/// Код SDK вмикається сам, коли пакет встановлено (символ ZEK_LEVELPLAY ставить редакторський скрипт).
-/// Без пакета: у редакторі нагорода видається одразу (для перевірки), у білді реклама недоступна.
-/// </summary>
 public static class Ads
 {
     private const float RetryDelay = 15f;
 
-#pragma warning disable 0649, 0067 // без пакета LevelPlay ці поля не використовуються
+#pragma warning disable 0649, 0067
     private static Action<bool> pending;
     public static event Action ReadyChanged;
 #pragma warning restore 0649, 0067
@@ -32,7 +27,7 @@ public static class Ads
     {
         get
         {
-            if (Monetization.SkipAds) return true; // «Без реклами»: нагорода видається одразу
+            if (Monetization.SkipAds) return true;
 #if ZEK_LEVELPLAY
             return rewarded != null && rewarded.IsAdReady();
 #elif UNITY_EDITOR
@@ -43,7 +38,6 @@ public static class Ads
         }
     }
 
-    /// <summary>Показує рекламу. done(true) — гравець додивився і має отримати нагороду.</summary>
     public static void ShowRewarded(string placement, Action<bool> done)
     {
         if (pending != null)
@@ -52,7 +46,6 @@ public static class Ads
             return;
         }
 
-        // Куплено «Без реклами»: нагорода без перегляду (статистику реклами не рахуємо)
         if (Monetization.SkipAds)
         {
             GameAnalytics.Event("ad_skipped_noads", ("placement", placement ?? string.Empty));
@@ -103,7 +96,7 @@ public static class Ads
         if (string.IsNullOrEmpty(config.AppKey) || string.IsNullOrEmpty(config.RewardedAdUnitId)) return;
 
         if (config.validateIntegration) LevelPlay.ValidateIntegration();
-        LevelPlayPrivacySettings.SetGDPRConsent(PrivacyConsent.IsAccepted); // GDPR: гравець прийняв політику конфіденційності
+        LevelPlayPrivacySettings.SetGDPRConsent(PrivacyConsent.IsAccepted);
 
         LevelPlay.OnInitSuccess += _ => MetaRunner.RunOnMainThread(CreateRewarded);
         LevelPlay.OnInitFailed += _ => MetaRunner.RunOnMainThread(() => MetaRunner.RunDelayed(RetryDelay * 4, () => LevelPlay.Init(config.AppKey)));

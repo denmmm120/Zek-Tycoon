@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>Статистика гравця (скільки купив, заробив, покращив) і досягнення за неї.</summary>
 public static class MetaProgress
 {
     public static event Action Changed;
@@ -63,8 +62,6 @@ public static class MetaProgress
         double current = Get(stat);
         if (value > current) Add(stat, value - current);
     }
-
-    // ---------- Досягнення ----------
 
     public static AchievementDef[] Achievements => GameBalance.Default.achievements ?? Array.Empty<AchievementDef>();
 

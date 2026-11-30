@@ -2,14 +2,6 @@ using System;
 using UnityEngine;
 using TMPro;
 
-/// <summary>
-/// Гаманець гравця: гроші, кристали і кількість зеків. Синглтон (Instance), живе між сценами (сцена Boot).
-/// - Усі покупки йдуть через TrySpendMoney / TrySpendGems, усі нагороди — через AddMoney / AddGems.
-/// - Рахує множники доходу: PassiveIncomeMultiplier (в'язниця × престиж × магазин престижу × «Дохід x2»)
-///   і LiveIncomeMultiplier (те саме × бусти × подія «Термінове замовлення»).
-/// - Значення беруться зі збереження (SaveSystem), стартові — з GameBalance.
-/// - Оновлює тексти грошей / кристалів / зеків на верхній панелі.
-/// </summary>
 public class EconomyManager : MonoBehaviour
 {
     public static EconomyManager Instance { get; private set; }

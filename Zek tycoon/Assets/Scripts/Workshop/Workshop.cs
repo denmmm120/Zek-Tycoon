@@ -19,16 +19,13 @@ public class Workshop : MonoBehaviour
 
     public bool IsUnlocked { get; private set; } = false;
     public double WorkshopCost => workshopCost * PrisonConfigurator.CostMultiplier;
-    /// <summary>Ціна цеху без множника в'язниці (для порівняння цехів між собою).</summary>
     public double BaseCost => workshopCost;
     public int Index => workshopIndex;
 
     public GuardController AssignedGuard { get; private set; }
 
-    /// <summary>Конвеєри цеху. Заповнюється автоматично з дочірніх об'єктів + куплені через ConveyorManager.</summary>
     public List<Conveyor> conveyors = new List<Conveyor>();
 
-    /// <summary>Шанс втечі без охоронця (задається з PrisonDataSO).</summary>
     public float BaseEscapeChance { get; set; } = 0.20f;
 
     public bool HasGuard => AssignedGuard != null;
@@ -46,7 +43,6 @@ public class Workshop : MonoBehaviour
         }
     }
 
-    /// <summary>Задає номер і ціну цеху (WorkshopManager бере їх із даних в'язниці).</summary>
     public void Configure(int index, double cost)
     {
         workshopIndex = index;
@@ -55,17 +51,14 @@ public class Workshop : MonoBehaviour
 
     private void Awake()
     {
-        // Цех, скопійований з іншого цеху, отримує і його список конвеєрів — збираємо свій наново
         conveyors.Clear();
 
-        if (!SpawnFirstConveyor()) EnsureConveyors(); // без префаба працюємо з тим, що стоїть у сцені
+        if (!SpawnFirstConveyor()) EnsureConveyors();
 
         foreach (var c in GetComponentsInChildren<Conveyor>(true))
             RegisterConveyor(c);
     }
 
-    // Перший конвеєр цеху створюється з того ж префаба, що й куплені, — тому всі лінії однакові.
-    // Якщо в сцені / префабі цеху ще стоїть конвеєр, розставлений вручну, він прибирається.
     private bool SpawnFirstConveyor()
     {
         GameObject prefab = conveyorPrefab;
@@ -85,7 +78,6 @@ public class Workshop : MonoBehaviour
             Transform line = storage.transform.parent;
             if (line == null || line == transform) continue;
 
-            // Знищення відбудеться наприкінці кадру, тому одразу від'єднуємо лінію від цеху
             line.gameObject.SetActive(false);
             line.SetParent(null);
             Destroy(line.gameObject);
@@ -99,8 +91,6 @@ public class Workshop : MonoBehaviour
         return true;
     }
 
-    // У кожного складу має бути свій конвеєр. Якщо в сцені на лінію забули повісити скрипт Conveyor —
-    // додаємо його тут, і він сам знаходить зека, дерево, склад та кнопку запуску.
     private void EnsureConveyors()
     {
         foreach (var storage in GetComponentsInChildren<ConveyorStorage>(true))
@@ -109,7 +99,7 @@ public class Workshop : MonoBehaviour
             if (line == null || line == transform) continue;
 
             Conveyor conveyor = line.GetComponent<Conveyor>();
-            if (conveyor == null) line.gameObject.AddComponent<Conveyor>(); // Awake одразу викликає AutoSetup
+            if (conveyor == null) line.gameObject.AddComponent<Conveyor>();
             else conveyor.AutoSetup();
         }
     }
@@ -134,7 +124,6 @@ public class Workshop : MonoBehaviour
         SetConveyorsVisible(false);
     }
 
-    // Поки цех не куплено, його конвеєрів (із зеком, деревом і складом) на сцені не видно
     private void SetConveyorsVisible(bool visible)
     {
         foreach (var c in conveyors)
@@ -167,7 +156,6 @@ public class Workshop : MonoBehaviour
         return HasGuard && AssignedGuard.Data != null ? AssignedGuard.CurrentLevel.SpeedMultiplier : 1f;
     }
 
-    /// <summary>Скільки грошей на секунду приносить цех, якщо працює автоматично (для офлайн-доходу).</summary>
     public double EstimateAutomatedIncomePerSecond()
     {
         if (!IsUnlocked || !HasGuard) return 0;

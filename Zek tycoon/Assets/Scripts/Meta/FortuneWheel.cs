@@ -2,10 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Колесо фортуни: раз на добу безкоштовно, далі — за кристали. Сектори й шанси — GameBalance → Fortune Wheel.
-/// Шанси кожного сектора показуються гравцю у вікні (вимога Google Play для випадкових нагород за внутрішню валюту).
-/// </summary>
 public static class FortuneWheel
 {
     public static event Action Changed;
@@ -15,16 +11,13 @@ public static class FortuneWheel
 
     public static WheelPrizeDef[] Prizes => Balance.wheelPrizes ?? Array.Empty<WheelPrizeDef>();
 
-    /// <summary>Чи досяг гравець рівня колеса (є сектори і рівень достатній).</summary>
     public static bool LevelReached =>
         Prizes.Length > 1 && Data != null && PlayerLevel.Level >= Math.Max(1, Balance.wheelMinPlayerLevel);
 
-    /// <summary>Чи показувати колесо: рівень досягнуто і туторіал уже познайомив з ним гравця.</summary>
     public static bool IsAvailable => LevelReached && TutorialManager.IsUnlocked(TutorialManager.UnlockWheel);
 
     public static int SpinCost => Math.Max(0, Balance.wheelSpinGems);
 
-    /// <summary>Скільки ще чекати безкоштовного обертання (Zero — вже можна).</summary>
     public static TimeSpan FreeSpinIn
     {
         get
@@ -39,7 +32,6 @@ public static class FortuneWheel
 
     public static bool HasFreeSpin => Data != null && FreeSpinIn <= TimeSpan.Zero;
 
-    /// <summary>Шанс сектора у відсотках (для таблиці шансів).</summary>
     public static float ChancePercent(int index)
     {
         float total = 0f;
@@ -48,10 +40,6 @@ public static class FortuneWheel
         return total > 0f && def != null ? Mathf.Max(0f, def.weight) / total * 100f : 0f;
     }
 
-    /// <summary>
-    /// Списує плату (або безкоштовне обертання) і вибирає сектор. Нагороду видає Claim — після анімації.
-    /// Повертає -1, якщо крутити не можна (немає кристалів / безкоштовного обертання).
-    /// </summary>
     public static int Spin(bool free)
     {
         SaveData data = Data;
@@ -69,7 +57,7 @@ public static class FortuneWheel
 
         int index = PickIndex();
         data.wheelSpins++;
-        data.wheelPendingPrize = index; // якщо гру закриють під час анімації — виграш видасться при наступному запуску
+        data.wheelPendingPrize = index;
         SaveSystem.Instance.SaveGame();
         GameAnalytics.Event("wheel_spin", ("prize", Prizes[index].id ?? index.ToString()), ("paid", !free));
         Changed?.Invoke();
@@ -90,7 +78,6 @@ public static class FortuneWheel
         return Prizes.Length - 1;
     }
 
-    /// <summary>Видає виграш, що лишився невиданим (гру закрили під час обертання). Повертає текст або null.</summary>
     public static string ClaimPending()
     {
         SaveData data = Data;
@@ -98,11 +85,10 @@ public static class FortuneWheel
         return Claim(data.wheelPendingPrize);
     }
 
-    /// <summary>Видає нагороду сектора і повертає текст для гравця.</summary>
     public static string Claim(int index)
     {
         SaveData data = Data;
-        if (data == null || data.wheelPendingPrize != index || EconomyManager.Instance == null) return string.Empty; // уже видано / ще рано
+        if (data == null || data.wheelPendingPrize != index || EconomyManager.Instance == null) return string.Empty;
         data.wheelPendingPrize = -1;
 
         WheelPrizeDef prize = index >= 0 && index < Prizes.Length ? Prizes[index] : null;
@@ -144,7 +130,7 @@ public static class FortuneWheel
                 }
                 break;
 
-            default: // Xp
+            default:
                 double xp = Math.Max(1, Math.Round(PlayerLevel.XpForNextLevel * Math.Max(0f, prize.amount)));
                 PlayerLevel.AddXp(xp);
                 text = "+" + NumberFormatter.Format(xp) + " " + LocalizationManager.Get("xp_short");
@@ -156,10 +142,6 @@ public static class FortuneWheel
         return text;
     }
 
-    /// <summary>
-    /// Сума грошей за сектор: amount (наприклад, $500) на старті, а далі росте пропорційно доходу за секунду —
-    /// amount × (дохід / wheelCoinsBaseIncome), але не менше amount.
-    /// </summary>
     public static double CoinsFor(WheelPrizeDef prize)
     {
         double baseCoins = Math.Max(0f, prize.amount);
@@ -176,11 +158,8 @@ public static class FortuneWheel
         return missing.Count > 0 ? missing[UnityEngine.Random.Range(0, missing.Count)] : null;
     }
 
-    // ---------- Картинка колеса ----------
-
     private static Sprite wheelSprite;
 
-    /// <summary>Колесо з кольорових секторів (малюється в пам'яті з кольорів секторів у GameBalance).</summary>
     public static Sprite WheelSprite
     {
         get
@@ -190,7 +169,6 @@ public static class FortuneWheel
         }
     }
 
-    /// <summary>Сектори рахуються проти годинникової стрілки від верху: так само їх розставляє вікно.</summary>
     public static Sprite CreateWheelSprite(int size)
     {
         WheelPrizeDef[] prizes = Prizes;
@@ -212,21 +190,20 @@ public static class FortuneWheel
                 float dx = x + 0.5f - radius;
                 float dy = y + 0.5f - radius;
                 float distance = Mathf.Sqrt(dx * dx + dy * dy);
-                float alpha = Mathf.Clamp01(radius - distance); // згладжений край
+                float alpha = Mathf.Clamp01(radius - distance);
 
                 Color color;
                 if (distance > radius - rim) color = rimColor;
                 else if (distance < hub) color = distance > hub - 2f ? lineColor : rimColor;
                 else
                 {
-                    float angle = Mathf.Atan2(-dx, dy) * Mathf.Rad2Deg; // від верху проти годинникової
+                    float angle = Mathf.Atan2(-dx, dy) * Mathf.Rad2Deg;
                     if (angle < 0f) angle += 360f;
                     int sector = Mathf.Min(count - 1, (int)(angle / step));
                     WheelPrizeDef prize = sector < prizes.Length ? prizes[sector] : null;
                     color = prize != null ? prize.color : Color.gray;
                     if (sector % 2 == 1) color = Color.Lerp(color, Color.black, 0.12f);
 
-                    // Тонкі лінії між секторами
                     float edge = Mathf.Min(angle % step, step - angle % step) * Mathf.Deg2Rad * distance;
                     if (edge < 1.5f) color = lineColor;
                 }

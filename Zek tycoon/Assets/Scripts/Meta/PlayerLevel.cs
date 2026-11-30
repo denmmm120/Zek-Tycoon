@@ -65,10 +65,6 @@ public static class PlayerLevel
 
     public static bool Meets(int requiredLevel) => Level >= requiredLevel;
 
-    /// <summary>
-    /// Гравець отримав досвід не за дрова (покупка, покращення, досягнення, завдання…) — верхня панель показує «+N XP».
-    /// За дрова підпис уже з'являється над складом, тож про них ця подія не повідомляє.
-    /// </summary>
     public static event Action<double> XpGained;
 
     public static void AddXp(double amount) => AddXp(amount, true);
@@ -94,7 +90,6 @@ public static class PlayerLevel
         if (perUnit > 0) AddXp(perUnit * amount);
     }
 
-    /// <summary>Скільки досвіду дасть здача ресурсу в цьому цеху (може бути дробовим — для підпису над складом).</summary>
     public static double XpForWood(int wood, Workshop workshop, float xpMultiplier = 1f)
     {
         if (wood <= 0 || xpMultiplier <= 0f) return 0;
@@ -105,18 +100,16 @@ public static class PlayerLevel
         return (double)wood * balance.xpPerWood * bonus * xpMultiplier;
     }
 
-    /// <summary>Нараховує досвід за здачу ресурсу і повертає, скільки його було (дробове значення).</summary>
     public static double OnWoodDelivered(int wood, Workshop workshop, float xpMultiplier = 1f)
     {
         double xp = XpForWood(wood, workshop, xpMultiplier);
         if (xp <= 0) return 0;
-        // Досвід за дерево може бути дробовим — копимо залишок, щоб 0.6 за дерево не округлювалось до 1
         woodXpRemainder += xp;
         double whole = Math.Floor(woodXpRemainder);
         if (whole >= 1)
         {
             woodXpRemainder -= whole;
-            AddXp(whole, false); // підпис уже показано над складом
+            AddXp(whole, false);
         }
         return xp;
     }

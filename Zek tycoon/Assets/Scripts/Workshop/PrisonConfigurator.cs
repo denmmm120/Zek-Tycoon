@@ -1,20 +1,13 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Застосовує налаштування в'язниці до сцени: вигляд — з PrisonDataSO,
-/// економіку (множники доходу та цін, шанс втечі) — з GameBalance за назвою сцени.
-/// </summary>
 [DefaultExecutionOrder(-50)]
 public class PrisonConfigurator : MonoBehaviour
 {
-    /// <summary>Дані поточної в'язниці (null на карті).</summary>
     public static PrisonDataSO Current { get; private set; }
 
-    /// <summary>Економіка поточної в'язниці (null на карті).</summary>
     public static PrisonBalance CurrentBalance { get; private set; }
 
-    /// <summary>Множник цін поточної в'язниці. 1 — якщо в'язниці немає.</summary>
     public static float CostMultiplier => CurrentBalance != null && CurrentBalance.costMultiplier > 0 ? CurrentBalance.costMultiplier : 1f;
 
     [Header("Active Configuration")]
@@ -24,7 +17,6 @@ public class PrisonConfigurator : MonoBehaviour
     [Tooltip("Перетягніть сюди воркшопи зі сцени або залиште пустим, щоб скрипт знайшов їх сам")]
     [SerializeField] private Workshop[] workshops;
 
-    /// <summary>Дані в'язниці цієї сцени (доступні ще до Awake — WorkshopManager бере звідси розташування цехів).</summary>
     public PrisonDataSO Data => currentPrisonData;
 
     private void Awake()
@@ -32,7 +24,6 @@ public class PrisonConfigurator : MonoBehaviour
         Current = currentPrisonData;
         CurrentBalance = GameBalance.Default.GetPrison(SceneManager.GetActiveScene().name);
 
-        // Завжди шукаємо самі: частину цехів WorkshopManager створює під час запуску, у списку з інспектора їх немає
         workshops = FindObjectsByType<Workshop>(FindObjectsInactive.Exclude);
 
         foreach (var workshop in workshops)
@@ -52,7 +43,6 @@ public class PrisonConfigurator : MonoBehaviour
 
     private void Start()
     {
-        // У Start, бо EconomyManager може ще не існувати під час нашого Awake
         if (EconomyManager.Instance != null && CurrentBalance != null)
             EconomyManager.Instance.SetIncomeMultiplier(CurrentBalance.incomeMultiplier);
     }

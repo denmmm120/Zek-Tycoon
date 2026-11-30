@@ -3,12 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Вікна, що замінили панелі сцен (охоронець, зек, налаштування, офлайн-дохід) — у тому самому стилі, що й решта вікон.
-
-// ======================================================================
-// Покращення охоронця
-// ======================================================================
-
 public class GuardUpgradeWindow : MetaWindow
 {
     private readonly GuardController guard;
@@ -121,10 +115,6 @@ public class GuardUpgradeWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Покращення зека
-// ======================================================================
-
 public class ZekUpgradeWindow : MetaWindow
 {
     private readonly ZekWorker zek;
@@ -167,7 +157,6 @@ public class ZekUpgradeWindow : MetaWindow
         info = UIFactory.Label(infoBox.transform, string.Empty, 36f, UIFactory.Text, TextAlignmentOptions.MidlineLeft);
         UIFactory.Stretch(info.rectTransform, Vector2.zero, Vector2.one, new Vector2(28f, 14f), new Vector2(-28f, -14f));
 
-        // Риса характеру: назва кольором рідкості, опис і бонуси
         if (GameBalance.Default.zekTraits != null && GameBalance.Default.zekTraits.Length > 0)
         {
             traitFrame = UIFactory.Box(content, UIFactory.Gray, "Trait");
@@ -193,7 +182,6 @@ public class ZekUpgradeWindow : MetaWindow
         }
     }
 
-    // Нова випадкова риса за кристали (з підтвердженням другим натисканням)
     private void OnReroll()
     {
         if (zek == null) return;
@@ -280,10 +268,6 @@ public class ZekUpgradeWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Згода з політикою конфіденційності (перший запуск)
-// ======================================================================
-
 public class ConsentWindow : MetaWindow
 {
     public override string TitleKey => "title_privacy";
@@ -309,10 +293,6 @@ public class ConsentWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Зек утік: повернути за рекламу
-// ======================================================================
-
 public class EscapeOfferWindow : MetaWindow
 {
     private readonly ZekWorker zek;
@@ -329,10 +309,8 @@ public class EscapeOfferWindow : MetaWindow
 
     public override string TitleKey => "title_escape";
 
-    // Щоб не закрити пропозицію випадковим дотиком — лише хрестиком або кнопкою «Ні»
     public override bool CloseOnOutsideTap => false;
 
-    // Платимо лише за втрачені рівні (новачок приходить не з нуля)
     private int GemCost => Mathf.Max(1, GameBalance.Default.escapeReturnGemsPerLevel * Mathf.Max(1, lostLevel - newcomerLevel));
 
     public override void Build(RectTransform content)
@@ -400,10 +378,6 @@ public class EscapeOfferWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Налаштування
-// ======================================================================
-
 public class SettingsWindow : MetaWindow
 {
     private Button vibration;
@@ -414,7 +388,6 @@ public class SettingsWindow : MetaWindow
     public override string TitleKey => "ui_settings_title";
     public override bool RequiresPrison => false;
 
-    // Налаштування закриваються лише хрестиком: повзунки звуку легко «промахнути» повз вікно
     public override bool CloseOnOutsideTap => false;
 
     public override void Build(RectTransform content)
@@ -547,10 +520,6 @@ public class SettingsWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Офлайн-дохід
-// ======================================================================
-
 public class OfflineEarningsWindow : MetaWindow
 {
     private readonly OfflineEarningsManager manager;
@@ -607,7 +576,6 @@ public class OfflineEarningsWindow : MetaWindow
         if (ad != null) ad.interactable = Ads.IsReady;
     }
 
-    // Закрили хрестиком чи дотиком повз вікно — гроші однаково зараховуються (без подвоєння)
     public override void OnClosed()
     {
         if (manager != null) manager.CollectNormal();

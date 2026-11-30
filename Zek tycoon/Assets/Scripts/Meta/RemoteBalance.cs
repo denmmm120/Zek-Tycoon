@@ -5,29 +5,13 @@ using System.IO;
 using UnityEngine;
 using UnityEngine.Networking;
 
-/// <summary>
-/// Баланс без оновлення гри. При запуску гра завантажує balance.json (GameBalance → Remote Balance Url),
-/// зберігає його на пристрої і накладає числа поверх GameBalance. Наступний запуск без інтернету бере збережену копію.
-///
-/// Формат файлу (усі частини необов'язкові):
-/// {
-///   "version": 2,
-///   "balance":   { "woodPrice": 4, "levelXpGrowth": 1.2, "prisons": [ ... ] },   // будь-які числові поля GameBalance
-///   "zekLevels": [ { "upgradeCost": 0, "moveSpeed": 2.5, "woodCapacity": 2, "chopDuration": 2 }, ... ],
-///   "promoCodes": [ { "codeHash": "...", "gems": 50 } ]                          // додаються до промокодів зі ShopConfig
-/// }
-/// Файл зручно зробити кнопкою Export у вікні Tools → Zek Tycoon → Balance Simulator.
-/// Посилання на об'єкти (ресурси в'язниць, охоронці, риси, таблиця рівнів зека) з файлу не змінюються.
-/// </summary>
 public static class RemoteBalance
 {
     private const string CacheFile = "remote_balance.json";
     private const int TimeoutSeconds = 8;
 
-    /// <summary>Версія балансу, що діє зараз (0 — вбудований у гру).</summary>
     public static int ActiveVersion { get; private set; }
 
-    /// <summary>Промокоди, що прийшли з файлу балансу.</summary>
     public static PromoCodeDef[] PromoCodes { get; private set; } = Array.Empty<PromoCodeDef>();
 
     public static event Action Applied;
@@ -44,7 +28,6 @@ public static class RemoteBalance
 #pragma warning restore 0649
     }
 
-    /// <summary>Накласти збережену з минулого разу копію (викликає GameBalance.Default при першому зверненні).</summary>
     public static void ApplyCached(GameBalance target)
     {
         try
@@ -57,13 +40,11 @@ public static class RemoteBalance
         }
     }
 
-    /// <summary>Завантажити свіжий файл і застосувати (MetaRunner при запуску).</summary>
     public static IEnumerator Fetch()
     {
         string url = GameBalance.Default.remoteBalanceUrl;
         if (string.IsNullOrWhiteSpace(url)) yield break;
 
-        // Параметр часу обходить кеш GitHub Pages / телефона
         string fullUrl = url + (url.Contains("?") ? "&" : "?") + "t=" + DateTime.UtcNow.Ticks;
         using (UnityWebRequest request = UnityWebRequest.Get(fullUrl))
         {
@@ -98,7 +79,6 @@ public static class RemoteBalance
         }
     }
 
-    /// <summary>Накладає файл балансу на GameBalance. Повертає false, якщо файл зіпсований.</summary>
     public static bool Apply(GameBalance target, string json)
     {
         if (target == null || !IsValid(json, out int version)) return false;
@@ -123,7 +103,6 @@ public static class RemoteBalance
         }
     }
 
-    // Посилання на ассети (ресурси, охоронці, риси, таблиця зеків) у JSON не передати — зберігаємо й повертаємо їх
     private static void OverwriteKeepingReferences(GameBalance target, string balanceJson)
     {
         ZekLevelsData zekLevels = target.zekLevels;
@@ -142,7 +121,7 @@ public static class RemoteBalance
         target.zekTraits = traits;
         target.starterGuards = starters;
         target.guardCards = cards;
-        target.remoteBalanceUrl = remoteUrl; // файл не може перенаправити гру на інший сервер
+        target.remoteBalanceUrl = remoteUrl;
         if (target.prisons != null)
             foreach (PrisonBalance prison in target.prisons)
                 if (prison != null && prison.sceneName != null && resources.TryGetValue(prison.sceneName, out PrisonResourceSO resource))
@@ -154,7 +133,6 @@ public static class RemoteBalance
         ZekLevelsData original = target.zekLevels;
         if (original == null) return;
 
-        // Копія таблиці: файл проєкту не змінюється; іконки рівнів беремо з оригіналу
         ZekLevelsData copy = UnityEngine.Object.Instantiate(original);
         copy.name = original.name;
         var levels = new ZekLevelsData.ZekLevelStats[remote.Length];
@@ -171,7 +149,6 @@ public static class RemoteBalance
         target.zekLevels = copy;
     }
 
-    /// <summary>Вирізає з JSON об'єкт за ключем (наприклад, "balance": { ... }) з урахуванням вкладених дужок і рядків.</summary>
     public static string ExtractObject(string json, string key)
     {
         int keyIndex = json.IndexOf("\"" + key + "\"", StringComparison.Ordinal);

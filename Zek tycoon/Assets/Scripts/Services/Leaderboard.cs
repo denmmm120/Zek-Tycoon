@@ -17,7 +17,6 @@ public static class Leaderboard
     public const int TopCount = 50;
     public const int MaxNameLength = 20;
 
-    // Як часто відправляти зміни доходу (новий рівень відправляється одразу)
     private const float SubmitInterval = 15f;
     private const string NameChosenKey = "LeaderboardNameChosen";
 
@@ -76,12 +75,6 @@ public static class Leaderboard
 
     public static double CurrentScore => Math.Floor(IncomeRate.TotalPerSecond);
 
-    /// <summary>
-    /// Що відправляємо в таблицю: поточний дохід за секунду + рівень гравця / 1000 у дробовій частині.
-    /// Дробова частина змінюється з кожним рівнем, тож новий рівень потрапляє в таблицю, навіть якщо дохід той самий.
-    /// На екрані показується лише ціла частина. Таблиця в Unity Cloud має бути з Update type «Keep latest score»,
-    /// інакше Unity не прийме менший дохід (наприклад, після престижу).
-    /// </summary>
     private static double SubmitScore =>
         Math.Floor(Math.Max(0, CurrentScore)) + Math.Min(PlayerLevel.Level, 999) / 1000.0;
 
@@ -119,7 +112,6 @@ public static class Leaderboard
         return result.Length >= 3 ? result : null;
     }
 
-    /// <summary>Після скидання прогресу: забуваємо таблицю й вибране ім'я старого акаунта.</summary>
     public static void ResetLocal()
     {
         Top = new List<Row>();
@@ -169,19 +161,29 @@ public static class Leaderboard
 #endif
     }
 
-    public static async Task<bool> SetPlayerName(string input)
+    public enum NameResult { Ok, Invalid, Taken, Failed }
+
+    private const int NameCheckPageSize = 1000;
+    private const int NameCheckMaxPages = 20;
+
+    public static async Task<NameResult> SetPlayerName(string input)
     {
         string name = SanitizeName(input);
-        if (name == null || !NameFilter.IsAllowed(name)) return false;
+        if (name == null || !NameFilter.IsAllowed(name)) return NameResult.Invalid;
 #if ZEK_UGS_AUTH
-        if (!await UgsServices.InitializeAsync() || !UgsServices.IsSignedIn) return false;
+        if (!await UgsServices.InitializeAsync() || !UgsServices.IsSignedIn) return NameResult.Failed;
+
+        bool? taken = await IsNameTaken(name);
+        if (taken == null) return NameResult.Failed;
+        if (taken == true) return NameResult.Taken;
+
         try
         {
             await AuthenticationService.Instance.UpdatePlayerNameAsync(name);
         }
         catch (Exception)
         {
-            return false;
+            return NameResult.Failed;
         }
 
         PlayerPrefs.SetInt(NameChosenKey, 1);
@@ -189,7 +191,40 @@ public static class Leaderboard
         lastSubmittedScore = -1;
         Submit();
         Changed?.Invoke();
-        return true;
+        return NameResult.Ok;
+#else
+        await Task.CompletedTask;
+        return NameResult.Failed;
+#endif
+    }
+
+    private static async Task<bool?> IsNameTaken(string name)
+    {
+#if ZEK_UGS_LEADERBOARDS && ZEK_UGS_AUTH
+        try
+        {
+            string myId = AuthenticationService.Instance.PlayerId;
+            for (int pageIndex = 0; pageIndex < NameCheckMaxPages; pageIndex++)
+            {
+                LeaderboardScoresPage page = await LeaderboardsService.Instance.GetScoresAsync(LeaderboardId,
+                    new GetScoresOptions { Offset = pageIndex * NameCheckPageSize, Limit = NameCheckPageSize });
+                if (page?.Results == null || page.Results.Count == 0) break;
+
+                foreach (LeaderboardEntry entry in page.Results)
+                {
+                    if (entry.PlayerId == myId) continue;
+                    if (string.Equals(CleanName(entry.PlayerName), name, StringComparison.OrdinalIgnoreCase))
+                        return true;
+                }
+
+                if (page.Results.Count < NameCheckPageSize) break;
+            }
+            return false;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
 #else
         await Task.CompletedTask;
         return false;
@@ -271,10 +306,9 @@ public static class Leaderboard
     private static Row ToRow(LeaderboardEntry entry, string myId) => new Row
     {
         rank = entry.Rank + 1,
-        // Неприйнятні імена інших гравців не показуємо (своє гравець бачить у рядку імені)
         name = entry.PlayerId == myId ? CleanName(entry.PlayerName)
             : NameFilter.ForDisplay(CleanName(entry.PlayerName), LocalizationManager.Get("lb_hidden_name")),
-        score = Math.Floor(entry.Score), // дробова частина — службова (рівень), на екрані не потрібна
+        score = Math.Floor(entry.Score),
         isMe = entry.PlayerId == myId,
         level = ParseLevel(entry.Metadata)
     };

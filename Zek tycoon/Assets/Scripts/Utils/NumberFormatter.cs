@@ -1,6 +1,5 @@
 using System.Globalization;
 
-/// <summary>Єдине форматування великих чисел для всього UI: 1.5K, 2.3M, 4B.</summary>
 public static class NumberFormatter
 {
     public static string Format(double number)

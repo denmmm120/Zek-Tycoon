@@ -3,10 +3,6 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 
-/// <summary>
-/// Купівля нових конвеєрів (з зеком). Працює для того цеху, на який зараз дивиться гравець:
-/// кнопка купівлі сама переїжджає до поточного цеху, а кількість куплених ліній і ціна рахуються для кожного цеху окремо.
-/// </summary>
 public class ConveyorManager : MonoBehaviour
 {
     public static ConveyorManager Instance { get; private set; }
@@ -32,16 +28,15 @@ public class ConveyorManager : MonoBehaviour
     private class WorkshopLines
     {
         public int bought;
-        public Transform last; // найнижчий конвеєр цеху — новий ставиться під ним
+        public Transform last; 
     }
 
     private readonly Dictionary<Workshop, WorkshopLines> lines = new Dictionary<Workshop, WorkshopLines>();
-    private Vector3 buttonOffset; // положення кнопки відносно останнього конвеєра
+    private Vector3 buttonOffset; 
     private bool isInitialized;
 
     private static Workshop CurrentWorkshop => WorkshopManager.Instance != null ? WorkshopManager.Instance.CurrentWorkshop : null;
 
-    /// <summary>Ціна наступного конвеєра в поточному цеху.</summary>
     public double CurrentPrice => GetPrice(CurrentWorkshop);
 
     private void Awake()
@@ -66,15 +61,11 @@ public class ConveyorManager : MonoBehaviour
         Refresh();
     }
 
-    // ---------- Стан цехів ----------
-
     private void EnsureInitialized()
     {
         if (isInitialized) return;
         isInitialized = true;
 
-        // Кнопка в сцені розставлена відносно першого конвеєра першого цеху.
-        // Сам конвеєр тепер створюється з префаба, тому беремо його з цеху, а не з посилання в інспекторі.
         Transform reference = null;
         Workshop first = parentWorkshop != null ? parentWorkshop.GetComponent<Workshop>() : null;
         if (first == null && WorkshopManager.Instance != null) first = WorkshopManager.Instance.FirstWorkshop;
@@ -96,7 +87,6 @@ public class ConveyorManager : MonoBehaviour
         {
             state = new WorkshopLines();
 
-            // Найнижчий із наявних конвеєрів цеху
             foreach (var conveyor in workshop.conveyors)
             {
                 if (conveyor == null) continue;
@@ -108,7 +98,6 @@ public class ConveyorManager : MonoBehaviour
         return state;
     }
 
-    /// <summary>Скільки конвеєрів куплено в цеху (для збереження).</summary>
     public int GetBought(Workshop workshop)
     {
         WorkshopLines state = GetLines(workshop);
@@ -121,13 +110,10 @@ public class ConveyorManager : MonoBehaviour
         return state != null && state.last != null && workshop.IsUnlocked && workshop.conveyors.Count < MaxConveyors;
     }
 
-    /// <summary>Ціна наступного конвеєра в указаному цеху (для туторіалу).</summary>
     public double GetPriceFor(Workshop workshop) => GetPrice(workshop);
 
     private double GetPrice(Workshop workshop)
     {
-        // Ціна залежить від в'язниці (її множник цін) і від цеху: у дорожчому цеху конвеєр коштує більше
-        // Від цеху ціна росте так само, як дохід цеху (не лінійно від його ціни) — інакше пізні цехи окуповуються гірше
         double workshopFactor = WorkshopManager.IncomeFactorOf(workshop);
         GameBalance balance = GameBalance.Default;
         double price = balance.conveyorBasePrice * Math.Pow(balance.conveyorPriceGrowth, GetBought(workshop)) *
@@ -135,13 +121,10 @@ public class ConveyorManager : MonoBehaviour
         return Math.Round(price);
     }
 
-    // ---------- Купівля ----------
-
-    /// <summary>Купує конвеєр у цеху, на який зараз дивиться гравець. Призначено на кнопку.</summary>
     public void BuyNextConveyor()
     {
         Workshop workshop = CurrentWorkshop;
-        if (!CanBuyMore(workshop)) return; // цех закритий або досягнуто ліміту
+        if (!CanBuyMore(workshop)) return;
 
         if (EconomyManager.Instance == null || !EconomyManager.Instance.TrySpendMoney(GetPrice(workshop)))
         {
@@ -163,7 +146,6 @@ public class ConveyorManager : MonoBehaviour
         if (SaveSystem.Instance != null) SaveSystem.Instance.SaveGame();
     }
 
-    /// <summary>Відновлює куплені конвеєри цеху зі збереження (без оплати).</summary>
     public void RestoreBought(Workshop workshop, int count)
     {
         WorkshopLines state = GetLines(workshop);
@@ -196,15 +178,11 @@ public class ConveyorManager : MonoBehaviour
         return true;
     }
 
-    // ---------- Кнопка ----------
-
-    /// <summary>Оновлює кнопку купівлі під поточний цех: положення, ціну, видимість.</summary>
     public void Refresh()
     {
         Workshop workshop = CurrentWorkshop;
         WorkshopLines state = GetLines(workshop);
 
-        // Кнопки немає, якщо цех ще не куплено або в ньому вже максимум конвеєрів
         bool canBuy = CanBuyMore(workshop);
         if (buyButton != null)
         {
@@ -216,7 +194,6 @@ public class ConveyorManager : MonoBehaviour
             priceText.text = LocalizationManager.Get("ui_unlock_conveyor", NumberFormatter.Format(GetPrice(workshop)));
     }
 
-    // Оформлення напису на кнопці: жирний, темно-коричневий під нову бежеву кнопку, сам підлаштовує розмір
     private void StylePriceText()
     {
         if (priceText == null) return;

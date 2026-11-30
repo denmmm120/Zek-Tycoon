@@ -1,8 +1,5 @@
 using UnityEngine;
 
-/// <summary>
-/// Повісьте на об'єкт з AudioSource, щоб його гучність керувалась повзунком Music або SFX у налаштуваннях.
-/// </summary>
 [RequireComponent(typeof(AudioSource))]
 public class AudioVolume : MonoBehaviour
 {

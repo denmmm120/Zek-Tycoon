@@ -403,7 +403,6 @@ public static class ZekTycoonProjectTools
     }
 }
 
-/// <summary>Нагадує перед збіркою, якщо промо-режим (прискорена гра для реклами) лишився увімкненим.</summary>
 public class PromoModeBuildCheck : UnityEditor.Build.IPreprocessBuildWithReport
 {
     public int callbackOrder => 0;

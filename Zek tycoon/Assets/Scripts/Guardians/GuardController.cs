@@ -36,7 +36,6 @@ public class GuardController : MonoBehaviour, IPointerDownHandler, IPointerClick
         Skins.Changed -= ApplySkin;
     }
 
-    // Скін охоронців: відтінок поверх кольору картки і, якщо задано, власний аніматор
     private void ApplySkin()
     {
         if (Data == null) return;

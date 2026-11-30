@@ -243,14 +243,24 @@ public class LeaderboardWindow : MetaWindow
         string text = nameInput.text;
         MetaUI.Rebuild();
 
-        bool ok = await Leaderboard.SetPlayerName(text);
+        Leaderboard.NameResult result = await Leaderboard.SetPlayerName(text);
         savingName = false;
-        if (ok)
+        switch (result)
         {
-            editingName = false;
-            Leaderboard.Refresh();
+            case Leaderboard.NameResult.Ok:
+                editingName = false;
+                Leaderboard.Refresh();
+                break;
+            case Leaderboard.NameResult.Taken:
+                nameMessage = L("lb_name_taken");
+                break;
+            case Leaderboard.NameResult.Invalid:
+                nameMessage = L("lb_name_invalid");
+                break;
+            default:
+                nameMessage = L("lb_name_failed");
+                break;
         }
-        else nameMessage = L("lb_name_failed");
         MetaUI.Rebuild();
     }
 
@@ -288,6 +298,8 @@ public class LeaderboardWindow : MetaWindow
 
 public class AccountWindow : LeaderboardWindow
 {
+    public override bool CloseOnOutsideTap => false;
+
     public AccountWindow() : base(true)
     {
     }

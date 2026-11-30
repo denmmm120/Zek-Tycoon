@@ -2,17 +2,13 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// ======================================================================
-// Промокод
-// ======================================================================
-
 public class PromoCodeWindow : MetaWindow
 {
     private TMP_InputField input;
     private TextMeshProUGUI result;
 
     public override string TitleKey => "title_promo";
-    public override bool CloseOnOutsideTap => false; // відкривається з налаштувань — закривається так само, хрестиком
+    public override bool CloseOnOutsideTap => false;
     public override bool RequiresPrison => false;
 
     public override void Build(RectTransform content)
@@ -55,12 +51,6 @@ public class PromoCodeWindow : MetaWindow
     }
 }
 
-// ======================================================================
-// Персонажі: один розділ для охоронців і зеків
-//   Охоронці → підвкладки «Картки» (купівля охоронців) і «Скіни»
-//   Зеки     → скіни зеків
-// ======================================================================
-
 public class CharactersWindow : MetaWindow
 {
     public enum Section { Guards, Zeks }
@@ -75,7 +65,6 @@ public class CharactersWindow : MetaWindow
 
     private static readonly Color SectionColor = new Color(0.65f, 0.35f, 0.9f);
 
-    /// <summary>Відкривається там, де гравець був минулого разу.</summary>
     public CharactersWindow() : this(lastSection, lastGuardPage) { }
 
     public CharactersWindow(Section section, GuardPage guardPage = GuardPage.Cards)
@@ -84,7 +73,6 @@ public class CharactersWindow : MetaWindow
         this.guardPage = guardPage;
     }
 
-    /// <summary>Вкладка зі скінами зеків чи охоронців (з магазину).</summary>
     public static CharactersWindow Skins(SkinTarget target) =>
         target == SkinTarget.Guard ? new CharactersWindow(Section.Guards, GuardPage.Skins) : new CharactersWindow(Section.Zeks);
 
@@ -96,14 +84,12 @@ public class CharactersWindow : MetaWindow
         lastSection = section;
         lastGuardPage = guardPage;
 
-        // Верхній вибір: Охоронці / Зеки
         RectTransform sections = TabRow(content, 110f);
         AddTabButton(sections, L("wardrobe_tab_guards"), section == Section.Guards, SectionColor, 34f, () => section = Section.Guards);
         AddTabButton(sections, L("wardrobe_tab_zeks"), section == Section.Zeks, SectionColor, 34f, () => section = Section.Zeks);
 
         if (section == Section.Guards)
         {
-            // Підвибір охоронців: Картки / Скіни
             RectTransform pages = TabRow(content, 84f);
             AddTabButton(pages, L("characters_cards"), guardPage == GuardPage.Cards, UIFactory.Blue, 28f, () => guardPage = GuardPage.Cards);
             AddTabButton(pages, L("characters_skins"), guardPage == GuardPage.Skins, UIFactory.Blue, 28f, () => guardPage = GuardPage.Skins);
@@ -144,10 +130,6 @@ public class CharactersWindow : MetaWindow
     public override void OnClosed() => inner?.OnClosed();
 }
 
-// ======================================================================
-// Гардероб: скіни зеків і охоронців
-// ======================================================================
-
 public class WardrobeWindow : MetaWindow
 {
     private static SkinTarget lastTab = SkinTarget.Zek;
@@ -156,7 +138,6 @@ public class WardrobeWindow : MetaWindow
 
     public WardrobeWindow() : this(lastTab) { }
 
-    /// <param name="showTabs">false — вікно вбудоване в «Персонажі», де вкладки «Охоронці / Зеки» вже є</param>
     public WardrobeWindow(SkinTarget tab, bool showTabs = true)
     {
         this.tab = tab;
@@ -254,7 +235,6 @@ public class WardrobeWindow : MetaWindow
         UIFactory.Size(button, 230f, 110f);
     }
 
-    /// <summary>Картка скіна: рамка, картинка зека чи охоронця з відтінком скіна і назва. Повертає рядок для кнопки.</summary>
     public static RectTransform SkinCard(RectTransform content, SkinTarget target, string name, Color tint, string title, Color frameColor,
         Sprite preview = null)
     {
@@ -265,7 +245,6 @@ public class WardrobeWindow : MetaWindow
 
         RectTransform row = UIFactory.HRow(inner.transform, 18f, new RectOffset(18, 18, 12, 12));
         UIFactory.Fill(row);
-        // Справжній скін (власна картинка) показуємо як є; скін-відтінок — звичайним персонажем у його кольорі
         Image icon = UIFactory.Icon(row, preview != null ? preview : PreviewSprite(target), 150f);
         icon.color = preview != null ? Color.white : tint;
 

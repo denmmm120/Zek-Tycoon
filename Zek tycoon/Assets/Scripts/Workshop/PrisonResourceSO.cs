@@ -1,11 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Ресурс, який добувають зеки в'язниці (дерево, камінь, вугілля, руда...).
-/// Призначається в GameBalance → Prisons → Resource. Спрайти необов'язкові: поки їх немає,
-/// у сцені лишається дерево, а змінюються назва ресурсу й кольори.
-/// </summary>
 [CreateAssetMenu(fileName = "NewResource", menuName = "Tycoon/Prison Resource")]
 public class PrisonResourceSO : ScriptableObject
 {
@@ -38,7 +33,6 @@ public class PrisonResourceSO : ScriptableObject
     public string ColoredName => "<color=#" + ColorUtility.ToHtmlStringRGB(textColor) + ">" + DisplayName + "</color>";
 }
 
-/// <summary>Ресурс поточної в'язниці (з GameBalance). Якщо його не задано — звичайне дерево.</summary>
 public static class PrisonResources
 {
     private static PrisonResourceSO fallback;
@@ -58,7 +52,6 @@ public static class PrisonResources
         }
     }
 
-    /// <summary>Підміняє вигляд джерела ресурсу в цеху, якщо в ресурсу є свій спрайт або відтінок.</summary>
     public static void ApplyLook(ResourceNode node)
     {
         if (node == null) return;
@@ -69,7 +62,6 @@ public static class PrisonResources
         if (resource.nodeTint != Color.white) renderer.color = resource.nodeTint;
     }
 
-    /// <summary>Підміняє склад на склад цього ресурсу (вугільний, золотий, місце для урану).</summary>
     public static void ApplyLook(ConveyorStorage storage)
     {
         if (storage == null) return;
@@ -79,11 +71,8 @@ public static class PrisonResources
         if (renderer != null) SwapSprite(renderer, resource.storageSprite);
     }
 
-    /// <summary>Анімації зека для ресурсу поточної в'язниці (null — стандартні, з дровами).</summary>
     public static RuntimeAnimatorController ZekAnimator => Current.zekAnimator;
 
-    // Нова картинка може бути іншої висоти (пласка вода з золотом, менше місце для урану) —
-    // ставимо її низом туди ж, де стояв низ старої, щоб вона не висіла в повітрі
     private static void SwapSprite(SpriteRenderer renderer, Sprite sprite)
     {
         if (renderer.sprite == sprite) return;

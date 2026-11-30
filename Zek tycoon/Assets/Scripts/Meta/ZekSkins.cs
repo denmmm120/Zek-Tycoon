@@ -2,9 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-/// <summary>
-/// Скіни зеків і охоронців (з магазину або промокоду). Одягнений скін бачать усі зеки / охоронці в усіх в'язницях.
-/// </summary>
 public static class Skins
 {
     public static event Action Changed;
@@ -24,7 +21,6 @@ public static class Skins
         return target == SkinTarget.Guard ? data.equippedGuardSkin : data.equippedSkin;
     }
 
-    /// <summary>Одягнений скін (null — звичайний вигляд).</summary>
     public static SkinDef Equipped(SkinTarget target)
     {
         string id = EquippedId(target);
@@ -33,7 +29,6 @@ public static class Skins
         return skin != null && skin.target == target ? skin : null;
     }
 
-    /// <summary>Видає скін (після покупки, відновлення покупок або промокоду). Якщо equip — одразу одягається.</summary>
     public static void Unlock(string skinId, bool equip)
     {
         SaveData data = Data;
@@ -47,7 +42,6 @@ public static class Skins
         Changed?.Invoke();
     }
 
-    /// <summary>Одягнути скін (null — звичайний вигляд).</summary>
     public static void Equip(SkinTarget target, string skinId)
     {
         SaveData data = Data;
@@ -70,7 +64,6 @@ public static class Skins
     }
 }
 
-/// <summary>Скін зеків.</summary>
 public static class ZekSkins
 {
     public static event Action Changed
@@ -91,17 +84,14 @@ public static class ZekSkins
     public static void Equip(string skinId) => Skins.Equip(SkinTarget.Zek, skinId);
 }
 
-/// <summary>Скін охоронців.</summary>
 public static class GuardSkins
 {
     public static SkinDef Equipped => Skins.Equipped(SkinTarget.Guard);
 
     public static Color Tint => Equipped != null ? Equipped.tint : Color.white;
 
-    /// <summary>Власний аніматор скіна або null (тоді — аніматор самого охоронця).</summary>
     public static RuntimeAnimatorController Animator => Equipped != null ? Equipped.guardAnimator : null;
 
-    /// <summary>Картинка охоронця для вікон (перший стартовий охоронець).</summary>
     public static Sprite PreviewSprite
     {
         get
@@ -118,12 +108,10 @@ public static class GuardSkins
     }
 }
 
-/// <summary>Що отримує гравець за покупку в магазині.</summary>
 public static class ShopRewards
 {
     private const int MaxRememberedPurchases = 100;
 
-    /// <summary>Скільки монет дасть набір зараз: кілька годин поточного доходу, але не менше мінімуму.</summary>
     public static double CoinsFor(ShopProduct product)
     {
         if (product == null) return 0;
@@ -133,10 +121,6 @@ public static class ShopRewards
 
     public static double TotalAutomatedIncome() => IncomeRate.AutomatedPerSecond;
 
-    /// <summary>
-    /// Видає нагороду за покупку. transactionId захищає від подвійної видачі (якщо магазин доставить покупку ще раз).
-    /// Повертає текст для повідомлення гравцю або null, якщо нічого не видано.
-    /// </summary>
     public static string Grant(string productId, string transactionId, bool restored = false)
     {
         SaveData data = SaveSystem.Instance != null ? SaveSystem.Instance.Data : null;
@@ -180,7 +164,6 @@ public static class ShopRewards
             case ShopProductKind.StarterPack:
                 if (Monetization.Owns(product.id)) return null;
                 Monetization.MarkOwned(product.id);
-                // Після перевстановлення повертається лише скін; кристали й монети вже були видані
                 if (!string.IsNullOrEmpty(product.skinId) && !Skins.IsOwned(product.skinId)) Skins.Unlock(product.skinId, !restored);
                 if (!restored)
                 {

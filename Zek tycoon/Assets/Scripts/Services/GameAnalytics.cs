@@ -3,11 +3,6 @@ using System.Collections.Generic;
 using Unity.Services.Analytics;
 #endif
 
-/// <summary>
-/// Події аналітики (Unity Analytics). Без пакета Analytics виклики нічого не роблять.
-/// Події, що прийшли до запуску сервісу, чекають у черзі.
-/// Кожну подію треба один раз описати в Unity Dashboard → Analytics → Event Manager.
-/// </summary>
 public static class GameAnalytics
 {
     private struct Pending
@@ -31,7 +26,6 @@ public static class GameAnalytics
         Send(name, parameters);
     }
 
-    /// <summary>Вмикає збір даних після запуску UGS і відправляє події з черги.</summary>
     public static void Start()
     {
         if (started) return;
@@ -39,7 +33,6 @@ public static class GameAnalytics
         try
         {
 #if ENABLE_UNITY_CONSENT
-            // Нова схема згоди Unity: дозволяємо лише аналітику, решту згод не чіпаємо
             UnityEngine.UnityConsent.ConsentState consent = UnityEngine.UnityConsent.EndUserConsent.GetConsentState();
             consent.AnalyticsIntent = UnityEngine.UnityConsent.ConsentStatus.Granted;
             UnityEngine.UnityConsent.EndUserConsent.SetConsentState(consent);
