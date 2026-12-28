@@ -157,6 +157,20 @@ MonoBehaviour:
     animations: {fileID: 0}
     guardAnimator: {fileID: 22100000, guid: 0bb51f58f4b84b6ab2d65cb4992cb8ef, type: 2}
     preview: {fileID: 8793639957104055765, guid: 2a69908a48b0f9f4d85418d691194f36, type: 3}
+  - id: guard_pink
+    target: 1
+    nameKey: skin_guard_pink
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    animations: {fileID: 0}
+    guardAnimator: {fileID: 22100000, guid: d6b2d58135cc4393a1297a27c28fd6a1, type: 2}
+    preview: {fileID: -4557904852110335152, guid: af18bdc8ae2ee41869592d669e0e71d9, type: 3}
+  - id: guard_mustache
+    target: 1
+    nameKey: skin_guard_mustache
+    tint: {r: 1, g: 1, b: 1, a: 1}
+    animations: {fileID: 0}
+    guardAnimator: {fileID: 22100000, guid: 201609ead3004e95b437e9c24d28ab4d, type: 2}
+    preview: {fileID: -2247359254879936957, guid: a0208985e0a5d4ab980d80c176b7e342, type: 3}
   promoCodes:
   - code: 
     codeHash: 969251d6123b4c80abff5ca890a2c7965172a41478ea8a4bc5b4a2fd58a8d114
@@ -183,3 +197,39 @@ MonoBehaviour:
     skinIds:
     - guard_pharaoh
     validUntil:
+  - code: 
+    codeHash: 9db3af7c66bc2a8c2c2a2dda68d579979f3fab83c0f61b95d22dbd27cb1006b3
+    note: "Pharaoh guard skin"
+    gems: 0
+    coins: 0
+    coinsHours: 0
+    skinIds:
+    - guard_pharaoh
+    boostId: 
+    validFrom: 
+    validUntil: 
+    minPlayerLevel: 1
+  - code: 
+    codeHash: 5bf94f08e3c53fe622c87213ba4748f793e534ae492ecff61ed8b3cf89d15853
+    note: "Pink Patrol guard skin"
+    gems: 0
+    coins: 0
+    coinsHours: 0
+    skinIds:
+    - guard_pink
+    boostId: 
+    validFrom: 
+    validUntil: 
+    minPlayerLevel: 1
+  - code: 
+    codeHash: 33b126f5a82604275fdb5746825d43c3ac925e9f0cb7317a94f23ffed83200e1
+    note: "Mustache guard skin"
+    gems: 0
+    coins: 0
+    coinsHours: 0
+    skinIds:
+    - guard_mustache
+    boostId: 
+    validFrom: 
+    validUntil: 
+    minPlayerLevel: 1

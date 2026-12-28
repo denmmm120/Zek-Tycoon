@@ -598,6 +598,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e54d83d825f94905bdfc8df8b72ed674, type: 2}
   - {fileID: 11400000, guid: a91097b1deda4fedbed162092f9acee7, type: 2}
   - {fileID: 11400000, guid: dcf786aac1de40fd809e250aef6593ac, type: 2}
+  - {fileID: 11400000, guid: b65a7f179781421fbc82b82ed7d73378, type: 2}
+  - {fileID: 11400000, guid: e0d89f74ea534aa5b0a6b42f50b98747, type: 2}
   remoteBalanceUrl: https://anastasiisush.github.io/Policy/balance.json
   timeServerUrl: https://www.google.com
   privacyPolicyUrl: https://anastasiisush.github.io/Policy/

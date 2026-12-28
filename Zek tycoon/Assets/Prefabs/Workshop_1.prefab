@@ -267,6 +267,7 @@ MonoBehaviour:
   workshopCost: 500
   guardSP: {fileID: 0}
   backgroundRenderer: {fileID: 0}
+  towerRenderer: {fileID: 5725616482294103414}
   conveyorPrefab: {fileID: 5354957850112205022, guid: 21eeb97b63dc940838ec885af09a30dd, type: 3}
   firstConveyorLocalPosition: {x: 0, y: -4.012009, z: 0}
   conveyors: []

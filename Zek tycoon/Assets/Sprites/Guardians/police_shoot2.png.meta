@@ -1,0 +1,457 @@
+fileFormatVersion: 2
+guid: 65fe412d1674049648ac81856a66a4ce
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -4168570195498109769
+    second: police_shoot2_0
+  - first:
+      213: 7356768587341495762
+    second: police_shoot2_1
+  - first:
+      213: 763526307560407342
+    second: police_shoot2_2
+  - first:
+      213: -8419517791386099987
+    second: police_shoot2_3
+  - first:
+      213: 6492337911531130209
+    second: police_shoot2_4
+  - first:
+      213: -1999568597274319165
+    second: police_shoot2_5
+  - first:
+      213: 7290513165721547259
+    second: police_shoot2_6
+  - first:
+      213: -6326032590752955924
+    second: police_shoot2_7
+  - first:
+      213: 8721610308055811488
+    second: police_shoot2_8
+  - first:
+      213: 2716085870540438528
+    second: police_shoot2_9
+  - first:
+      213: 4239477373553463261
+    second: police_shoot2_10
+  - first:
+      213: -7488284674543696185
+    second: police_shoot2_11
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 350
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: iOS
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: police_shoot2_0
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 10
+        width: 317
+        height: 442
+      alignment: 9
+      pivot: {x: 0.422713, y: 0.502262}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7b4fd044e734626c0800000000000000
+      internalID: -4168570195498109769
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_1
+      rect:
+        serializedVersion: 2
+        x: 516
+        y: 14
+        width: 363
+        height: 449
+      alignment: 9
+      pivot: {x: 0.498623, y: 0.494432}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2ddfd376d0e781660800000000000000
+      internalID: 7356768587341495762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_2
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 13
+        width: 391
+        height: 458
+      alignment: 9
+      pivot: {x: 0.519182, y: 0.484716}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e21cdc2a127989a00800000000000000
+      internalID: 763526307560407342
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_3
+      rect:
+        serializedVersion: 2
+        x: 1486
+        y: 9
+        width: 327
+        height: 455
+      alignment: 9
+      pivot: {x: 0.440367, y: 0.487912}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dee99506d2dd72b80800000000000000
+      internalID: -8419517791386099987
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_4
+      rect:
+        serializedVersion: 2
+        x: 1997
+        y: 12
+        width: 368
+        height: 473
+      alignment: 9
+      pivot: {x: 0.459239, y: 0.469345}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 16d4d92ceea691a50800000000000000
+      internalID: 6492337911531130209
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_5
+      rect:
+        serializedVersion: 2
+        x: 2554
+        y: 394
+        width: 113
+        height: 111
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c6207774fa1044e0800000000000000
+      internalID: -1999568597274319165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_6
+      rect:
+        serializedVersion: 2
+        x: 2553
+        y: 0
+        width: 395
+        height: 512
+      alignment: 9
+      pivot: {x: 0.311392, y: 0.431641}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf13421f81b1d2560800000000000000
+      internalID: 7290513165721547259
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_7
+      rect:
+        serializedVersion: 2
+        x: 2973
+        y: 446
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ce140ae10ea6538a0800000000000000
+      internalID: -6326032590752955924
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_8
+      rect:
+        serializedVersion: 2
+        x: 4543
+        y: 4
+        width: 363
+        height: 449
+      alignment: 9
+      pivot: {x: 0.498623, y: 0.494432}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0a54d09bd52690970800000000000000
+      internalID: 8721610308055811488
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_9
+      rect:
+        serializedVersion: 2
+        x: 3103
+        y: 8
+        width: 361
+        height: 433
+      alignment: 9
+      pivot: {x: 0.379501, y: 0.512702}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 00c350575b971b520800000000000000
+      internalID: 2716085870540438528
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_10
+      rect:
+        serializedVersion: 2
+        x: 3606
+        y: 3
+        width: 383
+        height: 410
+      alignment: 9
+      pivot: {x: 0.5953, y: 0.541463}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ddfc5f3a536a5da30800000000000000
+      internalID: 4239477373553463261
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: police_shoot2_11
+      rect:
+        serializedVersion: 2
+        x: 4071
+        y: 5
+        width: 383
+        height: 411
+      alignment: 9
+      pivot: {x: 0.5953, y: 0.540146}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c642dc53c4441890800000000000000
+      internalID: -7488284674543696185
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      police_shoot2_0: -4168570195498109769
+      police_shoot2_1: 7356768587341495762
+      police_shoot2_10: 4239477373553463261
+      police_shoot2_11: -7488284674543696185
+      police_shoot2_2: 763526307560407342
+      police_shoot2_3: -8419517791386099987
+      police_shoot2_4: 6492337911531130209
+      police_shoot2_5: -1999568597274319165
+      police_shoot2_6: 7290513165721547259
+      police_shoot2_7: -6326032590752955924
+      police_shoot2_8: 8721610308055811488
+      police_shoot2_9: 2716085870540438528
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

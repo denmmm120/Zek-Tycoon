@@ -10,6 +10,8 @@ public class Workshop : MonoBehaviour
     [SerializeField] public Transform guardSP;
     [Tooltip("Фон цеху, який перефарбовує PrisonConfigurator. Якщо порожньо — шукається дочірній об'єкт Background.")]
     [SerializeField] private SpriteRenderer backgroundRenderer;
+    [Tooltip("Вежа охоронця, спрайт якої міняє PrisonConfigurator")]
+    [SerializeField] private SpriteRenderer towerRenderer;
 
     [Header("First Conveyor")]
     [Tooltip("Префаб конвеєра. Перший конвеєр цеху створюється з нього під час запуску. Якщо порожньо — береться з ConveyorManager.")]
@@ -42,6 +44,8 @@ public class Workshop : MonoBehaviour
             return backgroundRenderer;
         }
     }
+
+    public SpriteRenderer TowerRenderer => towerRenderer;
 
     public void Configure(int index, double cost)
     {

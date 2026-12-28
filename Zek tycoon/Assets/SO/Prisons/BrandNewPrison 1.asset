@@ -18,4 +18,5 @@ MonoBehaviour:
     Max effect'
   backgroundSprite: {fileID: 8423440566008558681, guid: 6c3a6130ccb69ed4a997191a03a660d1, type: 3}
   themeColor: {r: 1, g: 1, b: 1, a: 1}
+  towerSprite: {fileID: -1000978955164096201, guid: 7da56610427f14491ae35cad02e4e826, type: 3}
   workshopSpacing: 7.5
