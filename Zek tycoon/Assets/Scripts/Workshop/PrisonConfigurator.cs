@@ -38,6 +38,10 @@ public class PrisonConfigurator : MonoBehaviour
                 bg.sprite = currentPrisonData.backgroundSprite;
                 bg.color = currentPrisonData.themeColor;
             }
+
+            SpriteRenderer tower = workshop.TowerRenderer;
+            if (tower != null && currentPrisonData != null && currentPrisonData.towerSprite != null)
+                tower.sprite = currentPrisonData.towerSprite;
         }
     }
 

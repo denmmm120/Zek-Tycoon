@@ -10,6 +10,8 @@ public class PrisonDataSO : ScriptableObject
     [Header("Visual Configurations")]
     public Sprite backgroundSprite;
     public Color themeColor = Color.white;
+    [Tooltip("Вежа охоронця в цій локації. Порожньо — лишається вежа з префаба цеху")]
+    public Sprite towerSprite;
 
     [Header("Layout")]
     [Tooltip("Відстань між сусідніми цехами по горизонталі")]

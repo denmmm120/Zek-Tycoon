@@ -16,6 +16,7 @@ MonoBehaviour:
   description: "Basic prison \nbez pontov"
   backgroundSprite: {fileID: -6167426032176307047, guid: b30bb4dc4bd72514881d7639d44fce1c, type: 3}
   themeColor: {r: 1, g: 1, b: 1, a: 1}
+  towerSprite: {fileID: -7441083722629807386, guid: 069889659c08b4b2db1cf9d8094b6d7a, type: 3}
   incomeMultiplier: 1
   upgradeCostMultiplier: 1
   basePrisonerCapacity: 10

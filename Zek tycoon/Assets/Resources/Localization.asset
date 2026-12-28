@@ -3924,3 +3924,39 @@ MonoBehaviour:
     polish: "Faraon"
     chinese: "\u6cd5\u8001"
     sceneText: 
+  - key: guard_name_Card_Rare_3
+    english: "Marcus"
+    ukrainian: "\u041c\u0430\u0440\u043a\u0443\u0441"
+    spanish: "Marcus"
+    german: "Marcus"
+    italian: "Marcus"
+    polish: "Marcus"
+    chinese: "\u9a6c\u5e93\u65af"
+    sceneText: 
+  - key: skin_guard_pink
+    english: "Pink Patrol"
+    ukrainian: "\u0420\u043e\u0436\u0435\u0432\u0438\u0439 \u043f\u0430\u0442\u0440\u0443\u043b\u044c"
+    spanish: "Patrulla rosa"
+    german: "Rosa Streife"
+    italian: "Pattuglia rosa"
+    polish: "R\u00f3\u017cowy patrol"
+    chinese: "\u7c89\u8272\u5de1\u8b66"
+    sceneText: 
+  - key: guard_name_Card_Rare_4
+    english: "Naomi"
+    ukrainian: "\u041d\u0430\u043e\u043c\u0456"
+    spanish: "Naomi"
+    german: "Naomi"
+    italian: "Naomi"
+    polish: "Naomi"
+    chinese: "\u5a1c\u5965\u7c73"
+    sceneText: 
+  - key: skin_guard_mustache
+    english: "Mustache"
+    ukrainian: "\u0412\u0443\u0441\u0430\u043d\u044c"
+    spanish: "Bigotes"
+    german: "Schnurrbart"
+    italian: "Baffone"
+    polish: "W\u0105sacz"
+    chinese: "\u5927\u80e1\u5b50"
+    sceneText: 
